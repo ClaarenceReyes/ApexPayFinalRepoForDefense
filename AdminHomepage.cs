@@ -142,9 +142,14 @@ namespace ApexPay
         private void btnLeave_Click(object sender, EventArgs e)
 
         {
-            panel1.Controls.Clear();
-            MessageBox.Show("Leave Approval module coming soon.", "Coming soon",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClearPanel();
+
+            LeaveApprovalForm leaveForm = new LeaveApprovalForm();
+            leaveForm.TopLevel = false;
+            leaveForm.FormBorderStyle = FormBorderStyle.None;
+            leaveForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(leaveForm);
+            leaveForm.Show();
         }
 
 

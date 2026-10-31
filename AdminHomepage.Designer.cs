@@ -181,7 +181,7 @@
             // 
             lblDate.AutoSize = true;
             lblDate.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblDate.Location = new Point(1574, 47);
+            lblDate.Location = new Point(1550, 47);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(50, 20);
             lblDate.TabIndex = 3;
