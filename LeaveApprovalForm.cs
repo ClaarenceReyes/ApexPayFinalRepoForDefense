@@ -8,9 +8,9 @@ using System.Windows.Forms;
 
 namespace ApexPay
 {
-    public partial class AdminDashboard : Form
+    public partial class LeaveApprovalForm : Form
     {
-        public AdminDashboard()
+        public LeaveApprovalForm()
         {
             InitializeComponent();
         }

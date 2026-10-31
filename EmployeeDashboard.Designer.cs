@@ -2,15 +2,8 @@
 {
     partial class EmployeeDashboard
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,63 +15,180 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            lblWelcome = new Label();
-            lblRole = new Label();
-            logoutButton = new Button();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EmployeeDashboard));
+            sidebarPanel = new Panel();
+            btnLogout = new Button();
+            label1 = new Label();
+            btnPayslip = new Button();
+            btnLeave = new Button();
+            btnHome = new Button();
+            picLogo = new PictureBox();
+            panel1 = new Panel();
+            label2 = new Label();
+            lblDate = new Label();
+            lblTime = new Label();
+            sidebarPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
             // 
-            // lblWelcome
+            // sidebarPanel
             // 
-            lblWelcome.AutoSize = true;
-            lblWelcome.Location = new Point(29, 20);
-            lblWelcome.Name = "lblWelcome";
-            lblWelcome.Size = new Size(0, 15);
-            lblWelcome.TabIndex = 0;
-            lblWelcome.Click += lblWelcome_Click;
+            sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(btnLogout);
+            sidebarPanel.Controls.Add(label1);
+            sidebarPanel.Controls.Add(btnPayslip);
+            sidebarPanel.Controls.Add(btnLeave);
+            sidebarPanel.Controls.Add(btnHome);
+            sidebarPanel.Controls.Add(picLogo);
+            sidebarPanel.Location = new Point(12, 12);
+            sidebarPanel.Name = "sidebarPanel";
+            sidebarPanel.Size = new Size(209, 958);
+            sidebarPanel.TabIndex = 0;
             // 
-            // lblRole
+            // btnLogout
             // 
-            lblRole.AutoSize = true;
-            lblRole.Location = new Point(92, 20);
-            lblRole.Name = "lblRole";
-            lblRole.Size = new Size(0, 15);
-            lblRole.TabIndex = 1;
-            lblRole.Click += lblRole_Click;
+            btnLogout.BackColor = Color.Red;
+            btnLogout.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogout.ForeColor = SystemColors.ControlLightLight;
+            btnLogout.Location = new Point(22, 872);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(165, 63);
+            btnLogout.TabIndex = 8;
+            btnLogout.Text = "Logout";
+            btnLogout.UseVisualStyleBackColor = false;
+            btnLogout.Click += btnLogout_Click;
             // 
-            // logoutButton
+            // label1
             // 
-            logoutButton.Location = new Point(10, 404);
-            logoutButton.Name = "logoutButton";
-            logoutButton.Size = new Size(75, 23);
-            logoutButton.TabIndex = 3;
-            logoutButton.Text = "Log Out";
-            logoutButton.UseVisualStyleBackColor = true;
-            logoutButton.Click += logoutButton_Click;
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.Location = new Point(5, 125);
+            label1.Name = "label1";
+            label1.Size = new Size(201, 15);
+            label1.TabIndex = 7;
+            label1.Text = "Employee and Payroll Management";
+            // 
+            // btnPayslip
+            // 
+            btnPayslip.BackColor = Color.Silver;
+            btnPayslip.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnPayslip.Location = new Point(22, 416);
+            btnPayslip.Name = "btnPayslip";
+            btnPayslip.Size = new Size(165, 63);
+            btnPayslip.TabIndex = 4;
+            btnPayslip.Text = "Payslip";
+            btnPayslip.UseVisualStyleBackColor = false;
+            btnPayslip.Click += btnPayslip_Click;
+            // 
+            // btnLeave
+            // 
+            btnLeave.BackColor = Color.Silver;
+            btnLeave.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLeave.Location = new Point(22, 326);
+            btnLeave.Name = "btnLeave";
+            btnLeave.Size = new Size(165, 63);
+            btnLeave.TabIndex = 5;
+            btnLeave.Text = "Leave Request";
+            btnLeave.UseVisualStyleBackColor = false;
+            btnLeave.Click += btnLeave_Click;
+            // 
+            // btnHome
+            // 
+            btnHome.BackColor = Color.Silver;
+            btnHome.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnHome.Location = new Point(22, 240);
+            btnHome.Name = "btnHome";
+            btnHome.Size = new Size(165, 63);
+            btnHome.TabIndex = 2;
+            btnHome.Text = "Homepage";
+            btnHome.UseVisualStyleBackColor = false;
+            btnHome.Click += btnHome_Click;
+            // 
+            // picLogo
+            // 
+            picLogo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            picLogo.BackColor = Color.Linen;
+            picLogo.Image = (Image)resources.GetObject("picLogo.Image");
+            picLogo.Location = new Point(22, 16);
+            picLogo.Name = "picLogo";
+            picLogo.Size = new Size(165, 124);
+            picLogo.SizeMode = PictureBoxSizeMode.CenterImage;
+            picLogo.TabIndex = 1;
+            picLogo.TabStop = false;
+            // 
+            // panel1
+            // 
+            panel1.Location = new Point(247, 127);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(1576, 843);
+            panel1.TabIndex = 1;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI", 20.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label2.Location = new Point(261, 47);
+            label2.Name = "label2";
+            label2.Size = new Size(140, 37);
+            label2.TabIndex = 2;
+            label2.Text = "Welcome, ";
+            // 
+            // lblDate
+            // 
+            lblDate.AutoSize = true;
+            lblDate.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblDate.Location = new Point(1528, 47);
+            lblDate.Name = "lblDate";
+            lblDate.Size = new Size(50, 20);
+            lblDate.TabIndex = 3;
+            lblDate.Text = "label3";
+            // 
+            // lblTime
+            // 
+            lblTime.AutoSize = true;
+            lblTime.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblTime.Location = new Point(1731, 47);
+            lblTime.Name = "lblTime";
+            lblTime.Size = new Size(50, 20);
+            lblTime.TabIndex = 4;
+            lblTime.Text = "label4";
             // 
             // EmployeeDashboard
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Controls.Add(logoutButton);
-            Controls.Add(lblRole);
-            Controls.Add(lblWelcome);
+            BackColor = SystemColors.Info;
+            ClientSize = new Size(1835, 982);
+            Controls.Add(lblTime);
+            Controls.Add(lblDate);
+            Controls.Add(label2);
+            Controls.Add(panel1);
+            Controls.Add(sidebarPanel);
             Name = "EmployeeDashboard";
-            Text = "EmployeeDashboard";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "ApexPay — Employee";
+            WindowState = FormWindowState.Maximized;
+            sidebarPanel.ResumeLayout(false);
+            sidebarPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
-        private Label lblWelcome;
-        private Label lblRole;
-        private Button logoutButton;
+        private Panel sidebarPanel;
+        private PictureBox picLogo;
+        private Button btnHome;
+        private Button btnLeave;
+        private Button btnPayslip;
+        private Button btnLogout;
+        private Label label1;
+        private Panel panel1;
+        private Label label2;
+        private Label lblDate;
+        private Label lblTime;
     }
 }

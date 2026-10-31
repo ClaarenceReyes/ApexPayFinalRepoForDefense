@@ -10,10 +10,10 @@ namespace ApexPay
     {   
         //DataBase Connection String
         private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=Akinowagaming#2006;Database=ApexPay";
+            "Host=localhost;Port=5432;Username=postgres;Password=02000306086;Database=ApexPay";
 
 
-        private const bool HARDCODED_ADMIN = true;
+        private static readonly bool HARDCODED_ADMIN = true;
 
         //Method when logging in using an admin account
         public static bool TryAdminLogin(string username, string password, out string error)
@@ -26,6 +26,7 @@ namespace ApexPay
                 return false;
             }
 
+            // this is the hardcoded admin account for testing purposes.
             if (HARDCODED_ADMIN)
             {
                 if (username == "admin" && password == "admin123")

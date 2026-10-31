@@ -15,6 +15,7 @@ namespace ApexPay
             InitializeComponent();
         }
 
+        
         private void EmployeeManagementForm_Load(object sender, EventArgs e)
         {
             //method to check if the user is an admin before showing all emplyee information
@@ -26,15 +27,18 @@ namespace ApexPay
                 return;
             }
 
+            // Configure DataGridView properties to make it read-only and prevent user edits
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
+            // Load employee data into the DataGridView
             LoadData();
         }
 
+        // method to load employee data from the database and display it in the DataGridView
         private void LoadData()
         {
             try
@@ -50,6 +54,7 @@ namespace ApexPay
             }
         }
 
+        // Method to read and validate user inputs from the form, returning an EmployeeRecord and password if valid
         private bool TryReadInputs(bool passwordOptional,
                                    out EmployeeRecord record,
                                    out string password)
@@ -69,6 +74,7 @@ namespace ApexPay
 
             bool passwordIsEmpty = string.IsNullOrWhiteSpace(password);
 
+            // Validate that all required fields are filled in, and that password is provided if not optional
             if (string.IsNullOrWhiteSpace(name) ||
                 string.IsNullOrWhiteSpace(ageText) ||
                 string.IsNullOrWhiteSpace(gender) ||
@@ -85,12 +91,14 @@ namespace ApexPay
             }
 
             int age;
+            // Validate that age is a whole number and within a reasonable range
             if (!int.TryParse(ageText, out age))
             {
                 MessageBox.Show("Age must be a whole number.", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
+            // Validate that age is within a reasonable range (0-120)
             if (age < 0 || age > 120)
             {
                 MessageBox.Show("Age must be between 0 and 120.", "Validation",
@@ -98,6 +106,7 @@ namespace ApexPay
                 return false;
             }
 
+            // Validate that birthday is a valid date in the format "yyyy-MM-dd"
             DateTime birthday;
             if (!DateTime.TryParseExact(birthdayText, "yyyy-MM-dd",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out birthday))
@@ -106,6 +115,8 @@ namespace ApexPay
                     "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
+
+            // Validate that birthday is not in the future
             if (birthday.Date > DateTime.Today)
             {
                 MessageBox.Show("Birthday cannot be in the future.", "Validation",
@@ -113,6 +124,7 @@ namespace ApexPay
                 return false;
             }
 
+            // Validate that password is at least 8 characters long if provided
             if (!passwordIsEmpty && password.Length < 8)
             {
                 MessageBox.Show("Password must be at least 8 characters.", "Validation",
@@ -120,13 +132,14 @@ namespace ApexPay
                 return false;
             }
 
+            // Validate that email is in a valid format using a regular expression
             if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
                 MessageBox.Show("Please enter a valid email address.", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-
+            // Assign validated values to the EmployeeRecord
             record.Name = name;
             record.Age = age;
             record.Gender = gender;
@@ -138,11 +151,12 @@ namespace ApexPay
 
             return true;
         }
-
+        
         private void addEmployee_Click(object sender, EventArgs e)
         {
             EmployeeRecord record;
             string password;
+
             if (!TryReadInputs(false, out record, out password))
                 return;
 
@@ -238,6 +252,7 @@ namespace ApexPay
             }
         }
 
+        
         private void promote_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -292,8 +307,10 @@ namespace ApexPay
             }
         }
 
+        
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
+            
             if (e.RowIndex < 0) return;
 
             DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
@@ -330,6 +347,7 @@ namespace ApexPay
             textBox1.Focus();
         }
 
+        // Method to show database errors in a user-friendly way
         private static void ShowDatabaseError(DataAccessException ex, string title)
         {
             if (ex.IsUniqueViolation)
@@ -340,12 +358,15 @@ namespace ApexPay
             }
             if (ex.IsConnectionError)
             {
-                MessageBox.Show("Cannot reach the database.\n\n" + ex.InnerException.Message,
+                string detail = ex.InnerException == null
+                    ? "(no details available)"
+                    : ex.InnerException.Message;
+                MessageBox.Show("Cannot reach the database.\n\n" + detail,
                     title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            MessageBox.Show(ex.InnerException.Message, title,
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            string message = ex.InnerException == null ? ex.Message : ex.InnerException.Message;
+            MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
 

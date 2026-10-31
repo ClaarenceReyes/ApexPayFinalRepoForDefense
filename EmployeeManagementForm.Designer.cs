@@ -185,6 +185,7 @@
             textBox7.Name = "textBox7";
             textBox7.Size = new Size(206, 23);
             textBox7.TabIndex = 15;
+            textBox7.UseSystemPasswordChar = true;
             // 
             // textBox8
             // 
@@ -202,6 +203,7 @@
             // 
             // addEmployee
             // 
+            addEmployee.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             addEmployee.Location = new Point(232, 280);
             addEmployee.Name = "addEmployee";
             addEmployee.Size = new Size(123, 44);
@@ -212,7 +214,8 @@
             // 
             // promote
             // 
-            promote.Location = new Point(1075, 549);
+            promote.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            promote.Location = new Point(1039, 756);
             promote.Name = "promote";
             promote.Size = new Size(123, 44);
             promote.TabIndex = 19;
@@ -222,7 +225,8 @@
             // 
             // delete
             // 
-            delete.Location = new Point(1204, 549);
+            delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            delete.Location = new Point(1181, 756);
             delete.Name = "delete";
             delete.Size = new Size(123, 44);
             delete.TabIndex = 20;
@@ -232,7 +236,8 @@
             // 
             // update
             // 
-            update.Location = new Point(1333, 549);
+            update.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            update.Location = new Point(1324, 756);
             update.Name = "update";
             update.Size = new Size(123, 44);
             update.TabIndex = 21;
@@ -242,10 +247,11 @@
             // 
             // dataGridView1
             // 
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(444, 18);
+            dataGridView1.Location = new Point(435, 58);
             dataGridView1.Name = "dataGridView1";
-            dataGridView1.Size = new Size(1012, 446);
+            dataGridView1.Size = new Size(1012, 715);
             dataGridView1.TabIndex = 22;
             dataGridView1.CellContentClick += dataGridView1_CellContentClick;
             dataGridView1.CellDoubleClick += dataGridView1_CellDoubleClick;
@@ -254,7 +260,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1468, 633);
+            ClientSize = new Size(1477, 831);
             Controls.Add(dataGridView1);
             Controls.Add(update);
             Controls.Add(delete);

@@ -40,6 +40,7 @@ namespace ApexPay
                 }
             }
 
+            // If login failed, show error message and clear textboxes
             if (!ok)
             {
                 MessageBox.Show(error, "Login failed",
@@ -50,20 +51,26 @@ namespace ApexPay
                 return;
             }
 
+            // Open AdminHomepage, then close this login form
             Hide();
-            using (var adminForm = new EmployeeManagementForm())
-            {
-                adminForm.ShowDialog();
-            }
 
-            Session.Clear();
-            textBox1.Clear();
-            textBox2.Clear();
-            Show();
-            textBox1.Focus();
+            var homepage = new AdminHomepage();
+            homepage.FormClosed += (_, _) =>
+            {
+                Session.Clear();
+
+                textBox1.Clear(); // Clear username
+                textBox2.Clear(); // Clear password
+
+
+                Show();
+                Activate();
+            };
+
+            homepage.Show();
         }
 
-        //account button for employee accounts
+        //employee login button for employee accounts
         private void employeeButton_Click(object sender, EventArgs e)
         {
             string user = textBox1.Text.Trim();
@@ -91,17 +98,22 @@ namespace ApexPay
                 return;
             }
 
-            Hide();
-            using (var empForm = new EmployeeDashboard())
+            // Open EmployeeDashboard, then close this login form
+            EmployeeDashboard dashboard = new EmployeeDashboard();
+            dashboard.FormClosed += (_, _) =>
             {
-                empForm.ShowDialog();
-            }
+                Session.Clear();
 
-            Session.Clear();
-            textBox1.Clear();
-            textBox2.Clear();
-            Show();
-            textBox1.Focus();
+                textBox1.Clear(); // Clear username
+                textBox2.Clear(); // Clear password
+
+                Show();
+                Activate();
+                textBox1.Focus();
+            };
+
+            Hide();
+            dashboard.Show();
         }
     }
 }
