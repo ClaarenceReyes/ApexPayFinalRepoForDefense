@@ -9,7 +9,7 @@ namespace ApexPay
     internal static class DatabaseAccessHelper
     {
         private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=02000306086;Database=ApexPay";
+            "Host=localhost;Port=5432;Username=postgres;Password=dumantay13;Database=ApexPay";
 
         private const string TableName = "employee";
 

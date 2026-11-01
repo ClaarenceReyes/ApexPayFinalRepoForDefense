@@ -18,6 +18,7 @@ namespace ApexPay
         
         private void EmployeeManagementForm_Load(object sender, EventArgs e)
         {
+            
             //method to check if the user is an admin before showing all emplyee information
             if (Session.Role != "Admin")
             {

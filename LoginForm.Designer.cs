@@ -40,42 +40,50 @@
             // adminButton
             // 
             adminButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            adminButton.Location = new Point(340, 339);
+            adminButton.BackColor = Color.Navy;
+            adminButton.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
+            adminButton.ForeColor = Color.White;
+            adminButton.Location = new Point(344, 375);
             adminButton.Name = "adminButton";
-            adminButton.Size = new Size(75, 23);
+            adminButton.Size = new Size(101, 45);
             adminButton.TabIndex = 0;
             adminButton.Text = "Admin";
-            adminButton.UseVisualStyleBackColor = true;
+            adminButton.UseVisualStyleBackColor = false;
             adminButton.Click += adminButton_Click;
             // 
             // employeeButton
             // 
             employeeButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            employeeButton.Location = new Point(421, 339);
+            employeeButton.BackColor = Color.Navy;
+            employeeButton.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
+            employeeButton.ForeColor = Color.White;
+            employeeButton.Location = new Point(451, 375);
             employeeButton.Name = "employeeButton";
-            employeeButton.Size = new Size(75, 23);
+            employeeButton.Size = new Size(102, 45);
             employeeButton.TabIndex = 1;
             employeeButton.Text = "Employee";
-            employeeButton.UseVisualStyleBackColor = true;
+            employeeButton.UseVisualStyleBackColor = false;
             employeeButton.Click += employeeButton_Click;
             // 
             // textBox1
             // 
             textBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            textBox1.Location = new Point(340, 281);
+            textBox1.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
+            textBox1.Location = new Point(355, 294);
             textBox1.Name = "textBox1";
             textBox1.PlaceholderText = "Username";
-            textBox1.Size = new Size(156, 23);
+            textBox1.Size = new Size(183, 29);
             textBox1.TabIndex = 2;
             textBox1.TextChanged += textBox1_TextChanged;
             // 
             // textBox2
             // 
             textBox2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            textBox2.Location = new Point(340, 310);
+            textBox2.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
+            textBox2.Location = new Point(355, 329);
             textBox2.Name = "textBox2";
             textBox2.PlaceholderText = "Password";
-            textBox2.Size = new Size(156, 23);
+            textBox2.Size = new Size(183, 29);
             textBox2.TabIndex = 3;
             textBox2.TextChanged += textBox2_TextChanged;
             // 
@@ -83,9 +91,9 @@
             // 
             pictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(355, 163);
+            pictureBox1.Location = new Point(384, 151);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(126, 101);
+            pictureBox1.Size = new Size(128, 121);
             pictureBox1.TabIndex = 4;
             pictureBox1.TabStop = false;
             // 
@@ -103,6 +111,7 @@
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "LoginForm";
+            Load += LoginForm_Load;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
             PerformLayout();

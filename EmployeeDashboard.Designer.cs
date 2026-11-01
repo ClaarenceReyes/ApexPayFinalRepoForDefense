@@ -50,9 +50,9 @@
             // btnLogout
             // 
             btnLogout.BackColor = Color.Red;
-            btnLogout.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogout.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnLogout.ForeColor = SystemColors.ControlLightLight;
-            btnLogout.Location = new Point(22, 872);
+            btnLogout.Location = new Point(22, 859);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(165, 63);
             btnLogout.TabIndex = 8;
@@ -72,8 +72,9 @@
             // 
             // btnPayslip
             // 
-            btnPayslip.BackColor = Color.Silver;
-            btnPayslip.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnPayslip.BackColor = Color.Navy;
+            btnPayslip.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnPayslip.ForeColor = Color.White;
             btnPayslip.Location = new Point(22, 416);
             btnPayslip.Name = "btnPayslip";
             btnPayslip.Size = new Size(165, 63);
@@ -84,8 +85,9 @@
             // 
             // btnLeave
             // 
-            btnLeave.BackColor = Color.Silver;
-            btnLeave.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLeave.BackColor = Color.Navy;
+            btnLeave.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnLeave.ForeColor = Color.White;
             btnLeave.Location = new Point(22, 326);
             btnLeave.Name = "btnLeave";
             btnLeave.Size = new Size(165, 63);
@@ -96,8 +98,9 @@
             // 
             // btnHome
             // 
-            btnHome.BackColor = Color.Silver;
-            btnHome.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnHome.BackColor = Color.Navy;
+            btnHome.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnHome.ForeColor = Color.White;
             btnHome.Location = new Point(22, 240);
             btnHome.Name = "btnHome";
             btnHome.Size = new Size(165, 63);
@@ -128,12 +131,13 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 20.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label2.Font = new Font("Times New Roman", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label2.ForeColor = Color.Navy;
             label2.Location = new Point(261, 47);
             label2.Name = "label2";
-            label2.Size = new Size(140, 37);
+            label2.Size = new Size(130, 31);
             label2.TabIndex = 2;
-            label2.Text = "Welcome, ";
+            label2.Text = "Welcome!";
             // 
             // lblDate
             // 
