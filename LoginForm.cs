@@ -10,6 +10,13 @@ namespace ApexPay
             InitializeComponent();
         }
 
+
+        
+
+
+
+
+
         //napindot ko lang yung mga textbox
         private void textBox1_TextChanged(object sender, EventArgs e) { }
         private void textBox2_TextChanged(object sender, EventArgs e) { }
@@ -116,9 +123,41 @@ namespace ApexPay
             dashboard.Show();
         }
 
+private void TestDatabaseConnection()
+        {
+            try
+            {
+                using var connection =
+                    new Npgsql.NpgsqlConnection(
+                        DatabaseConfiguration.ConnectionString);
+
+                connection.Open();
+
+                MessageBox.Show(
+                    "Database connection successful.",
+                    "Database test",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.ToString(),
+                    "Database connection failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+
+
         private void LoginForm_Load(object sender, EventArgs e)
         {
-
+            TestDatabaseConnection();
         }
+
+        
+
+
     }
 }

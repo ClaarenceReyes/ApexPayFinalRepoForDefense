@@ -7,9 +7,7 @@ namespace ApexPay
 {
     internal static class PayrollHelper
     {
-        // Connection string for PostgreSQL database
-        private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=02000306086;Database=ApexPay";
+        
 
         // computation methods for deductions and taxes
 
@@ -87,7 +85,7 @@ namespace ApexPay
             try
                 
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
@@ -127,7 +125,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 using (var adapter = new NpgsqlDataAdapter(cmd))
                 {
@@ -155,7 +153,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 using (var adapter = new NpgsqlDataAdapter(cmd))
                 {
@@ -180,7 +178,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = paycheckId });

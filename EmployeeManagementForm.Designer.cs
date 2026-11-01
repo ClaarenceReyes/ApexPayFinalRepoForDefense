@@ -50,7 +50,7 @@
             label1.AutoSize = true;
             label1.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
             label1.ForeColor = Color.Navy;
-            label1.Location = new Point(25, 58);
+            label1.Location = new Point(25, 70);
             label1.Name = "label1";
             label1.Size = new Size(90, 22);
             label1.TabIndex = 0;
@@ -61,7 +61,7 @@
             label2.AutoSize = true;
             label2.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
             label2.ForeColor = Color.Navy;
-            label2.Location = new Point(25, 92);
+            label2.Location = new Point(25, 104);
             label2.Name = "label2";
             label2.Size = new Size(42, 22);
             label2.TabIndex = 1;
@@ -137,7 +137,7 @@
             // label9
             // 
             label9.AutoSize = true;
-            label9.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
+            label9.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label9.ForeColor = Color.Navy;
             label9.Location = new Point(25, 350);
             label9.Name = "label9";
@@ -148,16 +148,18 @@
             // label10
             // 
             label10.AutoSize = true;
-            label10.Location = new Point(33, 288);
+            label10.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label10.ForeColor = Color.Navy;
+            label10.Location = new Point(25, 385);
             label10.Name = "label10";
-            label10.Size = new Size(38, 15);
+            label10.Size = new Size(63, 22);
             label10.TabIndex = 23;
             label10.Text = "Salary";
             // 
             // textBox1
             // 
             textBox1.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox1.Location = new Point(165, 49);
+            textBox1.Location = new Point(165, 61);
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(206, 29);
             textBox1.TabIndex = 9;
@@ -166,7 +168,7 @@
             // textBox2
             // 
             textBox2.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox2.Location = new Point(165, 89);
+            textBox2.Location = new Point(165, 97);
             textBox2.Name = "textBox2";
             textBox2.Size = new Size(206, 29);
             textBox2.TabIndex = 10;
@@ -174,7 +176,7 @@
             // textBox3
             // 
             textBox3.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox3.Location = new Point(165, 128);
+            textBox3.Location = new Point(165, 132);
             textBox3.Name = "textBox3";
             textBox3.Size = new Size(206, 29);
             textBox3.TabIndex = 11;
@@ -190,7 +192,7 @@
             // textBox5
             // 
             textBox5.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox5.Location = new Point(165, 203);
+            textBox5.Location = new Point(166, 203);
             textBox5.Name = "textBox5";
             textBox5.Size = new Size(206, 29);
             textBox5.TabIndex = 13;
@@ -198,7 +200,7 @@
             // textBox6
             // 
             textBox6.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox6.Location = new Point(166, 273);
+            textBox6.Location = new Point(166, 238);
             textBox6.Name = "textBox6";
             textBox6.Size = new Size(206, 29);
             textBox6.TabIndex = 14;
@@ -206,7 +208,7 @@
             // textBox7
             // 
             textBox7.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox7.Location = new Point(165, 238);
+            textBox7.Location = new Point(166, 273);
             textBox7.Name = "textBox7";
             textBox7.Size = new Size(206, 29);
             textBox7.TabIndex = 15;
@@ -215,7 +217,7 @@
             // textBox8
             // 
             textBox8.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox8.Location = new Point(166, 308);
+            textBox8.Location = new Point(166, 312);
             textBox8.Name = "textBox8";
             textBox8.Size = new Size(206, 29);
             textBox8.TabIndex = 16;
@@ -223,14 +225,14 @@
             // textBox9
             // 
             textBox9.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
-            textBox9.Location = new Point(166, 343);
+            textBox9.Location = new Point(166, 347);
             textBox9.Name = "textBox9";
             textBox9.Size = new Size(206, 29);
             textBox9.TabIndex = 17;
             // 
             // textBox10
             // 
-            textBox10.Location = new Point(149, 280);
+            textBox10.Location = new Point(166, 384);
             textBox10.Name = "textBox10";
             textBox10.PlaceholderText = "e.g. 25000.00";
             textBox10.Size = new Size(206, 23);
@@ -239,7 +241,7 @@
             // addEmployee
             // 
             addEmployee.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            addEmployee.Location = new Point(232, 280);
+            addEmployee.Location = new Point(249, 432);
             addEmployee.Name = "addEmployee";
             addEmployee.Size = new Size(123, 66);
             addEmployee.TabIndex = 18;
@@ -250,7 +252,7 @@
             // promote
             // 
             promote.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            promote.Location = new Point(1039, 756);
+            promote.Location = new Point(1054, 756);
             promote.Name = "promote";
             promote.Size = new Size(135, 55);
             promote.TabIndex = 19;
@@ -261,7 +263,7 @@
             // delete
             // 
             delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            delete.Location = new Point(1181, 756);
+            delete.Location = new Point(1195, 756);
             delete.Name = "delete";
             delete.Size = new Size(123, 55);
             delete.TabIndex = 20;

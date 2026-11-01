@@ -7,12 +7,8 @@ namespace ApexPay
 {
    
     internal static class AuthenticationHelper
-    {   
-        //DataBase Connection String
-        private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=dumantay13;Database=ApexPay";
-
-
+    {
+        
         private static readonly bool HARDCODED_ADMIN = true;
 
         //Method when logging in using an admin account
@@ -44,7 +40,8 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                // connect to the database and check the admin credentials
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("u", username);
@@ -94,7 +91,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("u", username);

@@ -46,23 +46,24 @@
             // 
             // employeeButton
             // 
-            employeeButton.BackColor = Color.FromArgb(40, 167, 69);
+            employeeButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            employeeButton.BackColor = Color.White;
             employeeButton.FlatAppearance.BorderSize = 0;
             employeeButton.FlatStyle = FlatStyle.Flat;
-            employeeButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            employeeButton.ForeColor = Color.White;
-            employeeButton.Location = new Point(210, 310);
+            employeeButton.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            employeeButton.ForeColor = Color.Black;
+            employeeButton.Location = new Point(196, 263);
             employeeButton.Name = "employeeButton";
-            employeeButton.Size = new Size(140, 40);
-            employeeButton.TabIndex = 7;
-            employeeButton.Text = "Employee Login";
+            employeeButton.Size = new Size(75, 23);
+            employeeButton.TabIndex = 1;
+            employeeButton.Text = "Employee";
             employeeButton.UseVisualStyleBackColor = false;
             employeeButton.Click += employeeButton_Click;
             // 
             // adminButton
             // 
             adminButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            adminButton.Location = new Point(340, 339);
+            adminButton.Location = new Point(115, 263);
             adminButton.Name = "adminButton";
             adminButton.Size = new Size(75, 23);
             adminButton.TabIndex = 0;
@@ -72,19 +73,18 @@
             // 
             // textBox2
             // 
-            employeeButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            employeeButton.Location = new Point(421, 339);
-            employeeButton.Name = "employeeButton";
-            employeeButton.Size = new Size(75, 23);
-            employeeButton.TabIndex = 1;
-            employeeButton.Text = "Employee";
-            employeeButton.UseVisualStyleBackColor = true;
-            employeeButton.Click += employeeButton_Click;
+            textBox2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            textBox2.Location = new Point(115, 234);
+            textBox2.Name = "textBox2";
+            textBox2.PlaceholderText = "Password";
+            textBox2.Size = new Size(156, 23);
+            textBox2.TabIndex = 3;
+            textBox2.TextChanged += textBox2_TextChanged;
             // 
             // textBox1
             // 
             textBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            textBox1.Location = new Point(340, 281);
+            textBox1.Location = new Point(115, 205);
             textBox1.Name = "textBox1";
             textBox1.PlaceholderText = "Username";
             textBox1.Size = new Size(156, 23);
@@ -93,19 +93,16 @@
             // 
             // lblTitle
             // 
-            textBox2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            textBox2.Location = new Point(340, 310);
-            textBox2.Name = "textBox2";
-            textBox2.PlaceholderText = "Password";
-            textBox2.Size = new Size(156, 23);
-            textBox2.TabIndex = 3;
-            textBox2.TextChanged += textBox2_TextChanged;
+            lblTitle.Location = new Point(27, 50);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(100, 23);
+            lblTitle.TabIndex = 4;
             // 
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.Top;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(355, 163);
+            pictureBox1.Location = new Point(130, 87);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(126, 101);
             pictureBox1.TabIndex = 4;
@@ -122,6 +119,8 @@
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "LoginForm";
+            mainPanel.ResumeLayout(false);
+            mainPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
         }

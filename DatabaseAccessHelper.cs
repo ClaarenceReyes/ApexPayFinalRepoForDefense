@@ -8,8 +8,7 @@ namespace ApexPay
 {
     internal static class DatabaseAccessHelper
     {
-        private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=dumantay13;Database=ApexPay";
+        
 
         private const string TableName = "employee";
 
@@ -23,7 +22,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 using (var adapter = new NpgsqlDataAdapter(cmd))
                 {
@@ -52,7 +51,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     AddEmployeeParams(cmd, record);
@@ -96,7 +95,7 @@ namespace ApexPay
             // Execute the update command
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     AddEmployeeParams(cmd, record);
@@ -128,7 +127,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = id });
@@ -149,7 +148,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = employeeId });
@@ -171,7 +170,7 @@ namespace ApexPay
 
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("flag", NpgsqlDbType.Boolean) { Value = isAdmin });

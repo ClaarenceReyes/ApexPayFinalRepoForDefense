@@ -127,6 +127,7 @@
             panel1.Name = "panel1";
             panel1.Size = new Size(1576, 843);
             panel1.TabIndex = 1;
+            panel1.Dock = DockStyle.Fill;
             // 
             // label2
             // 

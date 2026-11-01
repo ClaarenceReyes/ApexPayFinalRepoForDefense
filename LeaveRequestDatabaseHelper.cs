@@ -7,13 +7,7 @@ namespace ApexPay
 {
     internal static class LeaveRequestHelper
     {
-        // Connection string to the PostgreSQL database
-        private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=dumantay13;Database=ApexPay";
-
-
-
-
+       
         // Employee creates a new request — always starts as Pending
         public static int CreateRequest(int employeeId, string leaveType,DateTime startDate, DateTime endDate,string reason)
         {
@@ -25,7 +19,7 @@ namespace ApexPay
             // Use a try-catch block to handle exceptions and ensure proper resource management
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
@@ -58,7 +52,7 @@ namespace ApexPay
             // Use a try-catch block to handle exceptions and ensure proper resource management
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 using (var adapter = new NpgsqlDataAdapter(cmd))
                 {
@@ -91,7 +85,7 @@ namespace ApexPay
             // Use a try-catch block to handle exceptions and ensure proper resource management
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 using (var adapter = new NpgsqlDataAdapter(cmd))
                 {
@@ -120,7 +114,7 @@ namespace ApexPay
             // Use a try-catch block to handle exceptions and ensure proper resource management
             try
             {
-                using (var conn = new NpgsqlConnection(ConnectionString))
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text) { Value = newStatus });
