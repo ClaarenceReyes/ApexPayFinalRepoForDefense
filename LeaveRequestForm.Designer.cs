@@ -58,6 +58,7 @@
             // 
             // btnClear
             // 
+            btnClear.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnClear.Location = new Point(200, 430);
             btnClear.Name = "btnClear";
             btnClear.Size = new Size(170, 45);
@@ -69,6 +70,7 @@
             // btnSubmit
             // 
             btnSubmit.BackColor = Color.Chartreuse;
+            btnSubmit.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnSubmit.Location = new Point(20, 430);
             btnSubmit.Name = "btnSubmit";
             btnSubmit.Size = new Size(170, 45);

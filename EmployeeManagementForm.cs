@@ -71,6 +71,7 @@ namespace ApexPay
             string position = textBox8.Text.Trim();
             string email = textBox9.Text.Trim();
             password = textBox7.Text.Trim();
+            string salaryText = textBox10.Text.Trim();
 
             bool passwordIsEmpty = string.IsNullOrWhiteSpace(password);
 
@@ -139,6 +140,22 @@ namespace ApexPay
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
+
+            // Validate that salary is a valid decimal number and not negative
+            decimal salary;
+            if (!decimal.TryParse(salaryText, out salary))
+            {
+                MessageBox.Show("Salary must be a valid number.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            if (salary < 0)
+            {
+                MessageBox.Show("Salary cannot be negative.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
             // Assign validated values to the EmployeeRecord
             record.Name = name;
             record.Age = age;
@@ -148,7 +165,7 @@ namespace ApexPay
             record.AccountName = accountname;
             record.Position = position;
             record.Email = email;
-
+            record.Salary = salary;
             return true;
         }
         
@@ -329,7 +346,7 @@ namespace ApexPay
             textBox7.Text = "";
             textBox8.Text = row.Cells["position"].Value?.ToString() ?? "";
             textBox9.Text = row.Cells["email"].Value?.ToString() ?? "";
-
+            textBox10.Text = row.Cells["salary"].Value?.ToString() ?? "0";
             textBox7.Focus();
         }
 
@@ -345,6 +362,7 @@ namespace ApexPay
             textBox8.Clear();
             textBox9.Clear();
             textBox1.Focus();
+            textBox10.Clear();
         }
 
         // Method to show database errors in a user-friendly way

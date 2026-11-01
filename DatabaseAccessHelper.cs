@@ -19,7 +19,7 @@ namespace ApexPay
             var dt = new DataTable();
             string sql =
                 "SELECT id, name, age, gender, birthday, maritalstatus, " +
-                "accountname, position, email FROM " + TableName + " ORDER BY id;";
+                "accountname, position, email, salary FROM " + TableName + " ORDER BY id;";
 
             try
             {
@@ -47,8 +47,8 @@ namespace ApexPay
 
             string sql =
                 "INSERT INTO " + TableName +
-                " (name, age, gender, birthday, maritalstatus, accountname, password, position, email) " +
-                "VALUES (@name, @age, @gender, @birthday, @maritalstatus, @accountname, @password, @position, @email);";
+                " (name, age, gender, birthday, maritalstatus, accountname, password, position, email, salary) " +
+                "VALUES (@name, @age, @gender, @birthday, @maritalstatus, @accountname, @password, @position, @email, @salary);";
 
             try
             {
@@ -70,26 +70,30 @@ namespace ApexPay
         //method to update an employee information
         public static int UpdateEmployee(EmployeeRecord record, string newPlainPassword)
         {
+            // Determine if the password should be changed based on whether a new password is provided
             bool changePassword = !string.IsNullOrWhiteSpace(newPlainPassword);
 
+            // Build the SQL query based on whether the password is being changed
             string sql;
             if (changePassword)
             {
                 sql = "UPDATE " + TableName + " SET " +
                       "name=@name, age=@age, gender=@gender, birthday=@birthday, " +
                       "maritalstatus=@maritalstatus, accountname=@accountname, " +
-                      "password=@password, position=@position, email=@email " +
+                      "password=@password, position=@position, email=@email, salary=@salary " +
                       "WHERE id=@id;";
             }
+            // If the password is not being changed, exclude it from the update statement
             else
             {
                 sql = "UPDATE " + TableName + " SET " +
                       "name=@name, age=@age, gender=@gender, birthday=@birthday, " +
                       "maritalstatus=@maritalstatus, accountname=@accountname, " +
-                      "position=@position, email=@email " +
+                      "position=@position, email=@email, salary=@salary " +
                       "WHERE id=@id;";
             }
 
+            // Execute the update command
             try
             {
                 using (var conn = new NpgsqlConnection(ConnectionString))
@@ -97,12 +101,14 @@ namespace ApexPay
                 {
                     AddEmployeeParams(cmd, record);
 
+                    // If the password is being changed, hash the new password and add it as a parameter
                     if (changePassword)
                     {
                         string hash = BCrypt.Net.BCrypt.HashPassword(newPlainPassword, workFactor: 12);
                         cmd.Parameters.Add(new NpgsqlParameter("password", NpgsqlDbType.Text) { Value = hash });
                     }
 
+                    // Add the employee ID parameter for the WHERE clause
                     cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = record.Id });
 
                     conn.Open();
@@ -115,7 +121,7 @@ namespace ApexPay
             }
         }
 
-        //method to delete an employee form the database
+        //method to delete an employee from the database
         public static int DeleteEmployee(int id)
         {
             string sql = "DELETE FROM " + TableName + " WHERE id=@id;";
@@ -191,6 +197,7 @@ namespace ApexPay
             cmd.Parameters.Add(new NpgsqlParameter("accountname", NpgsqlDbType.Text) { Value = record.AccountName });
             cmd.Parameters.Add(new NpgsqlParameter("position", NpgsqlDbType.Text) { Value = record.Position });
             cmd.Parameters.Add(new NpgsqlParameter("email", NpgsqlDbType.Text) { Value = record.Email });
+            cmd.Parameters.Add(new NpgsqlParameter("salary", NpgsqlDbType.Numeric) { Value = record.Salary });
         }
     }
 }

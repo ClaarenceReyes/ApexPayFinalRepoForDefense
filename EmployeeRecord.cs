@@ -16,6 +16,7 @@ namespace ApexPay
         public string AccountName { get; set; } = "";
         public string Position { get; set; } = "";
         public string Email { get; set; } = "";
+        public decimal Salary { get; set; }
     }
 
     internal sealed class DataAccessException : Exception

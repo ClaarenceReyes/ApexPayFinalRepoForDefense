@@ -91,7 +91,7 @@
             btnSession.BackColor = Color.Silver;
             btnSession.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnSession.ForeColor = SystemColors.ActiveCaptionText;
-            btnSession.Location = new Point(22, 587);
+            btnSession.Location = new Point(22, 589);
             btnSession.Name = "btnSession";
             btnSession.Size = new Size(165, 63);
             btnSession.TabIndex = 6;
@@ -115,7 +115,7 @@
             // 
             btnPayroll.BackColor = Color.Silver;
             btnPayroll.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnPayroll.Location = new Point(22, 416);
+            btnPayroll.Location = new Point(22, 413);
             btnPayroll.Name = "btnPayroll";
             btnPayroll.Size = new Size(165, 63);
             btnPayroll.TabIndex = 4;

@@ -2,15 +2,8 @@
 {
     partial class EmployeeManagementForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             label1 = new Label();
@@ -37,6 +26,7 @@
             label7 = new Label();
             label8 = new Label();
             label9 = new Label();
+            label10 = new Label();
             textBox1 = new TextBox();
             textBox2 = new TextBox();
             textBox3 = new TextBox();
@@ -46,6 +36,7 @@
             textBox7 = new TextBox();
             textBox8 = new TextBox();
             textBox9 = new TextBox();
+            textBox10 = new TextBox();
             addEmployee = new Button();
             promote = new Button();
             delete = new Button();
@@ -136,6 +127,15 @@
             label9.TabIndex = 8;
             label9.Text = "Email";
             // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Location = new Point(33, 288);
+            label10.Name = "label10";
+            label10.Size = new Size(38, 15);
+            label10.TabIndex = 23;
+            label10.Text = "Salary";
+            // 
             // textBox1
             // 
             textBox1.Location = new Point(149, 24);
@@ -201,10 +201,19 @@
             textBox9.Size = new Size(206, 23);
             textBox9.TabIndex = 17;
             // 
+            // textBox10
+            // 
+            textBox10.Location = new Point(149, 280);
+            textBox10.Name = "textBox10";
+            textBox10.PlaceholderText = "e.g. 25000.00";
+            textBox10.Size = new Size(206, 23);
+            textBox10.TabIndex = 24;
+            // 
             // addEmployee
             // 
             addEmployee.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            addEmployee.Location = new Point(232, 280);
+            addEmployee.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            addEmployee.Location = new Point(232, 320);
             addEmployee.Name = "addEmployee";
             addEmployee.Size = new Size(123, 44);
             addEmployee.TabIndex = 18;
@@ -215,7 +224,8 @@
             // promote
             // 
             promote.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            promote.Location = new Point(1039, 756);
+            promote.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            promote.Location = new Point(1037, 775);
             promote.Name = "promote";
             promote.Size = new Size(123, 44);
             promote.TabIndex = 19;
@@ -226,7 +236,8 @@
             // delete
             // 
             delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            delete.Location = new Point(1181, 756);
+            delete.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            delete.Location = new Point(1182, 775);
             delete.Name = "delete";
             delete.Size = new Size(123, 44);
             delete.TabIndex = 20;
@@ -237,7 +248,8 @@
             // update
             // 
             update.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            update.Location = new Point(1324, 756);
+            update.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            update.Location = new Point(1324, 775);
             update.Name = "update";
             update.Size = new Size(123, 44);
             update.TabIndex = 21;
@@ -266,6 +278,7 @@
             Controls.Add(delete);
             Controls.Add(promote);
             Controls.Add(addEmployee);
+            Controls.Add(textBox10);
             Controls.Add(textBox9);
             Controls.Add(textBox8);
             Controls.Add(textBox7);
@@ -275,6 +288,7 @@
             Controls.Add(textBox3);
             Controls.Add(textBox2);
             Controls.Add(textBox1);
+            Controls.Add(label10);
             Controls.Add(label9);
             Controls.Add(label8);
             Controls.Add(label7);
@@ -303,6 +317,7 @@
         private Label label7;
         private Label label8;
         private Label label9;
+        private Label label10;
         private TextBox textBox1;
         private TextBox textBox2;
         private TextBox textBox3;
@@ -312,6 +327,7 @@
         private TextBox textBox7;
         private TextBox textBox8;
         private TextBox textBox9;
+        private TextBox textBox10;
         private Button addEmployee;
         private Button promote;
         private Button delete;

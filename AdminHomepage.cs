@@ -32,6 +32,9 @@ namespace ApexPay
             clockTimer.Interval = 1000;
             clockTimer.Tick += (s, ev) => UpdateClock();
             clockTimer.Start();
+
+            
+
         }
 
         private void UpdateClock()
@@ -133,9 +136,14 @@ namespace ApexPay
         private void btnPayroll_Click(object sender, EventArgs e)
 
         {
-            panel1.Controls.Clear();
-            MessageBox.Show("Payroll module coming soon.", "Coming soon",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ClearPanel();
+
+            PayrollForm payrollForm = new PayrollForm();
+            payrollForm.TopLevel = false;
+            payrollForm.FormBorderStyle = FormBorderStyle.None;
+            payrollForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(payrollForm);
+            payrollForm.Show();
         }
 
 
