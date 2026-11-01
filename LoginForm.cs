@@ -115,5 +115,10 @@ namespace ApexPay
             Hide();
             dashboard.Show();
         }
+
+        private void LoginForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

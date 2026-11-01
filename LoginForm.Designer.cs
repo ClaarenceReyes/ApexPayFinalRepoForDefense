@@ -61,58 +61,54 @@
             // 
             // adminButton
             // 
-            adminButton.BackColor = Color.FromArgb(0, 150, 200);
-            adminButton.FlatAppearance.BorderSize = 0;
-            adminButton.FlatStyle = FlatStyle.Flat;
-            adminButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            adminButton.ForeColor = Color.White;
-            adminButton.Location = new Point(50, 310);
+            adminButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            adminButton.Location = new Point(340, 339);
             adminButton.Name = "adminButton";
-            adminButton.Size = new Size(140, 40);
-            adminButton.TabIndex = 6;
-            adminButton.Text = "Admin Login";
-            adminButton.UseVisualStyleBackColor = false;
+            adminButton.Size = new Size(75, 23);
+            adminButton.TabIndex = 0;
+            adminButton.Text = "Admin";
+            adminButton.UseVisualStyleBackColor = true;
             adminButton.Click += adminButton_Click;
             // 
             // textBox2
             // 
-            textBox2.Font = new Font("Segoe UI", 10F);
-            textBox2.Location = new Point(50, 261);
-            textBox2.Name = "textBox2";
-            textBox2.PlaceholderText = "Password";
-            textBox2.Size = new Size(300, 25);
-            textBox2.TabIndex = 5;
-            textBox2.UseSystemPasswordChar = true;
+            employeeButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            employeeButton.Location = new Point(421, 339);
+            employeeButton.Name = "employeeButton";
+            employeeButton.Size = new Size(75, 23);
+            employeeButton.TabIndex = 1;
+            employeeButton.Text = "Employee";
+            employeeButton.UseVisualStyleBackColor = true;
+            employeeButton.Click += employeeButton_Click;
             // 
             // textBox1
             // 
-            textBox1.Font = new Font("Segoe UI", 10F);
-            textBox1.Location = new Point(50, 220);
+            textBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            textBox1.Location = new Point(340, 281);
             textBox1.Name = "textBox1";
             textBox1.PlaceholderText = "Username";
-            textBox1.Size = new Size(300, 25);
-            textBox1.TabIndex = 3;
+            textBox1.Size = new Size(156, 23);
+            textBox1.TabIndex = 2;
+            textBox1.TextChanged += textBox1_TextChanged;
             // 
             // lblTitle
             // 
-            lblTitle.Anchor = AnchorStyles.Top;
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblTitle.Location = new Point(130, 130);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(166, 30);
-            lblTitle.TabIndex = 1;
-            lblTitle.Text = "ApexPay Login";
+            textBox2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            textBox2.Location = new Point(340, 310);
+            textBox2.Name = "textBox2";
+            textBox2.PlaceholderText = "Password";
+            textBox2.Size = new Size(156, 23);
+            textBox2.TabIndex = 3;
+            textBox2.TextChanged += textBox2_TextChanged;
             // 
             // pictureBox1
             // 
             pictureBox1.Anchor = AnchorStyles.Top;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(140, 20);
+            pictureBox1.Location = new Point(355, 163);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(120, 100);
-            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
-            pictureBox1.TabIndex = 0;
+            pictureBox1.Size = new Size(126, 101);
+            pictureBox1.TabIndex = 4;
             pictureBox1.TabStop = false;
             // 
             // LoginForm
@@ -125,9 +121,7 @@
             MinimumSize = new Size(700, 500);
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "ApexPay — Login";
-            mainPanel.ResumeLayout(false);
-            mainPanel.PerformLayout();
+            Text = "LoginForm";
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
         }

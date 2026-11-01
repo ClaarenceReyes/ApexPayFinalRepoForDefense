@@ -10,7 +10,7 @@ namespace ApexPay
     {   
         //DataBase Connection String
         private const string ConnectionString =
-            "Host=localhost;Port=5432;Username=postgres;Password=02000306086;Database=ApexPay";
+            "Host=localhost;Port=5432;Username=postgres;Password=dumantay13;Database=ApexPay";
 
 
         private static readonly bool HARDCODED_ADMIN = true;

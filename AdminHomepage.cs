@@ -70,7 +70,7 @@ namespace ApexPay
 
             // If the user is closing the form (not logging out), confirm logout
             if (isLoggingOut)
-                return;   
+                return;
 
             DialogResult result = MessageBox.Show(
                   "Are you sure you want to close this window? You will be logged out as well.",
@@ -92,7 +92,7 @@ namespace ApexPay
 
         // Perform the logout action
         private void DoLogout()
-        { 
+        {
             Session.Clear();
             Close();
         }
@@ -100,7 +100,7 @@ namespace ApexPay
         // Clear the panel of any existing forms
         private void ClearPanel()
         {
-            
+
             foreach (Control c in panel1.Controls)
             {
                 Form oldForm = c as Form;
@@ -176,6 +176,11 @@ namespace ApexPay
         private void label1_Click(object sender, EventArgs e) { }
 
         private void lblTime_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label3_Click(object sender, EventArgs e)
         {
 
         }
