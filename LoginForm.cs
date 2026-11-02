@@ -11,7 +11,7 @@ namespace ApexPay
         }
 
 
-        
+
 
 
 
@@ -123,7 +123,7 @@ namespace ApexPay
             dashboard.Show();
         }
 
-private void TestDatabaseConnection()
+        private void TestDatabaseConnection()
         {
             try
             {
@@ -156,8 +156,19 @@ private void TestDatabaseConnection()
             TestDatabaseConnection();
         }
 
-        
+        private void mainPanel_Paint(object sender, PaintEventArgs e)
+        {
 
+        }
 
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

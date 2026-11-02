@@ -66,7 +66,7 @@
             // btnLogout
             // 
             btnLogout.BackColor = Color.Red;
-            btnLogout.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogout.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnLogout.ForeColor = SystemColors.ControlLightLight;
             btnLogout.Location = new Point(22, 872);
             btnLogout.Name = "btnLogout";
@@ -79,21 +79,21 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(5, 125);
+            label1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.Location = new Point(27, 149);
             label1.Name = "label1";
-            label1.Size = new Size(201, 15);
+            label1.Size = new Size(149, 38);
             label1.TabIndex = 7;
-            label1.Text = "Employee and Payroll Management";
+            label1.Text = "Employee and\r\nPayroll Management";
             label1.Click += label1_Click;
             // 
             // btnSession
             // 
-            btnSession.BackColor = Color.Silver;
-            btnSession.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnSession.ForeColor = SystemColors.ActiveCaptionText;
+            btnSession.BackColor = Color.Navy;
+            btnSession.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnSession.ForeColor = Color.White;
             btnSession.Location = new Point(22, 496);
-            btnSession.Margin = new Padding(2, 2, 2, 2);
+            btnSession.Margin = new Padding(2);
             btnSession.Name = "btnSession";
             btnSession.Size = new Size(165, 63);
             btnSession.TabIndex = 6;
@@ -103,9 +103,9 @@
             // 
             // btnLeave
             // 
-            btnLeave.BackColor = Color.Silver;
-            btnLeave.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnLeave.ForeColor = Color.Black;
+            btnLeave.BackColor = Color.Navy;
+            btnLeave.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnLeave.ForeColor = Color.White;
             btnLeave.Location = new Point(22, 585);
             btnLeave.Name = "btnLeave";
             btnLeave.Size = new Size(165, 63);
@@ -116,10 +116,11 @@
             // 
             // btnPayroll
             // 
-            btnPayroll.BackColor = Color.Silver;
-            btnPayroll.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnPayroll.BackColor = Color.Navy;
+            btnPayroll.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnPayroll.ForeColor = Color.White;
             btnPayroll.Location = new Point(22, 323);
-            btnPayroll.Margin = new Padding(2, 2, 2, 2);
+            btnPayroll.Margin = new Padding(2);
             btnPayroll.Name = "btnPayroll";
             btnPayroll.Size = new Size(165, 63);
             btnPayroll.TabIndex = 4;
@@ -129,9 +130,9 @@
             // 
             // btnEmployee
             // 
-            btnEmployee.BackColor = Color.Silver;
-            btnEmployee.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnEmployee.ForeColor = Color.Black;
+            btnEmployee.BackColor = Color.Navy;
+            btnEmployee.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnEmployee.ForeColor = Color.White;
             btnEmployee.ImageAlign = ContentAlignment.MiddleLeft;
             btnEmployee.Location = new Point(22, 409);
             btnEmployee.Name = "btnEmployee";
@@ -156,9 +157,9 @@
             // 
             // btnHome
             // 
-            btnHome.BackColor = Color.Silver;
-            btnHome.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnHome.ForeColor = Color.Black;
+            btnHome.BackColor = Color.Navy;
+            btnHome.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnHome.ForeColor = Color.White;
             btnHome.ImageAlign = ContentAlignment.MiddleLeft;
             btnHome.Location = new Point(22, 240);
             btnHome.Name = "btnHome";
@@ -178,11 +179,11 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Font = new Font("Times New Roman", 21F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label2.Font = new Font("Times New Roman", 26F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label2.ForeColor = Color.Navy;
-            label2.Location = new Point(247, 47);
+            label2.Location = new Point(246, 46);
             label2.Name = "label2";
-            label2.Size = new Size(223, 32);
+            label2.Size = new Size(278, 40);
             label2.TabIndex = 2;
             label2.Text = "Welcome, Admin!";
             // 
@@ -210,12 +211,12 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label3.Font = new Font("Times New Roman", 14F, FontStyle.Regular, GraphicsUnit.Point, 0);
             label3.ForeColor = Color.Navy;
-            label3.Location = new Point(247, 86);
+            label3.Location = new Point(247, 89);
             label3.Margin = new Padding(2, 0, 2, 0);
             label3.Name = "label3";
-            label3.Size = new Size(386, 19);
+            label3.Size = new Size(475, 21);
             label3.TabIndex = 5;
             label3.Text = "Manage employees, process payroll, and track activities easily.";
             label3.Click += label3_Click;
@@ -225,7 +226,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
-            ClientSize = new Size(1876, 1036);
+            ClientSize = new Size(1347, 702);
             Controls.Add(label3);
             Controls.Add(lblTime);
             Controls.Add(lblDate);

@@ -29,21 +29,22 @@
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblTitle.Location = new Point(20, 20);
+            lblTitle.Font = new Font("Times New Roman", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTitle.ForeColor = Color.Navy;
+            lblTitle.Location = new Point(27, 28);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(187, 32);
+            lblTitle.Size = new Size(212, 35);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Leave Requests";
             // 
             // lblSubtitle
             // 
             lblSubtitle.AutoSize = true;
-            lblSubtitle.Font = new Font("Segoe UI", 10F);
-            lblSubtitle.ForeColor = Color.Gray;
-            lblSubtitle.Location = new Point(24, 55);
+            lblSubtitle.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblSubtitle.ForeColor = Color.Navy;
+            lblSubtitle.Location = new Point(23, 76);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(225, 19);
+            lblSubtitle.Size = new Size(289, 22);
             lblSubtitle.TabIndex = 1;
             lblSubtitle.Text = "Approve or reject pending requests";
             // 
@@ -55,23 +56,27 @@
             dgvRequests.BackgroundColor = Color.White;
             dgvRequests.BorderStyle = BorderStyle.None;
             dgvRequests.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvRequests.Location = new Point(24, 90);
+            dgvRequests.Location = new Point(27, 120);
+            dgvRequests.Margin = new Padding(3, 4, 3, 4);
             dgvRequests.Name = "dgvRequests";
             dgvRequests.ReadOnly = true;
+            dgvRequests.RowHeadersWidth = 51;
             dgvRequests.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvRequests.Size = new Size(1350, 540);
+            dgvRequests.Size = new Size(1543, 720);
             dgvRequests.TabIndex = 2;
             dgvRequests.CellClick += dgvRequests_CellClick;
             dgvRequests.CellDoubleClick += dgvRequests_CellDoubleClick;
             // 
             // btnApprove
             // 
-            btnApprove.BackColor = Color.Chartreuse;
+            btnApprove.BackColor = Color.Navy;
             btnApprove.Enabled = false;
-            btnApprove.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnApprove.Location = new Point(24, 650);
+            btnApprove.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnApprove.ForeColor = Color.White;
+            btnApprove.Location = new Point(27, 867);
+            btnApprove.Margin = new Padding(3, 4, 3, 4);
             btnApprove.Name = "btnApprove";
-            btnApprove.Size = new Size(160, 45);
+            btnApprove.Size = new Size(183, 60);
             btnApprove.TabIndex = 3;
             btnApprove.Text = "Approve";
             btnApprove.UseVisualStyleBackColor = false;
@@ -81,11 +86,12 @@
             // 
             btnReject.BackColor = Color.Red;
             btnReject.Enabled = false;
-            btnReject.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnReject.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnReject.ForeColor = Color.White;
-            btnReject.Location = new Point(200, 650);
+            btnReject.Location = new Point(229, 867);
+            btnReject.Margin = new Padding(3, 4, 3, 4);
             btnReject.Name = "btnReject";
-            btnReject.Size = new Size(160, 45);
+            btnReject.Size = new Size(183, 60);
             btnReject.TabIndex = 4;
             btnReject.Text = "Reject";
             btnReject.UseVisualStyleBackColor = false;
@@ -93,27 +99,30 @@
             // 
             // btnRefresh
             // 
-            btnRefresh.Font = new Font("Segoe UI", 10F);
-            btnRefresh.Location = new Point(1200, 650);
+            btnRefresh.BackColor = Color.Navy;
+            btnRefresh.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnRefresh.Location = new Point(1371, 867);
+            btnRefresh.Margin = new Padding(3, 4, 3, 4);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(175, 45);
+            btnRefresh.Size = new Size(200, 60);
             btnRefresh.TabIndex = 5;
             btnRefresh.Text = "Refresh List";
-            btnRefresh.UseVisualStyleBackColor = true;
+            btnRefresh.UseVisualStyleBackColor = false;
             btnRefresh.Click += btnRefresh_Click;
             // 
             // LeaveApprovalForm
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
-            ClientSize = new Size(1400, 720);
+            ClientSize = new Size(1600, 960);
             Controls.Add(btnRefresh);
             Controls.Add(btnReject);
             Controls.Add(btnApprove);
             Controls.Add(dgvRequests);
             Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
+            Margin = new Padding(3, 4, 3, 4);
             Name = "LeaveApprovalForm";
             Text = "Leave Approval";
             Load += LeaveApprovalForm_Load;
