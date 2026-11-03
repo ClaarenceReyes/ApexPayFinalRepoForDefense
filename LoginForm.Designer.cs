@@ -19,6 +19,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
             mainPanel = new Panel();
+            checkBox1 = new CheckBox();
             label1 = new Label();
             employeeButton = new Button();
             adminButton = new Button();
@@ -26,14 +27,17 @@
             textBox1 = new TextBox();
             lblTitle = new Label();
             pictureBox1 = new PictureBox();
+            pictureBox2 = new PictureBox();
             mainPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
             SuspendLayout();
             // 
             // mainPanel
             // 
             mainPanel.Anchor = AnchorStyles.None;
-            mainPanel.BackColor = Color.Transparent;
+            mainPanel.BackColor = Color.WhiteSmoke;
+            mainPanel.Controls.Add(checkBox1);
             mainPanel.Controls.Add(label1);
             mainPanel.Controls.Add(employeeButton);
             mainPanel.Controls.Add(adminButton);
@@ -42,17 +46,28 @@
             mainPanel.Controls.Add(lblTitle);
             mainPanel.Controls.Add(pictureBox1);
             mainPanel.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            mainPanel.Location = new Point(262, 126);
+            mainPanel.Location = new Point(267, 133);
             mainPanel.Name = "mainPanel";
             mainPanel.Size = new Size(507, 464);
             mainPanel.TabIndex = 0;
             mainPanel.Paint += mainPanel_Paint;
             // 
+            // checkBox1
+            // 
+            checkBox1.AutoSize = true;
+            checkBox1.Font = new Font("Times New Roman", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            checkBox1.Location = new Point(259, 296);
+            checkBox1.Name = "checkBox1";
+            checkBox1.Size = new Size(150, 25);
+            checkBox1.TabIndex = 6;
+            checkBox1.Text = "Show password";
+            checkBox1.UseVisualStyleBackColor = true;
+            // 
             // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Times New Roman", 13F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(94, 178);
+            label1.Location = new Point(93, 178);
             label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
             label1.Size = new Size(306, 20);
@@ -67,7 +82,7 @@
             employeeButton.FlatAppearance.BorderSize = 0;
             employeeButton.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             employeeButton.ForeColor = Color.White;
-            employeeButton.Location = new Point(93, 335);
+            employeeButton.Location = new Point(93, 374);
             employeeButton.Name = "employeeButton";
             employeeButton.Size = new Size(315, 40);
             employeeButton.TabIndex = 1;
@@ -81,7 +96,7 @@
             adminButton.BackColor = Color.Navy;
             adminButton.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             adminButton.ForeColor = Color.White;
-            adminButton.Location = new Point(93, 291);
+            adminButton.Location = new Point(93, 327);
             adminButton.Name = "adminButton";
             adminButton.Size = new Size(315, 41);
             adminButton.TabIndex = 0;
@@ -129,20 +144,34 @@
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;
             // 
+            // pictureBox2
+            // 
+            pictureBox2.BackColor = Color.WhiteSmoke;
+            pictureBox2.Image = (Image)resources.GetObject("pictureBox2.Image");
+            pictureBox2.Location = new Point(2, 1);
+            pictureBox2.Name = "pictureBox2";
+            pictureBox2.Size = new Size(1035, 706);
+            pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox2.TabIndex = 1;
+            pictureBox2.TabStop = false;
+            pictureBox2.Click += pictureBox2_Click_1;
+            // 
             // LoginForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Linen;
-            ClientSize = new Size(1026, 691);
+            ClientSize = new Size(1037, 705);
             Controls.Add(mainPanel);
+            Controls.Add(pictureBox2);
             MinimumSize = new Size(698, 493);
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "LoginForm";
+            Text = "sS";
             mainPanel.ResumeLayout(false);
             mainPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox2).EndInit();
             ResumeLayout(false);
         }
 
@@ -156,5 +185,7 @@
         private System.Windows.Forms.Button adminButton;
         private System.Windows.Forms.Button employeeButton;
         private Label label1;
+        private CheckBox checkBox1;
+        private PictureBox pictureBox2;
     }
 }
