@@ -46,7 +46,7 @@
             mainPanel.Controls.Add(lblTitle);
             mainPanel.Controls.Add(pictureBox1);
             mainPanel.Font = new Font("Times New Roman", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            mainPanel.Location = new Point(267, 133);
+            mainPanel.Location = new Point(351, 119);
             mainPanel.Name = "mainPanel";
             mainPanel.Size = new Size(507, 464);
             mainPanel.TabIndex = 0;
@@ -62,17 +62,18 @@
             checkBox1.TabIndex = 6;
             checkBox1.Text = "Show password";
             checkBox1.UseVisualStyleBackColor = true;
+            checkBox1.CheckedChanged += checkBox1_CheckedChanged;
             // 
             // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Times New Roman", 13F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(93, 178);
+            label1.Location = new Point(27, 179);
             label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
-            label1.Size = new Size(306, 20);
+            label1.Size = new Size(453, 20);
             label1.TabIndex = 5;
-            label1.Text = "PAYROLL MANAGEMENT SYSTEM";
+            label1.Text = "PAYROLL AND EMPLOYEE MANAGEMENT SYSTEM";
             label1.Click += label1_Click;
             // 
             // employeeButton
@@ -113,6 +114,7 @@
             textBox2.PlaceholderText = "Password";
             textBox2.Size = new Size(316, 29);
             textBox2.TabIndex = 3;
+            textBox2.UseSystemPasswordChar = true;
             textBox2.TextChanged += textBox2_TextChanged;
             // 
             // textBox1
@@ -137,7 +139,7 @@
             // 
             pictureBox1.Anchor = AnchorStyles.Top;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(180, 60);
+            pictureBox1.Location = new Point(188, 72);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(125, 104);
             pictureBox1.TabIndex = 4;
@@ -148,9 +150,9 @@
             // 
             pictureBox2.BackColor = Color.WhiteSmoke;
             pictureBox2.Image = (Image)resources.GetObject("pictureBox2.Image");
-            pictureBox2.Location = new Point(2, 1);
+            pictureBox2.Location = new Point(0, 0);
             pictureBox2.Name = "pictureBox2";
-            pictureBox2.Size = new Size(1035, 706);
+            pictureBox2.Size = new Size(1206, 676);
             pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
             pictureBox2.TabIndex = 1;
             pictureBox2.TabStop = false;
@@ -161,13 +163,16 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Linen;
-            ClientSize = new Size(1037, 705);
+            ClientSize = new Size(1204, 676);
             Controls.Add(mainPanel);
             Controls.Add(pictureBox2);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimizeBox = false;
             MinimumSize = new Size(698, 493);
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "sS";
+            Text = "ApexPay";
             mainPanel.ResumeLayout(false);
             mainPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();

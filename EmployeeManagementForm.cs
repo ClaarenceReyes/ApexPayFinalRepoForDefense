@@ -179,7 +179,8 @@ namespace ApexPay
             record.Salary = salary;
             return true;
         }
-        
+
+        // add an employee to the database when the "Add Employee" button is clicked
         private void addEmployee_Click(object sender, EventArgs e)
         {
             EmployeeRecord record;
@@ -202,6 +203,7 @@ namespace ApexPay
             }
         }
 
+        // update an existing employee in the database when the "Update" button is clicked
         private void update_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -242,6 +244,7 @@ namespace ApexPay
             }
         }
 
+        // delete an existing employee from the database when the "Delete" button is clicked
         private void delete_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -280,7 +283,7 @@ namespace ApexPay
             }
         }
 
-        
+        // promote or demote an employee's admin status when the "Promote" button is clicked
         private void promote_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -335,7 +338,7 @@ namespace ApexPay
             }
         }
 
-        
+        // Event handler for double-clicking a cell in the DataGridView to populate the input fields with the selected employee's data
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             
