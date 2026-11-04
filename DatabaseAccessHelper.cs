@@ -17,8 +17,11 @@ namespace ApexPay
         {
             var dt = new DataTable();
             string sql =
-                "SELECT id, name, age, gender, birthday, maritalstatus, " +
-                "accountname, position, email, salary FROM " + TableName + " ORDER BY id;";
+              "SELECT id, name, age, gender, birthday, maritalstatus, " +
+              "accountname, position, email, salary, " +
+              "CASE WHEN is_admin THEN 'Yes' ELSE 'No' END AS admin_access " +
+              "FROM " + TableName +
+              " ORDER BY id;";
 
             try
             {

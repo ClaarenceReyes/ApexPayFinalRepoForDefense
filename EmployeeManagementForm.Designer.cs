@@ -252,7 +252,7 @@
             // promote
             // 
             promote.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            promote.Location = new Point(1054, 756);
+            promote.Location = new Point(1340, 756);
             promote.Name = "promote";
             promote.Size = new Size(135, 55);
             promote.TabIndex = 19;
@@ -263,7 +263,7 @@
             // delete
             // 
             delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            delete.Location = new Point(1195, 756);
+            delete.Location = new Point(1481, 756);
             delete.Name = "delete";
             delete.Size = new Size(123, 55);
             delete.TabIndex = 20;
@@ -274,7 +274,7 @@
             // update
             // 
             update.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            update.Location = new Point(1324, 756);
+            update.Location = new Point(1610, 756);
             update.Name = "update";
             update.Size = new Size(123, 55);
             update.TabIndex = 21;
@@ -288,7 +288,7 @@
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Location = new Point(435, 58);
             dataGridView1.Name = "dataGridView1";
-            dataGridView1.Size = new Size(1012, 674);
+            dataGridView1.Size = new Size(1298, 674);
             dataGridView1.TabIndex = 22;
             dataGridView1.CellContentClick += dataGridView1_CellContentClick;
             dataGridView1.CellDoubleClick += dataGridView1_CellDoubleClick;
@@ -298,7 +298,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Beige;
-            ClientSize = new Size(1477, 831);
+            ClientSize = new Size(1763, 831);
             Controls.Add(dataGridView1);
             Controls.Add(update);
             Controls.Add(delete);

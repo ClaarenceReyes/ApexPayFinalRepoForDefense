@@ -44,10 +44,20 @@ namespace ApexPay
         {
             try
             {
-                dataGridView1.DataSource = DatabaseAccessHelper.GetEmployees();
+                dataGridView1.DataSource =
+                    DatabaseAccessHelper.GetEmployees();
 
                 if (dataGridView1.Columns.Contains("id"))
                     dataGridView1.Columns["id"].Visible = false;
+
+                if (dataGridView1.Columns.Contains("admin_access"))
+                {
+                    dataGridView1.Columns["admin_access"].HeaderText =
+                        "Admin Access";
+
+                    dataGridView1.Columns["admin_access"].DefaultCellStyle.Alignment =
+                        DataGridViewContentAlignment.MiddleCenter;
+                }
             }
             catch (DataAccessException ex)
             {
