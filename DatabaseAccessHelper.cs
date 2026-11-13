@@ -3,29 +3,19 @@ using System.Data;
 using Npgsql;
 using NpgsqlTypes;
 
-
 namespace ApexPay
 {
     internal static class DatabaseAccessHelper
     {
-        
-
         private const string TableName = "employee";
 
-
-
-
-        //method to display all the employees to a dataGrid
         public static DataTable GetEmployees()
         {
             var dt = new DataTable();
-            // Combining the names for the DataGridView display
             string sql =
-                "SELECT id, " +
-                "CONCAT(first_name, ' ', COALESCE(middle_initial || '. ', ''), last_name) AS name, " +
-                "first_name, middle_initial, last_name, " +
-                "age, gender, birthday, maritalstatus, accountname, position, email, salary " +
-                "FROM " + TableName + " ORDER BY id;";
+                "SELECT id, CONCAT(first_name, ' ', COALESCE(middle_initial || '. ', ''), last_name) AS name, " +
+                "first_name, middle_initial, last_name, age, gender, birthday, maritalstatus, " +
+                "accountname, position, email, salary FROM " + TableName + " ORDER BY id;";
 
             try
             {
@@ -43,10 +33,6 @@ namespace ApexPay
             }
         }
 
-
-
-
-        //method to add an employee to the database
         public static int InsertEmployee(EmployeeRecord record, string plainPassword)
         {
             if (string.IsNullOrWhiteSpace(plainPassword))
@@ -55,33 +41,9 @@ namespace ApexPay
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(plainPassword, workFactor: 12);
 
             string sql =
-                     "INSERT INTO " + 
-                     TableName +
-                     " (first_name, " +
-                     "middle_initial, " +
-                     "last_name, " +
-                     "age, " +
-                     "gender, " +
-                     "birthday, " +
-                     "maritalstatus, " +
-                     "accountname, " +
-                     "password, " +
-                     "position, " +
-                     "email, " +
-                     "salary) " +
-                     "VALUES " +
-                     "(@firstName, " +
-                     "@middleInitial, " +
-                     "@lastName, " +
-                     "@age, " +
-                     "@gender, " +
-                     "@birthday," +
-                     " @maritalstatus, " +
-                     "@accountname, " +
-                     "@password, " +
-                     "@position, " +
-                     "@email, " +
-                     "@salary);";
+                "INSERT INTO " + TableName +
+                " (first_name, middle_initial, last_name, age, gender, birthday, maritalstatus, accountname, password, position, email, salary) " +
+                "VALUES (@firstName, @middleInitial, @lastName, @age, @gender, @birthday, @maritalstatus, @accountname, @password, @position, @email, @salary);";
 
             try
             {
@@ -100,16 +62,10 @@ namespace ApexPay
             }
         }
 
-
-
-
-        //method to update an employee information
         public static int UpdateEmployee(EmployeeRecord record, string newPlainPassword)
         {
-            // Determine if the password should be changed based on whether a new password is provided
             bool changePassword = !string.IsNullOrWhiteSpace(newPlainPassword);
 
-            // Build the SQL query based on whether the password is being changed
             string sql;
             if (changePassword)
             {
@@ -119,7 +75,6 @@ namespace ApexPay
                       "accountname=@accountname, password=@password, position=@position, email=@email, salary=@salary " +
                       "WHERE id=@id;";
             }
-            // If the password is not being changed, exclude it from the update statement
             else
             {
                 sql = "UPDATE " + TableName + " SET " +
@@ -129,7 +84,6 @@ namespace ApexPay
                       "WHERE id=@id;";
             }
 
-            // Execute the update command
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
@@ -137,14 +91,12 @@ namespace ApexPay
                 {
                     AddEmployeeParams(cmd, record);
 
-                    // If the password is being changed, hash the new password and add it as a parameter
                     if (changePassword)
                     {
                         string hash = BCrypt.Net.BCrypt.HashPassword(newPlainPassword, workFactor: 12);
                         cmd.Parameters.Add(new NpgsqlParameter("password", NpgsqlDbType.Text) { Value = hash });
                     }
 
-                    // Add the employee ID parameter for the WHERE clause
                     cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = record.Id });
 
                     conn.Open();
@@ -157,11 +109,9 @@ namespace ApexPay
             }
         }
 
-        //method to delete an employee from the database
         public static int DeleteEmployee(int id)
         {
             string sql = "DELETE FROM " + TableName + " WHERE id=@id;";
-
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
@@ -178,11 +128,9 @@ namespace ApexPay
             }
         }
 
-        //method to promote an employee account to an admin account 
         public static bool IsAdmin(int employeeId)
         {
             string sql = "SELECT is_admin FROM " + TableName + " WHERE id=@id;";
-
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
@@ -200,11 +148,9 @@ namespace ApexPay
             }
         }
 
-        //method to update the user's account type
         public static int SetAdminStatus(int employeeId, bool isAdmin)
         {
             string sql = "UPDATE " + TableName + " SET is_admin=@flag WHERE id=@id;";
-
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
@@ -222,7 +168,6 @@ namespace ApexPay
             }
         }
 
-        //method to add employee parameters to a command
         private static void AddEmployeeParams(NpgsqlCommand cmd, EmployeeRecord record)
         {
             cmd.Parameters.Add(new NpgsqlParameter("firstName", NpgsqlDbType.Text) { Value = record.FirstName });

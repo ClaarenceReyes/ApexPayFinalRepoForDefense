@@ -11,14 +11,24 @@ namespace ApexPay
         }
 
         // Caller fills in the data before showing the dialog
-        public void LoadData(string employeeName, string leaveType,
+        // Caller fills in the data before showing the dialog
+        public void LoadData(string employeeId, string employeeName, string leaveType,
                              string startDate, string endDate,
                              string status, string reason)
         {
-            lblEmployeeValue.Text = employeeName;
+            // Show "EMP-001 - Juan Dela Cruz"
+            lblEmployeeValue.Text = employeeId + " - " + employeeName;
+
             lblTypeValue.Text = leaveType;
-            lblStartValue.Text = startDate;
-            lblEndValue.Text = endDate;
+
+            // Set the DateTimePickers
+            // We use DateTime.TryParse because the dates are being passed as strings (e.g., "2026-12-10")
+            if (DateTime.TryParse(startDate, out DateTime start))
+                dtpStart.Value = start;
+
+            if (DateTime.TryParse(endDate, out DateTime end))
+                dtpEnd.Value = end;
+
             lblStatusValue.Text = status;
             txtReasonValue.Text = reason;
 

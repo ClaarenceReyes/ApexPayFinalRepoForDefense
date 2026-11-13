@@ -17,7 +17,7 @@
             lblEmployee = new Label();
             cmbEmployee = new ComboBox();
             lblPeriod = new Label();
-            txtPeriod = new TextBox();
+            dtpPeriod = new DateTimePicker();
             lblAllowance = new Label();
             txtAllowance = new TextBox();
             lblOTHours = new Label();
@@ -26,6 +26,7 @@
             dgvPaychecks = new DataGridView();
             btnMarkPaid = new Button();
             btnRefresh = new Button();
+            deductionBtn = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvPaychecks).BeginInit();
             SuspendLayout();
             // 
@@ -76,18 +77,20 @@
             lblPeriod.TabIndex = 4;
             lblPeriod.Text = "Pay Period";
             // 
-            // txtPeriod
+            // dtpPeriod
             // 
-            txtPeriod.Location = new Point(290, 115);
-            txtPeriod.Name = "txtPeriod";
-            txtPeriod.PlaceholderText = "e.g. October 2026";
-            txtPeriod.Size = new Size(200, 23);
-            txtPeriod.TabIndex = 5;
+            dtpPeriod.CustomFormat = "MMMM yyyy";
+            dtpPeriod.Format = DateTimePickerFormat.Custom;
+            dtpPeriod.Location = new Point(290, 115);
+            dtpPeriod.Name = "dtpPeriod";
+            dtpPeriod.ShowUpDown = true;
+            dtpPeriod.Size = new Size(150, 23);
+            dtpPeriod.TabIndex = 5;
             // 
             // lblAllowance
             // 
             lblAllowance.AutoSize = true;
-            lblAllowance.Location = new Point(506, 95);
+            lblAllowance.Location = new Point(450, 95);
             lblAllowance.Name = "lblAllowance";
             lblAllowance.Size = new Size(62, 15);
             lblAllowance.TabIndex = 6;
@@ -95,16 +98,16 @@
             // 
             // txtAllowance
             // 
-            txtAllowance.Location = new Point(506, 115);
+            txtAllowance.Location = new Point(450, 115);
             txtAllowance.Name = "txtAllowance";
             txtAllowance.PlaceholderText = "0.00";
-            txtAllowance.Size = new Size(150, 23);
+            txtAllowance.Size = new Size(100, 23);
             txtAllowance.TabIndex = 7;
             // 
             // lblOTHours
             // 
             lblOTHours.AutoSize = true;
-            lblOTHours.Location = new Point(672, 95);
+            lblOTHours.Location = new Point(560, 95);
             lblOTHours.Name = "lblOTHours";
             lblOTHours.Size = new Size(57, 15);
             lblOTHours.TabIndex = 8;
@@ -112,19 +115,19 @@
             // 
             // txtOTHours
             // 
-            txtOTHours.Location = new Point(672, 115);
+            txtOTHours.Location = new Point(560, 115);
             txtOTHours.Name = "txtOTHours";
             txtOTHours.PlaceholderText = "0";
-            txtOTHours.Size = new Size(120, 23);
+            txtOTHours.Size = new Size(80, 23);
             txtOTHours.TabIndex = 9;
             // 
             // btnIssue
             // 
             btnIssue.BackColor = Color.Chartreuse;
             btnIssue.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnIssue.Location = new Point(810, 110);
+            btnIssue.Location = new Point(660, 110);
             btnIssue.Name = "btnIssue";
-            btnIssue.Size = new Size(180, 32);
+            btnIssue.Size = new Size(150, 32);
             btnIssue.TabIndex = 10;
             btnIssue.Text = "Issue Paycheck";
             btnIssue.UseVisualStyleBackColor = false;
@@ -168,18 +171,32 @@
             btnRefresh.Text = "Refresh";
             btnRefresh.Click += btnRefresh_Click;
             // 
+            // deductionBtn
+            // 
+            deductionBtn.BackColor = Color.Navy;
+            deductionBtn.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            deductionBtn.ForeColor = Color.White;
+            deductionBtn.Location = new Point(290, 655);
+            deductionBtn.Name = "deductionBtn";
+            deductionBtn.Size = new Size(180, 45);
+            deductionBtn.TabIndex = 16;
+            deductionBtn.Text = "Set Deductions";
+            deductionBtn.UseVisualStyleBackColor = false;
+            deductionBtn.Click += deductionBtn_Click;
+            // 
             // PayrollForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
             ClientSize = new Size(1400, 720);
+            Controls.Add(deductionBtn);
             Controls.Add(lblTitle);
             Controls.Add(lblSubtitle);
             Controls.Add(lblEmployee);
             Controls.Add(cmbEmployee);
             Controls.Add(lblPeriod);
-            Controls.Add(txtPeriod);
+            Controls.Add(dtpPeriod);
             Controls.Add(lblAllowance);
             Controls.Add(txtAllowance);
             Controls.Add(lblOTHours);
@@ -201,7 +218,7 @@
         private System.Windows.Forms.Label lblEmployee;
         private System.Windows.Forms.ComboBox cmbEmployee;
         private System.Windows.Forms.Label lblPeriod;
-        private System.Windows.Forms.TextBox txtPeriod;
+        private System.Windows.Forms.DateTimePicker dtpPeriod;
         private System.Windows.Forms.Label lblAllowance;
         private System.Windows.Forms.TextBox txtAllowance;
         private System.Windows.Forms.Label lblOTHours;
@@ -210,5 +227,6 @@
         private System.Windows.Forms.DataGridView dgvPaychecks;
         private System.Windows.Forms.Button btnMarkPaid;
         private System.Windows.Forms.Button btnRefresh;
+        private Button deductionBtn;
     }
 }

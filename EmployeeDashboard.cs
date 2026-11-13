@@ -138,8 +138,13 @@ namespace ApexPay
         private void btnPayslip_Click(object sender, EventArgs e)
         {
             ClearPanel();
-            MessageBox.Show("Payslip module coming soon.", "Coming Soon",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            PayslipForm payslipForm = new PayslipForm();
+            payslipForm.TopLevel = false;
+            payslipForm.FormBorderStyle = FormBorderStyle.None;
+            payslipForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(payslipForm);
+            payslipForm.Show();
         }
     }
 }

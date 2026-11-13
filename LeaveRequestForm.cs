@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using System.Windows.Forms;
 
 namespace ApexPay
@@ -11,144 +10,88 @@ namespace ApexPay
             InitializeComponent();
         }
 
-        // Load the form and populate the leave type combo box
         private void LeaveRequestForm_Load(object sender, EventArgs e)
         {
             cmbType.Items.Clear();
-
-            // Populate the leave type combo box with predefined leave types
-            cmbType.Items.AddRange(new object[]
-            {
-                "Vacation", "Sick", "Emergency", "Unpaid", "Maternity", "Paternity"
-            });
+            cmbType.Items.AddRange(new object[] { "Vacation", "Sick", "Emergency", "Unpaid", "Maternity", "Paternity" });
             cmbType.SelectedIndex = 0;
 
-            // Load the employee's existing leave requests into the DataGridView
+            dtpStart.Value = DateTime.Today;
+            dtpEnd.Value = DateTime.Today;
+
             LoadMyRequests();
         }
 
-        // Load the employee's leave requests into the DataGridView
+        // Updated comment to match the actual behavior: End date snaps to Start date
+        private void dtpStart_ValueChanged(object sender, EventArgs e)
+        {
+            dtpEnd.Value = dtpStart.Value;
+        }
+
         private void LoadMyRequests()
         {
-            // Attempt to retrieve the leave requests for the current employee and bind them to the DataGridView
             try
             {
-                
-                dgvRequests.DataSource = LeaveRequestHelper.GetRequestsByEmployee(Session.EmployeeId);
-
-                // Hide the "id" column in the DataGridView if it exists
+                // Updated to use LeaveRequestDatabaseHelper
+                dgvRequests.DataSource = LeaveRequestDatabaseHelper.GetRequestsByEmployee(Session.EmployeeId);
                 if (dgvRequests.Columns["id"] != null)
                     dgvRequests.Columns["id"].Visible = false;
             }
-
-            // Catch any DataAccessException that occurs during the data retrieval and display an error message
             catch (DataAccessException ex)
             {
-                MessageBox.Show("Load failed: " + ex.Message,
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Load failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Handle the submission of a new leave request
         private void btnSubmit_Click(object sender, EventArgs e)
         {
             string type = cmbType.SelectedItem == null ? "" : cmbType.SelectedItem.ToString();
-            string startText = txtStart.Text.Trim();
-            string endText = txtEnd.Text.Trim();
             string reason = txtReason.Text.Trim();
 
-            if (string.IsNullOrWhiteSpace(type) ||
-                string.IsNullOrWhiteSpace(startText) ||
-                string.IsNullOrWhiteSpace(endText) ||
-                string.IsNullOrWhiteSpace(reason))
+            DateTime start = dtpStart.Value.Date;
+            DateTime end = dtpEnd.Value.Date;
+
+            if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(reason))
             {
-                MessageBox.Show("Complete all fields please.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Complete all fields please.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // Validate the date formats and logical order of the dates
-            DateTime start, end;
-            if (!DateTime.TryParseExact(startText, "yyyy-MM-dd",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out start))
+            if (end < start)
             {
-                MessageBox.Show("Start date must be yyyy-MM-dd.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("End date cannot be before start date.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-
-            // Validate the end date format and ensure it is not before the start date
-            if (!DateTime.TryParseExact(endText, "yyyy-MM-dd",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out end))
+            if (start < DateTime.Today)
             {
-                MessageBox.Show("End date must be yyyy-MM-dd.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Start date cannot be in the past.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-
-            // Ensure the end date is not before the start date and that the start date is not in the past
-            if (end.Date < start.Date)
-            {
-                MessageBox.Show("End date cannot be before start date.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-
-            // Ensure the start date is not in the past
-            if (start.Date < DateTime.Today)
-            {
-                MessageBox.Show("Start date cannot be in the past.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-
-            // Ensure the end date is not in the past
-            if (end.Date < DateTime.Today)
-            {
-                MessageBox.Show("End date cannot be in the past.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            // Attempt to create the leave request and handle any exceptions that may occur
             try
             {
-                LeaveRequestHelper.CreateRequest(
-                    Session.EmployeeId, type, start, end, reason);
-
-                MessageBox.Show("Leave request submitted.", "Saved",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-
+                // Updated to use LeaveRequestDatabaseHelper
+                LeaveRequestDatabaseHelper.CreateRequest(Session.EmployeeId, type, start, end, reason);
+                MessageBox.Show("Leave request submitted.", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearInputs();
                 LoadMyRequests();
             }
-
-            // Catch any DataAccessException that occurs during the request creation and display an error message
             catch (DataAccessException ex)
             {
-                MessageBox.Show("Save failed: " + ex.Message,
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Save failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Clear the input fields when the Clear button is clicked
-        private void btnClear_Click(object sender, EventArgs e)
-        {
-            ClearInputs();
-        }
+        private void btnClear_Click(object sender, EventArgs e) => ClearInputs();
 
-        // Reset the form inputs to their default state
         private void ClearInputs()
         {
             cmbType.SelectedIndex = 0;
-            txtStart.Clear();
-            txtEnd.Clear();
+            dtpStart.Value = DateTime.Today;
+            dtpEnd.Value = DateTime.Today;
             txtReason.Clear();
-            txtStart.Focus();
+            txtReason.Focus();
         }
     }
 }

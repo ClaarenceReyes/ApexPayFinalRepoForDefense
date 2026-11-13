@@ -7,30 +7,23 @@ namespace ApexPay
 {
     internal static class PayrollHelper
     {
-        
-
-        // computation methods for deductions and taxes
-
-        // SSS employee share — simplified: 5% of basic
-        public static decimal ComputeSSS(decimal basicSalary)
+        // UPDATED: Accept percentages
+        public static decimal ComputeSSS(decimal basicSalary, decimal percent)
         {
-            return Math.Round(basicSalary * 0.05m, 2);
+            return Math.Round(basicSalary * (percent / 100m), 2);
         }
 
-        // PhilHealth employee share — 2.5% of basic
-        public static decimal ComputePhilHealth(decimal basicSalary)
+        public static decimal ComputePhilHealth(decimal basicSalary, decimal percent)
         {
-            return Math.Round(basicSalary * 0.025m, 2);
+            return Math.Round(basicSalary * (percent / 100m), 2);
         }
 
-        // Pag-IBIG — 2% of basic, capped at ₱10,000 base (max ₱200)
-        public static decimal ComputePagIBIG(decimal basicSalary)
+        public static decimal ComputePagIBIG(decimal basicSalary, decimal percent)
         {
             decimal baseAmount = Math.Min(basicSalary, 10000m);
-            return Math.Round(baseAmount * 0.02m, 2);
+            return Math.Round(baseAmount * (percent / 100m), 2);
         }
 
-        // BIR withholding tax — monthly table (2023 onwards)
         public static decimal ComputeTax(decimal taxableIncome)
         {
             if (taxableIncome <= 20833m) return 0m;
@@ -41,7 +34,6 @@ namespace ApexPay
             return Math.Round(183541.67m + (taxableIncome - 666667m) * 0.35m, 2);
         }
 
-        // Overtime pay — hourly rate × 1.25 × OT hours
         public static decimal ComputeOvertimePay(decimal basicSalary, decimal overtimeHours)
         {
             if (overtimeHours <= 0) return 0m;
@@ -49,41 +41,42 @@ namespace ApexPay
             return Math.Round(hourlyRate * 1.25m * overtimeHours, 2);
         }
 
-
-        // paycheck creation method
-
+        // UPDATED: Added the 3 percentage parameters
         public static int CreatePaycheck(
             int employeeId, string payPeriod,
             decimal basicSalary, decimal allowance,
-            decimal overtimeHours, int issuedBy)
+            decimal overtimeHours, decimal manualDeductions,
+            decimal sssPercent, decimal phPercent, decimal pagibigPercent,
+            int issuedBy)
         {
             decimal overtimePay = ComputeOvertimePay(basicSalary, overtimeHours);
             decimal grossSalary = basicSalary + allowance + overtimePay;
 
-            decimal sss = ComputeSSS(basicSalary);
-            decimal philhealth = ComputePhilHealth(basicSalary);
-            decimal pagibig = ComputePagIBIG(basicSalary);
+            // Use the dynamic percentages
+            decimal sss = ComputeSSS(basicSalary, sssPercent);
+            decimal philhealth = ComputePhilHealth(basicSalary, phPercent);
+            decimal pagibig = ComputePagIBIG(basicSalary, pagibigPercent);
 
-            decimal taxableIncome = grossSalary - sss - philhealth - pagibig;
+            // Taxable Income = Gross - Government Contributions - Manual Deductions
+            decimal taxableIncome = grossSalary - sss - philhealth - pagibig - manualDeductions;
+            if (taxableIncome < 0) taxableIncome = 0; // Prevent negative taxable income
+
             decimal tax = ComputeTax(taxableIncome);
 
-            decimal totalDeductions = sss + philhealth + pagibig + tax;
+            // Total Deductions = Gov Contributions + Tax + Manual Deductions
+            decimal totalDeductions = sss + philhealth + pagibig + tax + manualDeductions;
             decimal netPay = grossSalary - totalDeductions;
 
-
-            // SQL command to insert paycheck record
             string sql =
                 "INSERT INTO paycheck " +
                 "(employee_id, pay_period, basic_salary, allowance, overtime_hours, overtime_pay, gross_salary, " +
-                " sss, philhealth, pagibig, tax, total_deductions, net_pay, issued_by) " +
+                " sss, philhealth, pagibig, tax, manual_deductions, total_deductions, net_pay, issued_by, " +
+                " sss_percent, philhealth_percent, pagibig_percent) " + // Added percentage columns
                 "VALUES (@empId, @period, @basic, @allowance, @otHours, @otPay, @gross, " +
-                "        @sss, @philhealth, @pagibig, @tax, @totalDed, @netPay, @issuedBy);";
-           
-            
-            
-            
+                "        @sss, @philhealth, @pagibig, @tax, @manualDed, @totalDed, @netPay, @issuedBy, " +
+                "        @sssPerc, @phPerc, @pagPerc);"; // Added percentage values
+
             try
-                
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
@@ -99,9 +92,16 @@ namespace ApexPay
                     cmd.Parameters.Add(new NpgsqlParameter("philhealth", NpgsqlDbType.Numeric) { Value = philhealth });
                     cmd.Parameters.Add(new NpgsqlParameter("pagibig", NpgsqlDbType.Numeric) { Value = pagibig });
                     cmd.Parameters.Add(new NpgsqlParameter("tax", NpgsqlDbType.Numeric) { Value = tax });
+                    cmd.Parameters.Add(new NpgsqlParameter("manualDed", NpgsqlDbType.Numeric) { Value = manualDeductions });
                     cmd.Parameters.Add(new NpgsqlParameter("totalDed", NpgsqlDbType.Numeric) { Value = totalDeductions });
                     cmd.Parameters.Add(new NpgsqlParameter("netPay", NpgsqlDbType.Numeric) { Value = netPay });
                     cmd.Parameters.Add(new NpgsqlParameter("issuedBy", NpgsqlDbType.Integer) { Value = issuedBy });
+
+                    // Add the percentage parameters
+                    cmd.Parameters.Add(new NpgsqlParameter("sssPerc", NpgsqlDbType.Numeric) { Value = sssPercent });
+                    cmd.Parameters.Add(new NpgsqlParameter("phPerc", NpgsqlDbType.Numeric) { Value = phPercent });
+                    cmd.Parameters.Add(new NpgsqlParameter("pagPerc", NpgsqlDbType.Numeric) { Value = pagibigPercent });
+
                     conn.Open();
                     return cmd.ExecuteNonQuery();
                 }
@@ -112,17 +112,18 @@ namespace ApexPay
             }
         }
 
-
-        //retrieve paycheck records
-
         public static DataTable GetPaychecksByEmployee(int employeeId)
         {
             var dt = new DataTable();
             string sql =
-                        "SELECT p.id, " +
+                        "SELECT p.id, p.employee_id, " +
                         "CONCAT(e.first_name, ' ', COALESCE(e.middle_initial || '. ', ''), e.last_name) AS employee_name, " +
-                        "p.pay_period, p.gross_salary, p.total_deductions, p.net_pay, p.status, p.issued_at, p.paid_at " +
+                        "p.pay_period, " +
+                        "p.basic_salary, p.allowance, p.overtime_pay, p.gross_salary, " +
+                        "p.sss, p.philhealth, p.pagibig, p.tax, p.manual_deductions, p.total_deductions, " +
+                        "p.net_pay, p.status, p.issued_at, p.paid_at " +
                         "FROM paycheck p JOIN employee e ON e.id = p.employee_id " +
+                        "WHERE p.employee_id = @empId " +
                         "ORDER BY p.issued_at DESC;";
 
             try
@@ -142,17 +143,15 @@ namespace ApexPay
             }
         }
 
-
-        // Retrieve all paychecks for admin view
         public static DataTable GetAllPaychecks()
         {
             var dt = new DataTable();
             string sql =
-                         "SELECT p.id, p.employee_id, " +
-                         "CONCAT(e.first_name, ' ', COALESCE(e.middle_initial || '. ', ''), e.last_name) AS employee_name, " +
-                         "p.pay_period, p.gross_salary, p.total_deductions, p.net_pay, p.status, p.issued_at, p.paid_at " +
-                         "FROM paycheck p JOIN employee e ON e.id = p.employee_id " +
-                          "ORDER BY p.issued_at DESC;";
+                "SELECT p.id, p.employee_id, " +
+                "CONCAT(e.first_name, ' ', COALESCE(e.middle_initial || '. ', ''), e.last_name) AS employee_name, " +
+                "p.pay_period, p.gross_salary, p.total_deductions, p.net_pay, p.status, p.issued_at, p.paid_at " +
+                "FROM paycheck p JOIN employee e ON e.id = p.employee_id " +
+                "ORDER BY p.issued_at DESC;";
 
             try
             {
@@ -170,15 +169,9 @@ namespace ApexPay
             }
         }
 
-
-        // update paycheck status to 'Paid' and set paid_at timestamp
-
         public static int MarkAsPaid(int paycheckId)
         {
-            string sql =
-                "UPDATE paycheck SET status = 'Paid', paid_at = NOW() " +
-                "WHERE id = @id AND status = 'Pending';";
-
+            string sql = "UPDATE paycheck SET status = 'Paid', paid_at = NOW() WHERE id = @id AND status = 'Pending';";
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
@@ -193,6 +186,6 @@ namespace ApexPay
             {
                 throw new DataAccessException("Could not mark paycheck as paid.", ex);
             }
-        }  
+        }
     }
 }

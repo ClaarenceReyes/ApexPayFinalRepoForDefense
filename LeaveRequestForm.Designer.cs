@@ -22,9 +22,9 @@
             btnSubmit = new Button();
             txtReason = new TextBox();
             lblReason = new Label();
-            txtEnd = new TextBox();
+            dtpEnd = new DateTimePicker();
             lblEnd = new Label();
-            txtStart = new TextBox();
+            dtpStart = new DateTimePicker();
             lblStart = new Label();
             cmbType = new ComboBox();
             lblType = new Label();
@@ -44,9 +44,9 @@
             inputPanel.Controls.Add(btnSubmit);
             inputPanel.Controls.Add(txtReason);
             inputPanel.Controls.Add(lblReason);
-            inputPanel.Controls.Add(txtEnd);
+            inputPanel.Controls.Add(dtpEnd);
             inputPanel.Controls.Add(lblEnd);
-            inputPanel.Controls.Add(txtStart);
+            inputPanel.Controls.Add(dtpStart);
             inputPanel.Controls.Add(lblStart);
             inputPanel.Controls.Add(cmbType);
             inputPanel.Controls.Add(lblType);
@@ -96,37 +96,44 @@
             lblReason.TabIndex = 7;
             lblReason.Text = "Reason";
             // 
-            // txtEnd
+            // dtpEnd
             // 
-            txtEnd.Location = new Point(20, 220);
-            txtEnd.Name = "txtEnd";
-            txtEnd.Size = new Size(350, 23);
-            txtEnd.TabIndex = 6;
+            dtpEnd.Font = new Font("Segoe UI", 10F);
+            dtpEnd.Format = DateTimePickerFormat.Custom;
+            dtpEnd.CustomFormat = "yyyy-MM-dd";
+            dtpEnd.Location = new Point(20, 220);
+            dtpEnd.Name = "dtpEnd";
+            dtpEnd.Size = new Size(350, 25);
+            dtpEnd.TabIndex = 6;
             // 
             // lblEnd
             // 
             lblEnd.AutoSize = true;
             lblEnd.Location = new Point(20, 200);
             lblEnd.Name = "lblEnd";
-            lblEnd.Size = new Size(135, 15);
+            lblEnd.Size = new Size(54, 15);
             lblEnd.TabIndex = 5;
-            lblEnd.Text = "End Date (yyyy-MM-dd)";
+            lblEnd.Text = "End Date";
             // 
-            // txtStart
+            // dtpStart
             // 
-            txtStart.Location = new Point(20, 155);
-            txtStart.Name = "txtStart";
-            txtStart.Size = new Size(350, 23);
-            txtStart.TabIndex = 4;
+            dtpStart.Font = new Font("Segoe UI", 10F);
+            dtpStart.Format = DateTimePickerFormat.Custom;
+            dtpStart.CustomFormat = "yyyy-MM-dd";
+            dtpStart.Location = new Point(20, 155);
+            dtpStart.Name = "dtpStart";
+            dtpStart.Size = new Size(350, 25);
+            dtpStart.TabIndex = 4;
+            dtpStart.ValueChanged += dtpStart_ValueChanged; // <-- THIS WAS MISSING
             // 
             // lblStart
             // 
             lblStart.AutoSize = true;
             lblStart.Location = new Point(20, 135);
             lblStart.Name = "lblStart";
-            lblStart.Size = new Size(139, 15);
+            lblStart.Size = new Size(58, 15);
             lblStart.TabIndex = 3;
-            lblStart.Text = "Start Date (yyyy-MM-dd)";
+            lblStart.Text = "Start Date";
             // 
             // cmbType
             // 
@@ -215,9 +222,9 @@
         private System.Windows.Forms.Label lblType;
         private System.Windows.Forms.ComboBox cmbType;
         private System.Windows.Forms.Label lblStart;
-        private System.Windows.Forms.TextBox txtStart;
+        private System.Windows.Forms.DateTimePicker dtpStart;
         private System.Windows.Forms.Label lblEnd;
-        private System.Windows.Forms.TextBox txtEnd;
+        private System.Windows.Forms.DateTimePicker dtpEnd;
         private System.Windows.Forms.Label lblReason;
         private System.Windows.Forms.TextBox txtReason;
         private System.Windows.Forms.Button btnSubmit;

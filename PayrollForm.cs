@@ -8,6 +8,12 @@ namespace ApexPay
     {
         private int? selectedPaycheckId = null;
 
+        // Tracking variables for the popup deductions
+        private decimal sssPercent = 5.00m;
+        private decimal philHealthPercent = 2.50m;
+        private decimal pagibigPercent = 2.00m;
+        private decimal manualDeductionAmount = 0m;
+
         public PayrollForm()
         {
             InitializeComponent();
@@ -19,7 +25,6 @@ namespace ApexPay
             LoadPaychecks();
         }
 
-
         // Load employees into the combo box with formatted display
         private void LoadEmployeeCombo()
         {
@@ -27,22 +32,18 @@ namespace ApexPay
             {
                 DataTable dt = DatabaseAccessHelper.GetEmployees();
 
-                // Add a custom column to hold the formatted display text
                 dt.Columns.Add("DisplayName", typeof(string));
 
-                // Loop through the rows to format the ID and Name
                 foreach (DataRow row in dt.Rows)
                 {
                     int id = Convert.ToInt32(row["id"]);
                     string name = row["name"].ToString();
-
-                    // Format as EMP-001 - Juan Dela Cruz
                     row["DisplayName"] = $"EMP-{id:D3} - {name}";
                 }
 
                 cmbEmployee.DataSource = dt;
-                cmbEmployee.DisplayMember = "DisplayName"; // Show the new formatted string
-                cmbEmployee.ValueMember = "id";            // Keep the ID as the actual value
+                cmbEmployee.DisplayMember = "DisplayName";
+                cmbEmployee.ValueMember = "id";
             }
             catch (DataAccessException ex)
             {
@@ -50,9 +51,6 @@ namespace ApexPay
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        
-
-
 
         private void LoadPaychecks()
         {
@@ -60,17 +58,14 @@ namespace ApexPay
             {
                 dgvPaychecks.DataSource = PayrollHelper.GetAllPaychecks();
 
-                // Hide the internal Paycheck ID
                 if (dgvPaychecks.Columns["id"] != null)
                     dgvPaychecks.Columns["id"].Visible = false;
 
-                // Format the Employee ID column
                 if (dgvPaychecks.Columns["employee_id"] != null)
                 {
                     dgvPaychecks.Columns["employee_id"].HeaderText = "Employee ID";
                     dgvPaychecks.Columns["employee_id"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-                    // Attach formatting event (safe to add multiple times)
                     dgvPaychecks.CellFormatting -= DgvPaychecks_CellFormatting;
                     dgvPaychecks.CellFormatting += DgvPaychecks_CellFormatting;
                 }
@@ -85,9 +80,6 @@ namespace ApexPay
             }
         }
 
-
-
-
         // Helper method for formatting the ID
         private void DgvPaychecks_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
@@ -98,52 +90,37 @@ namespace ApexPay
             }
         }
 
-
-
         private void btnIssue_Click(object sender, EventArgs e)
         {
             if (cmbEmployee.SelectedValue == null)
             {
-                MessageBox.Show("Select an employee.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Select an employee.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string period = txtPeriod.Text.Trim();
-            if (string.IsNullOrWhiteSpace(period))
-            {
-                MessageBox.Show("Pay period is required (e.g. 'October 2026').",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            string period = dtpPeriod.Value.ToString("MMMM yyyy");
 
             decimal allowance = 0m;
-            if (!string.IsNullOrWhiteSpace(txtAllowance.Text) &&
-                !decimal.TryParse(txtAllowance.Text.Trim(), out allowance))
+            if (!string.IsNullOrWhiteSpace(txtAllowance.Text) && !decimal.TryParse(txtAllowance.Text.Trim(), out allowance))
             {
-                MessageBox.Show("Allowance must be a number.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Allowance must be a number.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (allowance < 0)
             {
-                MessageBox.Show("Allowance cannot be negative.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Allowance cannot be negative.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             decimal otHours = 0m;
-            if (!string.IsNullOrWhiteSpace(txtOTHours.Text) &&
-                !decimal.TryParse(txtOTHours.Text.Trim(), out otHours))
+            if (!string.IsNullOrWhiteSpace(txtOTHours.Text) && !decimal.TryParse(txtOTHours.Text.Trim(), out otHours))
             {
-                MessageBox.Show("OT hours must be a number.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("OT hours must be a number.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (otHours < 0)
             {
-                MessageBox.Show("OT hours cannot be negative.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("OT hours cannot be negative.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -152,32 +129,34 @@ namespace ApexPay
 
             if (basicSalary <= 0)
             {
-                MessageBox.Show("This employee has no salary set. Update their salary first.",
-                    "Cannot issue", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("This employee has no salary set. Update their salary first.", "Cannot issue", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try
             {
+                // Passes the percentages and manual deduction amount from the popup
                 PayrollHelper.CreatePaycheck(
-                    employeeId, period, basicSalary, allowance, otHours, Session.EmployeeId);
+                    employeeId, period, basicSalary, allowance, otHours, manualDeductionAmount,
+                    sssPercent, philHealthPercent, pagibigPercent,
+                    Session.EmployeeId);
 
-                MessageBox.Show("Paycheck issued.", "Success",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Paycheck issued.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                txtPeriod.Clear();
+                dtpPeriod.Value = DateTime.Today;
                 txtAllowance.Clear();
                 txtOTHours.Clear();
+
+                // Reset the manual deduction back to 0 for the next employee
+                manualDeductionAmount = 0m;
+
                 LoadPaychecks();
             }
             catch (DataAccessException ex)
             {
-                MessageBox.Show("Issue failed: " + ex.Message,
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Issue failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-
 
         private decimal GetEmployeeSalary(int employeeId)
         {
@@ -190,8 +169,6 @@ namespace ApexPay
             return 0m;
         }
 
-
-
         private void dgvPaychecks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -202,8 +179,6 @@ namespace ApexPay
             string status = row.Cells["status"].Value?.ToString() ?? "";
             btnMarkPaid.Enabled = status == "Pending";
         }
-
-
 
         private void btnMarkPaid_Click(object sender, EventArgs e)
         {
@@ -232,11 +207,40 @@ namespace ApexPay
             }
         }
 
-
-
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             LoadPaychecks();
+        }
+
+        private void deductionBtn_Click(object sender, EventArgs e)
+        {
+            if (cmbEmployee.SelectedItem == null)
+            {
+                MessageBox.Show("Select an employee first to set their deductions.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataRowView selectedRow = (DataRowView)cmbEmployee.SelectedItem;
+            string empName = selectedRow["DisplayName"].ToString();
+
+            using (var detailForm = new DeductionForm())
+            {
+                // Load current percentages and the current manual deduction amount into the popup
+                detailForm.LoadData(empName, sssPercent.ToString("0.00"), philHealthPercent.ToString("0.00"), pagibigPercent.ToString("0.00"), manualDeductionAmount.ToString("0.00"));
+
+                if (detailForm.ShowDialog() == DialogResult.OK)
+                {
+                    // Save the percentages to memory
+                    sssPercent = decimal.Parse(detailForm.txtSSS.Text);
+                    philHealthPercent = decimal.Parse(detailForm.txtPhilHealth.Text);
+                    pagibigPercent = decimal.Parse(detailForm.txtPagIbig.Text);
+
+                    // Save the manual amount to memory (no longer going to a textbox)
+                    manualDeductionAmount = decimal.Parse(detailForm.txtOtherAmount.Text);
+
+                    MessageBox.Show("Deduction percentages and amounts updated for this run.", "Applied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
         }
     }
 }
