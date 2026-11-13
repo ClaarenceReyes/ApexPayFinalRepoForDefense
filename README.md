@@ -1,0 +1,1 @@
+ApexPay is a Windows Forms desktop application built with C# and PostgreSQL. It is designed to streamline HR operations for small to medium-sized businesses by providing a centralized platform for managing employee records, handling leave requests, and automating payroll calculations with Philippine government-mandated deductions.
