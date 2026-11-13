@@ -24,8 +24,20 @@ namespace ApexPay
             {
                 dgvRequests.DataSource = LeaveRequestHelper.GetAllRequests();
 
+                // Hide the internal Leave Request ID
                 if (dgvRequests.Columns["id"] != null)
                     dgvRequests.Columns["id"].Visible = false;
+
+                // Format the Employee ID column
+                if (dgvRequests.Columns["employee_id"] != null)
+                {
+                    dgvRequests.Columns["employee_id"].HeaderText = "Employee ID";
+                    dgvRequests.Columns["employee_id"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                    // Attach formatting event (safe to add multiple times, it just overwrites)
+                    dgvRequests.CellFormatting -= DgvRequests_CellFormatting; // Prevent duplicate subscriptions
+                    dgvRequests.CellFormatting += DgvRequests_CellFormatting;
+                }
 
                 // Reset selection state
                 selectedRequestId = null;
@@ -36,6 +48,16 @@ namespace ApexPay
             {
                 MessageBox.Show("Load failed: " + ex.Message,
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Helper method for formatting the ID
+        private void DgvRequests_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.ColumnIndex == dgvRequests.Columns["employee_id"].Index && e.Value != null)
+            {
+                e.Value = "EMP-" + Convert.ToInt32(e.Value).ToString("D3");
+                e.FormattingApplied = true;
             }
         }
 

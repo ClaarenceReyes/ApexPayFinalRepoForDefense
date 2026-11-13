@@ -21,8 +21,7 @@
             mainPanel = new Panel();
             checkBox1 = new CheckBox();
             label1 = new Label();
-            employeeButton = new Button();
-            adminButton = new Button();
+            btnLogin = new Button();
             textBox2 = new TextBox();
             textBox1 = new TextBox();
             lblTitle = new Label();
@@ -39,8 +38,7 @@
             mainPanel.BackColor = Color.WhiteSmoke;
             mainPanel.Controls.Add(checkBox1);
             mainPanel.Controls.Add(label1);
-            mainPanel.Controls.Add(employeeButton);
-            mainPanel.Controls.Add(adminButton);
+            mainPanel.Controls.Add(btnLogin);
             mainPanel.Controls.Add(textBox2);
             mainPanel.Controls.Add(textBox1);
             mainPanel.Controls.Add(lblTitle);
@@ -76,34 +74,20 @@
             label1.Text = "PAYROLL AND EMPLOYEE MANAGEMENT SYSTEM";
             label1.Click += label1_Click;
             // 
-            // employeeButton
+            // btnLogin
             // 
-            employeeButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            employeeButton.BackColor = Color.Navy;
-            employeeButton.FlatAppearance.BorderSize = 0;
-            employeeButton.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            employeeButton.ForeColor = Color.White;
-            employeeButton.Location = new Point(93, 374);
-            employeeButton.Name = "employeeButton";
-            employeeButton.Size = new Size(315, 40);
-            employeeButton.TabIndex = 1;
-            employeeButton.Text = "LOGIN AS EMPLOYEE";
-            employeeButton.UseVisualStyleBackColor = false;
-            employeeButton.Click += employeeButton_Click;
-            // 
-            // adminButton
-            // 
-            adminButton.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            adminButton.BackColor = Color.Navy;
-            adminButton.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            adminButton.ForeColor = Color.White;
-            adminButton.Location = new Point(93, 327);
-            adminButton.Name = "adminButton";
-            adminButton.Size = new Size(315, 41);
-            adminButton.TabIndex = 0;
-            adminButton.Text = "LOGIN AS ADMIN";
-            adminButton.UseVisualStyleBackColor = false;
-            adminButton.Click += adminButton_Click;
+            btnLogin.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            btnLogin.BackColor = Color.Navy;
+            btnLogin.FlatAppearance.BorderSize = 0;
+            btnLogin.Font = new Font("Times New Roman", 14F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnLogin.ForeColor = Color.White;
+            btnLogin.Location = new Point(93, 340);
+            btnLogin.Name = "btnLogin";
+            btnLogin.Size = new Size(315, 45);
+            btnLogin.TabIndex = 1;
+            btnLogin.Text = "LOGIN";
+            btnLogin.UseVisualStyleBackColor = false;
+            btnLogin.Click += btnLogin_Click;
             // 
             // textBox2
             // 
@@ -187,8 +171,7 @@
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.TextBox textBox1;
         private System.Windows.Forms.TextBox textBox2;
-        private System.Windows.Forms.Button adminButton;
-        private System.Windows.Forms.Button employeeButton;
+        private System.Windows.Forms.Button btnLogin;
         private Label label1;
         private CheckBox checkBox1;
         private PictureBox pictureBox2;

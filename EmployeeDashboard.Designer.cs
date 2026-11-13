@@ -42,13 +42,14 @@
             sidebarPanel.Controls.Add(btnLeave);
             sidebarPanel.Controls.Add(btnHome);
             sidebarPanel.Controls.Add(picLogo);
-            sidebarPanel.Location = new Point(12, 12);
+            sidebarPanel.Dock = DockStyle.Left;
             sidebarPanel.Name = "sidebarPanel";
-            sidebarPanel.Size = new Size(209, 958);
+            sidebarPanel.Size = new Size(209, 982);
             sidebarPanel.TabIndex = 0;
             // 
             // btnLogout
             // 
+            btnLogout.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnLogout.BackColor = Color.Red;
             btnLogout.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnLogout.ForeColor = SystemColors.ControlLightLight;
@@ -111,7 +112,6 @@
             // 
             // picLogo
             // 
-            picLogo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             picLogo.BackColor = Color.Linen;
             picLogo.Image = (Image)resources.GetObject("picLogo.Image");
             picLogo.Location = new Point(22, 16);
@@ -123,11 +123,11 @@
             // 
             // panel1
             // 
-            panel1.Location = new Point(247, 127);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(1576, 843);
-            panel1.TabIndex = 1;
             panel1.Dock = DockStyle.Fill;
+            panel1.Location = new Point(209, 0);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(1626, 982);
+            panel1.TabIndex = 1;
             // 
             // label2
             // 
@@ -142,6 +142,7 @@
             // 
             // lblDate
             // 
+            lblDate.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblDate.AutoSize = true;
             lblDate.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblDate.Location = new Point(1528, 47);
@@ -152,6 +153,7 @@
             // 
             // lblTime
             // 
+            lblTime.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTime.AutoSize = true;
             lblTime.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblTime.Location = new Point(1731, 47);

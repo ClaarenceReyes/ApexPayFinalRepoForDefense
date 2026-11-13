@@ -86,8 +86,8 @@ namespace ApexPay
                 return false;
             }
 
-            string sql =
-                "SELECT id, name, password, is_admin FROM employee WHERE accountname = @u LIMIT 1;";
+            string sql =  "SELECT id, CONCAT(first_name, ' ', COALESCE(middle_initial || '. ', ''), last_name) AS name, " +
+                          "password, is_admin FROM employee WHERE accountname = @u LIMIT 1;";
 
             try
             {

@@ -7,19 +7,22 @@ namespace ApexPay
 {
     public partial class EmployeeManagementForm : Form
     {
-
         private int? edit = null;
+
+        // Variables to track original values when editing
+        private DateTime? originalBirthday = null;
+        private string originalPosition = null;
+        private string originalGender = null;
+        private string originalMaritalStatus = null;
 
         public EmployeeManagementForm()
         {
             InitializeComponent();
         }
 
-        
+        // Check if the user is an admin before showing employee information
         private void EmployeeManagementForm_Load(object sender, EventArgs e)
         {
-            
-            //method to check if the user is an admin before showing all emplyee information
             if (Session.Role != "Admin")
             {
                 MessageBox.Show("Access denied. Admins only.", "Access denied",
@@ -28,36 +31,37 @@ namespace ApexPay
                 return;
             }
 
-            // Configure DataGridView properties to make it read-only and prevent user edits
+            // Configure DataGridView properties
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
-            // Load employee data into the DataGridView
             LoadData();
         }
 
-        // method to load employee data from the database and display it in the DataGridView
+        // Load employee data from the database and display it
         private void LoadData()
         {
             try
             {
-                dataGridView1.DataSource =
-                    DatabaseAccessHelper.GetEmployees();
+                dataGridView1.DataSource = DatabaseAccessHelper.GetEmployees();
 
                 if (dataGridView1.Columns.Contains("id"))
-                    dataGridView1.Columns["id"].Visible = false;
-
-                if (dataGridView1.Columns.Contains("admin_access"))
                 {
-                    dataGridView1.Columns["admin_access"].HeaderText =
-                        "Admin Access";
+                    dataGridView1.Columns["id"].Visible = true;
+                    dataGridView1.Columns["id"].HeaderText = "Employee ID";
 
-                    dataGridView1.Columns["admin_access"].DefaultCellStyle.Alignment =
-                        DataGridViewContentAlignment.MiddleCenter;
+                    // Prevent adding the event multiple times
+                    dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
+                    dataGridView1.CellFormatting += DataGridView1_CellFormatting;
                 }
+
+                // Hide the split names so the grid looks clean
+                if (dataGridView1.Columns.Contains("first_name")) dataGridView1.Columns["first_name"].Visible = false;
+                if (dataGridView1.Columns.Contains("middle_initial")) dataGridView1.Columns["middle_initial"].Visible = false;
+                if (dataGridView1.Columns.Contains("last_name")) dataGridView1.Columns["last_name"].Visible = false;
             }
             catch (DataAccessException ex)
             {
@@ -65,32 +69,44 @@ namespace ApexPay
             }
         }
 
-        // Method to read and validate user inputs from the form, returning an EmployeeRecord and password if valid
-        private bool TryReadInputs(bool passwordOptional,
-                                   out EmployeeRecord record,
-                                   out string password)
+        // Format Employee ID to EMP-001
+        private void DataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.ColumnIndex == dataGridView1.Columns["id"].Index && e.Value is int)
+            {
+                e.Value = "EMP-" + Convert.ToInt32(e.Value).ToString("D3");
+                e.FormattingApplied = true;
+            }
+        }
+
+        // Read and validate user inputs
+        private bool TryReadInputs(bool passwordOptional, out EmployeeRecord record, out string password)
         {
             record = new EmployeeRecord();
             password = "";
 
-            string name = textBox1.Text.Trim();
+            string firstNameText = firstName.Text.Trim();
+            string middleInitialText = middleName.Text.Trim();
+            string lastNameText = lastName.Text.Trim();
             string ageText = textBox2.Text.Trim();
-            string gender = textBox3.Text.Trim();
-            string birthdayText = textBox4.Text.Trim();
-            string maritalstatus = textBox5.Text.Trim();
-            string accountname = textBox6.Text.Trim();
+
+            // Read ComboBox and TextBox values
+            string gender = cmbGender.SelectedItem?.ToString() ?? "";
+            string maritalstatus = cmbMaritalStatus.SelectedItem?.ToString() ?? "";
             string position = textBox8.Text.Trim();
+
+            string accountname = textBox6.Text.Trim();
             string email = textBox9.Text.Trim();
             password = textBox7.Text.Trim();
             string salaryText = textBox10.Text.Trim();
 
             bool passwordIsEmpty = string.IsNullOrWhiteSpace(password);
 
-            // Validate that all required fields are filled in, and that password is provided if not optional
-            if (string.IsNullOrWhiteSpace(name) ||
+            // Required fields validation
+            if (string.IsNullOrWhiteSpace(firstNameText) ||
+                string.IsNullOrWhiteSpace(lastNameText) ||
                 string.IsNullOrWhiteSpace(ageText) ||
                 string.IsNullOrWhiteSpace(gender) ||
-                string.IsNullOrWhiteSpace(birthdayText) ||
                 string.IsNullOrWhiteSpace(maritalstatus) ||
                 string.IsNullOrWhiteSpace(accountname) ||
                 string.IsNullOrWhiteSpace(position) ||
@@ -102,15 +118,14 @@ namespace ApexPay
                 return false;
             }
 
+            // Validate Age
             int age;
-            // Validate that age is a whole number and within a reasonable range
             if (!int.TryParse(ageText, out age))
             {
                 MessageBox.Show("Age must be a whole number.", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-            // Validate that age is within a reasonable range (0-120)
             if (age < 0 || age > 120)
             {
                 MessageBox.Show("Age must be between 0 and 120.", "Validation",
@@ -118,25 +133,7 @@ namespace ApexPay
                 return false;
             }
 
-            // Validate that birthday is a valid date in the format "yyyy-MM-dd"
-            DateTime birthday;
-            if (!DateTime.TryParseExact(birthdayText, "yyyy-MM-dd",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out birthday))
-            {
-                MessageBox.Show("Birthday must be a valid date in yyyy-MM-dd format.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
-
-            // Validate that birthday is not in the future
-            if (birthday.Date > DateTime.Today)
-            {
-                MessageBox.Show("Birthday cannot be in the future.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
-
-            // Validate that password is at least 8 characters long if provided
+            // Validate Password Length
             if (!passwordIsEmpty && password.Length < 8)
             {
                 MessageBox.Show("Password must be at least 8 characters.", "Validation",
@@ -144,7 +141,7 @@ namespace ApexPay
                 return false;
             }
 
-            // Validate that email is in a valid format using a regular expression
+            // Validate Email format
             if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
                 MessageBox.Show("Please enter a valid email address.", "Validation",
@@ -152,7 +149,7 @@ namespace ApexPay
                 return false;
             }
 
-            // Validate that salary is a valid decimal number and not negative
+            // Validate Salary
             decimal salary;
             if (!decimal.TryParse(salaryText, out salary))
             {
@@ -167,20 +164,39 @@ namespace ApexPay
                 return false;
             }
 
-            // Assign validated values to the EmployeeRecord
-            record.Name = name;
+            // --- BIRTHDAY LOGIC ---
+            DateTime selectedBirthday = dtpBirthday.Value.Date;
+            if (originalBirthday != null && selectedBirthday == originalBirthday.Value.Date)
+            {
+                record.Birthday = originalBirthday.Value; // Keep old
+            }
+            else
+            {
+                if (selectedBirthday > DateTime.Today)
+                {
+                    MessageBox.Show("Birthday cannot be in the future.", "Validation",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return false;
+                }
+                record.Birthday = selectedBirthday; // Use new
+            }
+
+            // Assign validated values to the record
+            record.FirstName = firstNameText;
+            record.MiddleInitial = middleInitialText;
+            record.LastName = lastNameText;
             record.Age = age;
             record.Gender = gender;
-            record.Birthday = birthday.Date;
             record.MaritalStatus = maritalstatus;
             record.AccountName = accountname;
             record.Position = position;
             record.Email = email;
             record.Salary = salary;
+
             return true;
         }
 
-        // add an employee to the database when the "Add Employee" button is clicked
+        // Add Employee
         private void addEmployee_Click(object sender, EventArgs e)
         {
             EmployeeRecord record;
@@ -203,7 +219,7 @@ namespace ApexPay
             }
         }
 
-        // update an existing employee in the database when the "Update" button is clicked
+        // Update Employee
         private void update_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -244,7 +260,7 @@ namespace ApexPay
             }
         }
 
-        // delete an existing employee from the database when the "Delete" button is clicked
+        // Delete Employee
         private void delete_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -283,7 +299,7 @@ namespace ApexPay
             }
         }
 
-        // promote or demote an employee's admin status when the "Promote" button is clicked
+        // Promote/Demote Employee
         private void promote_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -318,16 +334,12 @@ namespace ApexPay
                 int rows = DatabaseAccessHelper.SetAdminStatus(employeeId, newAdminStatus);
 
                 if (rows == 0)
-                {
                     MessageBox.Show("That employee no longer exists.", "Action failed",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
                 else
-                {
                     MessageBox.Show(
                         newAdminStatus ? "Employee promoted to admin." : "Employee demoted from admin.",
                         "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
 
                 LoadData();
             }
@@ -338,10 +350,9 @@ namespace ApexPay
             }
         }
 
-        // Event handler for double-clicking a cell in the DataGridView to populate the input fields with the selected employee's data
+        // Double-click a row to edit
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            
             if (e.RowIndex < 0) return;
 
             DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
@@ -349,37 +360,35 @@ namespace ApexPay
 
             edit = Convert.ToInt32(row.Cells["id"].Value);
 
-            textBox1.Text = row.Cells["name"].Value?.ToString() ?? "";
+            firstName.Text = row.Cells["first_name"].Value?.ToString() ?? "";
+            middleName.Text = row.Cells["middle_initial"].Value?.ToString() ?? "";
+            lastName.Text = row.Cells["last_name"].Value?.ToString() ?? "";
             textBox2.Text = row.Cells["age"].Value?.ToString() ?? "";
-            textBox3.Text = row.Cells["gender"].Value?.ToString() ?? "";
-            textBox4.Text = row.Cells["birthday"].Value is DateTime dt
-                ? dt.ToString("yyyy-MM-dd")
-                : "";
-            textBox5.Text = row.Cells["maritalstatus"].Value?.ToString() ?? "";
+
+            // Capture original values to protect them during Update
+            originalGender = row.Cells["gender"].Value?.ToString() ?? "";
+            originalMaritalStatus = row.Cells["maritalstatus"].Value?.ToString() ?? "";
+            originalPosition = row.Cells["position"].Value?.ToString() ?? "";
+
+            cmbGender.SelectedItem = originalGender;
+            cmbMaritalStatus.SelectedItem = originalMaritalStatus;
+            textBox8.Text = originalPosition;
+
+            if (row.Cells["birthday"].Value is DateTime dt)
+            {
+                dtpBirthday.Value = dt;
+                originalBirthday = dt; // <-- Save the original date
+            }
+
             textBox6.Text = row.Cells["accountname"].Value?.ToString() ?? "";
             textBox7.Text = "";
-            textBox8.Text = row.Cells["position"].Value?.ToString() ?? "";
             textBox9.Text = row.Cells["email"].Value?.ToString() ?? "";
             textBox10.Text = row.Cells["salary"].Value?.ToString() ?? "0";
+
             textBox7.Focus();
         }
 
-        private void ClearInputs()
-        {
-            textBox1.Clear();
-            textBox2.Clear();
-            textBox3.Clear();
-            textBox4.Clear();
-            textBox5.Clear();
-            textBox6.Clear();
-            textBox7.Clear();
-            textBox8.Clear();
-            textBox9.Clear();
-            textBox1.Focus();
-            textBox10.Clear();
-        }
-
-        // Method to show database errors in a user-friendly way
+        // Show Database Errors
         private static void ShowDatabaseError(DataAccessException ex, string title)
         {
             if (ex.IsUniqueViolation)
@@ -401,16 +410,36 @@ namespace ApexPay
             MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
+        // Clear Inputs
+        private void ClearInputs()
+        {
+            firstName.Clear();
+            middleName.Clear();
+            lastName.Clear();
+            textBox2.Clear();
 
+            cmbGender.SelectedIndex = -1;
+            cmbMaritalStatus.SelectedIndex = -1;
 
+            originalBirthday = null;
+            originalPosition = null;
+            originalGender = null;
+            originalMaritalStatus = null;
 
-        //napindot ko sorry
+            dtpBirthday.Value = DateTime.Today;
+
+            textBox6.Clear();
+            textBox7.Clear();
+            textBox8.Clear();
+            textBox9.Clear();
+            textBox10.Clear();
+
+            firstName.Focus();
+        }
+
+        // Empty handlers from designer
         private void label6_Click(object sender, EventArgs e) { }
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-            
-        }
+        private void textBox1_TextChanged(object sender, EventArgs e) { }
     }
 }

@@ -8,7 +8,9 @@ namespace ApexPay
     internal class EmployeeRecord
     {
         public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public string FirstName { get; set; } = "";
+        public string MiddleInitial { get; set; } = "";
+        public string LastName { get; set; } = "";
         public int Age { get; set; }
         public string Gender { get; set; } = "";
         public DateTime Birthday { get; set; }
@@ -19,6 +21,8 @@ namespace ApexPay
         public decimal Salary { get; set; }
     }
 
+
+    // Exception class to wrap data access exceptions
     internal sealed class DataAccessException : Exception
     {
         public DataAccessException(string message, Exception inner) : base(message, inner) { }

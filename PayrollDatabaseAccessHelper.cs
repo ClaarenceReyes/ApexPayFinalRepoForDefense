@@ -119,9 +119,11 @@ namespace ApexPay
         {
             var dt = new DataTable();
             string sql =
-                "SELECT id, pay_period, basic_salary, allowance, overtime_pay, gross_salary, " +
-                "       sss, philhealth, pagibig, tax, total_deductions, net_pay, status, paid_at " +
-                "FROM paycheck WHERE employee_id = @empId ORDER BY issued_at DESC;";
+                        "SELECT p.id, " +
+                        "CONCAT(e.first_name, ' ', COALESCE(e.middle_initial || '. ', ''), e.last_name) AS employee_name, " +
+                        "p.pay_period, p.gross_salary, p.total_deductions, p.net_pay, p.status, p.issued_at, p.paid_at " +
+                        "FROM paycheck p JOIN employee e ON e.id = p.employee_id " +
+                        "ORDER BY p.issued_at DESC;";
 
             try
             {
@@ -146,10 +148,11 @@ namespace ApexPay
         {
             var dt = new DataTable();
             string sql =
-                "SELECT p.id, e.name AS employee_name, p.pay_period, " +
-                "       p.gross_salary, p.total_deductions, p.net_pay, p.status, p.issued_at, p.paid_at " +
-                "FROM paycheck p JOIN employee e ON e.id = p.employee_id " +
-                "ORDER BY p.issued_at DESC;";
+                         "SELECT p.id, p.employee_id, " +
+                         "CONCAT(e.first_name, ' ', COALESCE(e.middle_initial || '. ', ''), e.last_name) AS employee_name, " +
+                         "p.pay_period, p.gross_salary, p.total_deductions, p.net_pay, p.status, p.issued_at, p.paid_at " +
+                         "FROM paycheck p JOIN employee e ON e.id = p.employee_id " +
+                          "ORDER BY p.issued_at DESC;";
 
             try
             {

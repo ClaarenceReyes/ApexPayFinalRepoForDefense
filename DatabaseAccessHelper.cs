@@ -12,16 +12,20 @@ namespace ApexPay
 
         private const string TableName = "employee";
 
+
+
+
         //method to display all the employees to a dataGrid
         public static DataTable GetEmployees()
         {
             var dt = new DataTable();
+            // Combining the names for the DataGridView display
             string sql =
-              "SELECT id, name, age, gender, birthday, maritalstatus, " +
-              "accountname, position, email, salary, " +
-              "CASE WHEN is_admin THEN 'Yes' ELSE 'No' END AS admin_access " +
-              "FROM " + TableName +
-              " ORDER BY id;";
+                "SELECT id, " +
+                "CONCAT(first_name, ' ', COALESCE(middle_initial || '. ', ''), last_name) AS name, " +
+                "first_name, middle_initial, last_name, " +
+                "age, gender, birthday, maritalstatus, accountname, position, email, salary " +
+                "FROM " + TableName + " ORDER BY id;";
 
             try
             {
@@ -39,6 +43,9 @@ namespace ApexPay
             }
         }
 
+
+
+
         //method to add an employee to the database
         public static int InsertEmployee(EmployeeRecord record, string plainPassword)
         {
@@ -48,9 +55,33 @@ namespace ApexPay
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(plainPassword, workFactor: 12);
 
             string sql =
-                "INSERT INTO " + TableName +
-                " (name, age, gender, birthday, maritalstatus, accountname, password, position, email, salary) " +
-                "VALUES (@name, @age, @gender, @birthday, @maritalstatus, @accountname, @password, @position, @email, @salary);";
+                     "INSERT INTO " + 
+                     TableName +
+                     " (first_name, " +
+                     "middle_initial, " +
+                     "last_name, " +
+                     "age, " +
+                     "gender, " +
+                     "birthday, " +
+                     "maritalstatus, " +
+                     "accountname, " +
+                     "password, " +
+                     "position, " +
+                     "email, " +
+                     "salary) " +
+                     "VALUES " +
+                     "(@firstName, " +
+                     "@middleInitial, " +
+                     "@lastName, " +
+                     "@age, " +
+                     "@gender, " +
+                     "@birthday," +
+                     " @maritalstatus, " +
+                     "@accountname, " +
+                     "@password, " +
+                     "@position, " +
+                     "@email, " +
+                     "@salary);";
 
             try
             {
@@ -69,6 +100,9 @@ namespace ApexPay
             }
         }
 
+
+
+
         //method to update an employee information
         public static int UpdateEmployee(EmployeeRecord record, string newPlainPassword)
         {
@@ -80,18 +114,18 @@ namespace ApexPay
             if (changePassword)
             {
                 sql = "UPDATE " + TableName + " SET " +
-                      "name=@name, age=@age, gender=@gender, birthday=@birthday, " +
-                      "maritalstatus=@maritalstatus, accountname=@accountname, " +
-                      "password=@password, position=@position, email=@email, salary=@salary " +
+                      "first_name=@firstName, middle_initial=@middleInitial, last_name=@lastName, " +
+                      "age=@age, gender=@gender, birthday=@birthday, maritalstatus=@maritalstatus, " +
+                      "accountname=@accountname, password=@password, position=@position, email=@email, salary=@salary " +
                       "WHERE id=@id;";
             }
             // If the password is not being changed, exclude it from the update statement
             else
             {
                 sql = "UPDATE " + TableName + " SET " +
-                      "name=@name, age=@age, gender=@gender, birthday=@birthday, " +
-                      "maritalstatus=@maritalstatus, accountname=@accountname, " +
-                      "position=@position, email=@email, salary=@salary " +
+                      "first_name=@firstName, middle_initial=@middleInitial, last_name=@lastName, " +
+                      "age=@age, gender=@gender, birthday=@birthday, maritalstatus=@maritalstatus, " +
+                      "accountname=@accountname, position=@position, email=@email, salary=@salary " +
                       "WHERE id=@id;";
             }
 
@@ -188,10 +222,12 @@ namespace ApexPay
             }
         }
 
-
+        //method to add employee parameters to a command
         private static void AddEmployeeParams(NpgsqlCommand cmd, EmployeeRecord record)
         {
-            cmd.Parameters.Add(new NpgsqlParameter("name", NpgsqlDbType.Text) { Value = record.Name });
+            cmd.Parameters.Add(new NpgsqlParameter("firstName", NpgsqlDbType.Text) { Value = record.FirstName });
+            cmd.Parameters.Add(new NpgsqlParameter("middleInitial", NpgsqlDbType.Text) { Value = record.MiddleInitial });
+            cmd.Parameters.Add(new NpgsqlParameter("lastName", NpgsqlDbType.Text) { Value = record.LastName });
             cmd.Parameters.Add(new NpgsqlParameter("age", NpgsqlDbType.Integer) { Value = record.Age });
             cmd.Parameters.Add(new NpgsqlParameter("gender", NpgsqlDbType.Text) { Value = record.Gender });
             cmd.Parameters.Add(new NpgsqlParameter("birthday", NpgsqlDbType.Date) { Value = record.Birthday.Date });

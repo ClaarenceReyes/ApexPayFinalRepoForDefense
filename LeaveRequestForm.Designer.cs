@@ -39,7 +39,7 @@
             // 
             // inputPanel
             // 
-            inputPanel.BackColor = Color.Linen;
+            inputPanel.BackColor = SystemColors.Info;
             inputPanel.Controls.Add(btnClear);
             inputPanel.Controls.Add(btnSubmit);
             inputPanel.Controls.Add(txtReason);
@@ -51,7 +51,7 @@
             inputPanel.Controls.Add(cmbType);
             inputPanel.Controls.Add(lblType);
             inputPanel.Controls.Add(lblTitle);
-            inputPanel.Location = new Point(20, 20);
+            inputPanel.Location = new Point(20, 90);
             inputPanel.Name = "inputPanel";
             inputPanel.Size = new Size(420, 759);
             inputPanel.TabIndex = 0;
@@ -157,10 +157,10 @@
             // 
             // listPanel
             // 
-            listPanel.BackColor = Color.Linen;
+            listPanel.BackColor = SystemColors.Info;
             listPanel.Controls.Add(dgvRequests);
             listPanel.Controls.Add(lblListTitle);
-            listPanel.Location = new Point(446, 20);
+            listPanel.Location = new Point(446, 90);
             listPanel.Name = "listPanel";
             listPanel.Size = new Size(1096, 759);
             listPanel.TabIndex = 1;
@@ -193,8 +193,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.Linen;
-            ClientSize = new Size(1554, 792);
+            BackColor = SystemColors.Info;
+            ClientSize = new Size(1634, 855);
             Controls.Add(listPanel);
             Controls.Add(inputPanel);
             Name = "LeaveRequestForm";

@@ -19,14 +19,30 @@ namespace ApexPay
             LoadPaychecks();
         }
 
+
+        // Load employees into the combo box with formatted display
         private void LoadEmployeeCombo()
         {
             try
             {
                 DataTable dt = DatabaseAccessHelper.GetEmployees();
+
+                // Add a custom column to hold the formatted display text
+                dt.Columns.Add("DisplayName", typeof(string));
+
+                // Loop through the rows to format the ID and Name
+                foreach (DataRow row in dt.Rows)
+                {
+                    int id = Convert.ToInt32(row["id"]);
+                    string name = row["name"].ToString();
+
+                    // Format as EMP-001 - Juan Dela Cruz
+                    row["DisplayName"] = $"EMP-{id:D3} - {name}";
+                }
+
                 cmbEmployee.DataSource = dt;
-                cmbEmployee.DisplayMember = "name";
-                cmbEmployee.ValueMember = "id";
+                cmbEmployee.DisplayMember = "DisplayName"; // Show the new formatted string
+                cmbEmployee.ValueMember = "id";            // Keep the ID as the actual value
             }
             catch (DataAccessException ex)
             {
@@ -34,14 +50,30 @@ namespace ApexPay
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        
+
+
 
         private void LoadPaychecks()
         {
             try
             {
                 dgvPaychecks.DataSource = PayrollHelper.GetAllPaychecks();
+
+                // Hide the internal Paycheck ID
                 if (dgvPaychecks.Columns["id"] != null)
                     dgvPaychecks.Columns["id"].Visible = false;
+
+                // Format the Employee ID column
+                if (dgvPaychecks.Columns["employee_id"] != null)
+                {
+                    dgvPaychecks.Columns["employee_id"].HeaderText = "Employee ID";
+                    dgvPaychecks.Columns["employee_id"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                    // Attach formatting event (safe to add multiple times)
+                    dgvPaychecks.CellFormatting -= DgvPaychecks_CellFormatting;
+                    dgvPaychecks.CellFormatting += DgvPaychecks_CellFormatting;
+                }
 
                 selectedPaycheckId = null;
                 btnMarkPaid.Enabled = false;
@@ -52,6 +84,21 @@ namespace ApexPay
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+
+
+
+        // Helper method for formatting the ID
+        private void DgvPaychecks_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.ColumnIndex == dgvPaychecks.Columns["employee_id"].Index && e.Value != null)
+            {
+                e.Value = "EMP-" + Convert.ToInt32(e.Value).ToString("D3");
+                e.FormattingApplied = true;
+            }
+        }
+
+
 
         private void btnIssue_Click(object sender, EventArgs e)
         {
@@ -130,6 +177,8 @@ namespace ApexPay
             }
         }
 
+
+
         private decimal GetEmployeeSalary(int employeeId)
         {
             DataTable dt = DatabaseAccessHelper.GetEmployees();
@@ -141,6 +190,8 @@ namespace ApexPay
             return 0m;
         }
 
+
+
         private void dgvPaychecks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -151,6 +202,8 @@ namespace ApexPay
             string status = row.Cells["status"].Value?.ToString() ?? "";
             btnMarkPaid.Enabled = status == "Pending";
         }
+
+
 
         private void btnMarkPaid_Click(object sender, EventArgs e)
         {
@@ -178,6 +231,8 @@ namespace ApexPay
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
