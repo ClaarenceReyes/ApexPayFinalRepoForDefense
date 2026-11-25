@@ -16,6 +16,7 @@ namespace ApexPay
             InitializeComponent();
             Load += EmployeeDashboard_Load;
             FormClosing += EmployeeDashboard_FormClosing;
+            button1.Click += button1_Click;
         }
 
         // ----- LOAD -----
@@ -145,6 +146,18 @@ namespace ApexPay
             payslipForm.Dock = DockStyle.Fill;
             panel1.Controls.Add(payslipForm);
             payslipForm.Show();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            ClearPanel();
+
+            EmployeeAttendance attendanceForm = new EmployeeAttendance();
+            attendanceForm.TopLevel = false;
+            attendanceForm.FormBorderStyle = FormBorderStyle.None;
+            attendanceForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(attendanceForm);
+            attendanceForm.Show();
         }
     }
 }

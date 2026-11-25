@@ -44,7 +44,7 @@
             dgvPayslips.AllowUserToAddRows = false;
             dgvPayslips.AllowUserToDeleteRows = false;
             dgvPayslips.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvPayslips.BackgroundColor = Color.White;
+            dgvPayslips.BackgroundColor = SystemColors.Info;
             dgvPayslips.BorderStyle = BorderStyle.None;
             dgvPayslips.Location = new Point(24, 170);
             dgvPayslips.Name = "dgvPayslips";

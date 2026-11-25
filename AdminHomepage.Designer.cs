@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AdminHomepage));
             sidebarPanel = new Panel();
+            button1 = new Button();
             btnLogout = new Button();
             label1 = new Label();
             btnSession = new Button();
@@ -42,7 +43,6 @@
             label2 = new Label();
             lblDate = new Label();
             lblTime = new Label();
-            label3 = new Label();
             sidebarPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
@@ -50,6 +50,7 @@
             // sidebarPanel
             // 
             sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(button1);
             sidebarPanel.Controls.Add(btnLogout);
             sidebarPanel.Controls.Add(label1);
             sidebarPanel.Controls.Add(btnSession);
@@ -62,6 +63,19 @@
             sidebarPanel.Name = "sidebarPanel";
             sidebarPanel.Size = new Size(209, 958);
             sidebarPanel.TabIndex = 0;
+            // 
+            // button1
+            // 
+            button1.BackColor = Color.LawnGreen;
+            button1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            button1.ForeColor = Color.Black;
+            button1.Location = new Point(22, 586);
+            button1.Name = "button1";
+            button1.Size = new Size(165, 63);
+            button1.TabIndex = 10;
+            button1.Text = "Attendance";
+            button1.UseVisualStyleBackColor = false;
+            button1.Click += button1_Click_1;
             // 
             // btnLogout
             // 
@@ -106,7 +120,7 @@
             btnLeave.BackColor = Color.Navy;
             btnLeave.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnLeave.ForeColor = Color.White;
-            btnLeave.Location = new Point(22, 585);
+            btnLeave.Location = new Point(22, 679);
             btnLeave.Name = "btnLeave";
             btnLeave.Size = new Size(165, 63);
             btnLeave.TabIndex = 5;
@@ -191,7 +205,7 @@
             // 
             lblDate.AutoSize = true;
             lblDate.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblDate.Location = new Point(1550, 47);
+            lblDate.Location = new Point(1513, 47);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(50, 20);
             lblDate.TabIndex = 3;
@@ -208,26 +222,12 @@
             lblTime.Text = "label4";
             lblTime.Click += lblTime_Click;
             // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Times New Roman", 14F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label3.ForeColor = Color.Navy;
-            label3.Location = new Point(247, 89);
-            label3.Margin = new Padding(2, 0, 2, 0);
-            label3.Name = "label3";
-            label3.Size = new Size(475, 21);
-            label3.TabIndex = 5;
-            label3.Text = "Manage employees, process payroll, and track activities easily.";
-            label3.Click += label3_Click;
-            // 
             // AdminHomepage
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
-            ClientSize = new Size(1347, 702);
-            Controls.Add(label3);
+            ClientSize = new Size(1867, 1009);
             Controls.Add(lblTime);
             Controls.Add(lblDate);
             Controls.Add(label2);
@@ -259,6 +259,6 @@
         private Label label2;
         private Label lblDate;
         private Label lblTime;
-        private Label label3;
+        private Button button1;
     }
 }

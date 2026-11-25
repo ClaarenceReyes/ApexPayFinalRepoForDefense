@@ -29,6 +29,7 @@
             label2 = new Label();
             lblDate = new Label();
             lblTime = new Label();
+            button1 = new Button();
             sidebarPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
@@ -36,6 +37,7 @@
             // sidebarPanel
             // 
             sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(button1);
             sidebarPanel.Controls.Add(btnLogout);
             sidebarPanel.Controls.Add(label1);
             sidebarPanel.Controls.Add(btnPayslip);
@@ -43,6 +45,7 @@
             sidebarPanel.Controls.Add(btnHome);
             sidebarPanel.Controls.Add(picLogo);
             sidebarPanel.Dock = DockStyle.Left;
+            sidebarPanel.Location = new Point(0, 0);
             sidebarPanel.Name = "sidebarPanel";
             sidebarPanel.Size = new Size(209, 982);
             sidebarPanel.TabIndex = 0;
@@ -162,6 +165,18 @@
             lblTime.TabIndex = 4;
             lblTime.Text = "label4";
             // 
+            // button1
+            // 
+            button1.BackColor = Color.LawnGreen;
+            button1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            button1.ForeColor = Color.Black;
+            button1.Location = new Point(22, 501);
+            button1.Name = "button1";
+            button1.Size = new Size(165, 63);
+            button1.TabIndex = 9;
+            button1.Text = "Attendance";
+            button1.UseVisualStyleBackColor = false;
+            // 
             // EmployeeDashboard
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -197,5 +212,6 @@
         private Label label2;
         private Label lblDate;
         private Label lblTime;
+        private Button button1;
     }
 }

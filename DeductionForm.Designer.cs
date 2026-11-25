@@ -15,130 +15,193 @@
             lblTitle = new Label();
             lblEmployeeLabel = new Label();
             lblEmployeeValue = new Label();
-
             lblSSSLabel = new Label();
             txtSSS = new TextBox();
             lblSSSPercent = new Label();
-
             lblPhilHealthLabel = new Label();
             txtPhilHealth = new TextBox();
             lblPhilHealthPercent = new Label();
-
             lblPagIbigLabel = new Label();
             txtPagIbig = new TextBox();
             lblPagIbigPercent = new Label();
-
             lblOtherLabel = new Label();
             txtOtherAmount = new TextBox();
-
             btnApply = new Button();
             btnClose = new Button();
-
             SuspendLayout();
-
+            // 
             // lblTitle
+            // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            lblTitle.Location = new System.Drawing.Point(20, 20);
+            lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            lblTitle.Location = new Point(20, 20);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(213, 30);
+            lblTitle.TabIndex = 0;
             lblTitle.Text = "Manual Deductions";
-
-            // Employee Info
+            // 
+            // lblEmployeeLabel
+            // 
             lblEmployeeLabel.AutoSize = true;
-            lblEmployeeLabel.Location = new System.Drawing.Point(20, 70);
+            lblEmployeeLabel.Location = new Point(20, 70);
+            lblEmployeeLabel.Name = "lblEmployeeLabel";
+            lblEmployeeLabel.Size = new Size(62, 15);
+            lblEmployeeLabel.TabIndex = 1;
             lblEmployeeLabel.Text = "Employee:";
-
+            // 
+            // lblEmployeeValue
+            // 
             lblEmployeeValue.AutoSize = true;
-            lblEmployeeValue.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            lblEmployeeValue.Location = new System.Drawing.Point(100, 70);
+            lblEmployeeValue.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblEmployeeValue.Location = new Point(100, 70);
+            lblEmployeeValue.Name = "lblEmployeeValue";
+            lblEmployeeValue.Size = new Size(15, 19);
+            lblEmployeeValue.TabIndex = 2;
             lblEmployeeValue.Text = "-";
-
-            // SSS
+            // 
+            // lblSSSLabel
+            // 
             lblSSSLabel.AutoSize = true;
-            lblSSSLabel.Location = new System.Drawing.Point(20, 110);
+            lblSSSLabel.Location = new Point(20, 110);
+            lblSSSLabel.Name = "lblSSSLabel";
+            lblSSSLabel.Size = new Size(54, 15);
+            lblSSSLabel.TabIndex = 3;
             lblSSSLabel.Text = "SSS Rate:";
-
-            txtSSS.Location = new System.Drawing.Point(150, 110);
-            txtSSS.Size = new System.Drawing.Size(100, 23);
-
+            // 
+            // txtSSS
+            // 
+            txtSSS.Location = new Point(150, 110);
+            txtSSS.Name = "txtSSS";
+            txtSSS.Size = new Size(100, 23);
+            txtSSS.TabIndex = 4;
+            // 
+            // lblSSSPercent
+            // 
             lblSSSPercent.AutoSize = true;
-            lblSSSPercent.Location = new System.Drawing.Point(260, 113);
+            lblSSSPercent.Location = new Point(260, 113);
+            lblSSSPercent.Name = "lblSSSPercent";
+            lblSSSPercent.Size = new Size(17, 15);
+            lblSSSPercent.TabIndex = 5;
             lblSSSPercent.Text = "%";
-
-            // PhilHealth
+            // 
+            // lblPhilHealthLabel
+            // 
             lblPhilHealthLabel.AutoSize = true;
-            lblPhilHealthLabel.Location = new System.Drawing.Point(20, 150);
+            lblPhilHealthLabel.Location = new Point(20, 150);
+            lblPhilHealthLabel.Name = "lblPhilHealthLabel";
+            lblPhilHealthLabel.Size = new Size(91, 15);
+            lblPhilHealthLabel.TabIndex = 6;
             lblPhilHealthLabel.Text = "PhilHealth Rate:";
-
-            txtPhilHealth.Location = new System.Drawing.Point(150, 150);
-            txtPhilHealth.Size = new System.Drawing.Size(100, 23);
-
+            // 
+            // txtPhilHealth
+            // 
+            txtPhilHealth.Location = new Point(150, 150);
+            txtPhilHealth.Name = "txtPhilHealth";
+            txtPhilHealth.Size = new Size(100, 23);
+            txtPhilHealth.TabIndex = 7;
+            // 
+            // lblPhilHealthPercent
+            // 
             lblPhilHealthPercent.AutoSize = true;
-            lblPhilHealthPercent.Location = new System.Drawing.Point(260, 153);
+            lblPhilHealthPercent.Location = new Point(260, 153);
+            lblPhilHealthPercent.Name = "lblPhilHealthPercent";
+            lblPhilHealthPercent.Size = new Size(17, 15);
+            lblPhilHealthPercent.TabIndex = 8;
             lblPhilHealthPercent.Text = "%";
-
-            // Pag-IBIG
+            // 
+            // lblPagIbigLabel
+            // 
             lblPagIbigLabel.AutoSize = true;
-            lblPagIbigLabel.Location = new System.Drawing.Point(20, 190);
+            lblPagIbigLabel.Location = new Point(20, 190);
+            lblPagIbigLabel.Name = "lblPagIbigLabel";
+            lblPagIbigLabel.Size = new Size(82, 15);
+            lblPagIbigLabel.TabIndex = 9;
             lblPagIbigLabel.Text = "Pag-IBIG Rate:";
-
-            txtPagIbig.Location = new System.Drawing.Point(150, 190);
-            txtPagIbig.Size = new System.Drawing.Size(100, 23);
-
+            // 
+            // txtPagIbig
+            // 
+            txtPagIbig.Location = new Point(150, 190);
+            txtPagIbig.Name = "txtPagIbig";
+            txtPagIbig.Size = new Size(100, 23);
+            txtPagIbig.TabIndex = 10;
+            // 
+            // lblPagIbigPercent
+            // 
             lblPagIbigPercent.AutoSize = true;
-            lblPagIbigPercent.Location = new System.Drawing.Point(260, 193);
+            lblPagIbigPercent.Location = new Point(260, 193);
+            lblPagIbigPercent.Name = "lblPagIbigPercent";
+            lblPagIbigPercent.Size = new Size(17, 15);
+            lblPagIbigPercent.TabIndex = 11;
             lblPagIbigPercent.Text = "%";
-
-            // Other Amount
+            // 
+            // lblOtherLabel
+            // 
             lblOtherLabel.AutoSize = true;
-            lblOtherLabel.Location = new System.Drawing.Point(20, 230);
+            lblOtherLabel.Location = new Point(20, 230);
+            lblOtherLabel.Name = "lblOtherLabel";
+            lblOtherLabel.Size = new Size(103, 15);
+            lblOtherLabel.TabIndex = 12;
             lblOtherLabel.Text = "Other Deductions:";
-
-            txtOtherAmount.Location = new System.Drawing.Point(150, 230);
+            // 
+            // txtOtherAmount
+            // 
+            txtOtherAmount.Location = new Point(150, 230);
+            txtOtherAmount.Name = "txtOtherAmount";
             txtOtherAmount.PlaceholderText = "0.00";
-            txtOtherAmount.Size = new System.Drawing.Size(100, 23);
-
+            txtOtherAmount.Size = new Size(100, 23);
+            txtOtherAmount.TabIndex = 13;
+            // 
             // btnApply
-            btnApply.BackColor = System.Drawing.Color.Chartreuse;
-            btnApply.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            btnApply.Location = new System.Drawing.Point(20, 280);
-            btnApply.Size = new System.Drawing.Size(150, 40);
+            // 
+            btnApply.BackColor = Color.Chartreuse;
+            btnApply.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnApply.Location = new Point(20, 280);
+            btnApply.Name = "btnApply";
+            btnApply.Size = new Size(150, 40);
+            btnApply.TabIndex = 14;
             btnApply.Text = "Apply Deductions";
             btnApply.UseVisualStyleBackColor = false;
-            btnApply.Click += new System.EventHandler(this.btnApply_Click);
-
+            btnApply.Click += btnApply_Click;
+            // 
             // btnClose
-            btnClose.Font = new System.Drawing.Font("Segoe UI", 10F);
-            btnClose.Location = new System.Drawing.Point(180, 280);
-            btnClose.Size = new System.Drawing.Size(100, 40);
+            // 
+            btnClose.Font = new Font("Segoe UI", 10F);
+            btnClose.Location = new Point(180, 280);
+            btnClose.Name = "btnClose";
+            btnClose.Size = new Size(100, 40);
+            btnClose.TabIndex = 15;
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = true;
-            btnClose.Click += new System.EventHandler(this.btnClose_Click);
-
-            // Form
-            this.ClientSize = new System.Drawing.Size(320, 350);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Deductions";
-            this.BackColor = System.Drawing.Color.White;
-
-            this.Controls.Add(lblTitle);
-            this.Controls.Add(lblEmployeeLabel);
-            this.Controls.Add(lblEmployeeValue);
-            this.Controls.Add(lblSSSLabel);
-            this.Controls.Add(txtSSS);
-            this.Controls.Add(lblSSSPercent);
-            this.Controls.Add(lblPhilHealthLabel);
-            this.Controls.Add(txtPhilHealth);
-            this.Controls.Add(lblPhilHealthPercent);
-            this.Controls.Add(lblPagIbigLabel);
-            this.Controls.Add(txtPagIbig);
-            this.Controls.Add(lblPagIbigPercent);
-            this.Controls.Add(lblOtherLabel);
-            this.Controls.Add(txtOtherAmount);
-            this.Controls.Add(btnApply);
-            this.Controls.Add(btnClose);
+            btnClose.Click += btnClose_Click;
+            // 
+            // DeductionForm
+            // 
+            BackColor = SystemColors.Info;
+            ClientSize = new Size(320, 350);
+            Controls.Add(lblTitle);
+            Controls.Add(lblEmployeeLabel);
+            Controls.Add(lblEmployeeValue);
+            Controls.Add(lblSSSLabel);
+            Controls.Add(txtSSS);
+            Controls.Add(lblSSSPercent);
+            Controls.Add(lblPhilHealthLabel);
+            Controls.Add(txtPhilHealth);
+            Controls.Add(lblPhilHealthPercent);
+            Controls.Add(lblPagIbigLabel);
+            Controls.Add(txtPagIbig);
+            Controls.Add(lblPagIbigPercent);
+            Controls.Add(lblOtherLabel);
+            Controls.Add(txtOtherAmount);
+            Controls.Add(btnApply);
+            Controls.Add(btnClose);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "DeductionForm";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Deductions";
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         private System.Windows.Forms.Label lblTitle;

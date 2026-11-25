@@ -149,7 +149,7 @@
             label10.TabIndex = 23;
             label10.Text = "Salary";
             // 
-            // textBox2 (Age)
+            // textBox2
             // 
             textBox2.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold);
             textBox2.Location = new Point(165, 197);
@@ -236,9 +236,9 @@
             addEmployee.BackColor = Color.Navy;
             addEmployee.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             addEmployee.ForeColor = Color.White;
-            addEmployee.Location = new Point(248, 514);
+            addEmployee.Location = new Point(1178, 773);
             addEmployee.Name = "addEmployee";
-            addEmployee.Size = new Size(123, 66);
+            addEmployee.Size = new Size(149, 56);
             addEmployee.TabIndex = 18;
             addEmployee.Text = "Add Employee";
             addEmployee.UseVisualStyleBackColor = false;
@@ -250,7 +250,7 @@
             promote.BackColor = Color.Navy;
             promote.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             promote.ForeColor = Color.White;
-            promote.Location = new Point(1374, 774);
+            promote.Location = new Point(1349, 774);
             promote.Name = "promote";
             promote.Size = new Size(135, 55);
             promote.TabIndex = 19;
@@ -261,21 +261,24 @@
             // delete
             // 
             delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            delete.BackColor = Color.Red;
+            delete.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
+            delete.ForeColor = SystemColors.ControlLightLight;
             delete.Location = new Point(1644, 775);
             delete.Name = "delete";
             delete.Size = new Size(123, 55);
             delete.TabIndex = 20;
-            delete.Text = "Delete";
+            delete.Text = "Drop";
             delete.UseVisualStyleBackColor = false;
             delete.Click += delete_Click;
             // 
             // update
             // 
             update.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            update.BackColor = Color.Navy;
+            update.BackColor = Color.LawnGreen;
             update.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            update.ForeColor = Color.White;
-            update.Location = new Point(1515, 775);
+            update.ForeColor = Color.Black;
+            update.Location = new Point(1499, 775);
             update.Name = "update";
             update.Size = new Size(123, 55);
             update.TabIndex = 21;
@@ -286,6 +289,7 @@
             // dataGridView1
             // 
             dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dataGridView1.BackgroundColor = SystemColors.Info;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Location = new Point(435, 58);
             dataGridView1.Name = "dataGridView1";

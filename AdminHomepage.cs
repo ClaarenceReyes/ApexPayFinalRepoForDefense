@@ -13,6 +13,7 @@ namespace ApexPay
             InitializeComponent();
             Load += AdminHomepage_Load;
             FormClosing += AdminHomepage_FormClosing;
+            button1.Click += button1_Click;
         }
 
         private void AdminHomepage_Load(object sender, EventArgs e)
@@ -33,7 +34,7 @@ namespace ApexPay
             clockTimer.Tick += (s, ev) => UpdateClock();
             clockTimer.Start();
 
-            
+
 
         }
 
@@ -112,14 +113,22 @@ namespace ApexPay
             panel1.Controls.Clear();
         }
 
-        private void btnHome_Click(object sender, EventArgs e)
-
+        
+            private void btnHome_Click(object sender, EventArgs e)
         {
-            panel1.Controls.Clear();
+            ClearPanel();
+
+            AdminHomepageForm dashboardForm = new AdminHomepageForm();
+            dashboardForm.TopLevel = false;
+            dashboardForm.FormBorderStyle = FormBorderStyle.None;
+            dashboardForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(dashboardForm);
+            dashboardForm.Show();
         }
+        
 
         // Event handler for employee dashboard form load
-        private void btnEmployee_Click(object sender, EventArgs e)
+        public void btnEmployee_Click(object sender, EventArgs e)
 
         {
             ClearPanel();
@@ -133,7 +142,7 @@ namespace ApexPay
         }
 
 
-        private void btnPayroll_Click(object sender, EventArgs e)
+        public void btnPayroll_Click(object sender, EventArgs e)
 
         {
             ClearPanel();
@@ -147,7 +156,7 @@ namespace ApexPay
         }
 
 
-        private void btnLeave_Click(object sender, EventArgs e)
+        public void btnLeave_Click(object sender, EventArgs e)
 
         {
             ClearPanel();
@@ -169,6 +178,18 @@ namespace ApexPay
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        private void button1_Click(object sender, EventArgs e)
+        {
+            ClearPanel();
+
+            AdminAttendance attendanceForm = new AdminAttendance();
+            attendanceForm.TopLevel = false;
+            attendanceForm.FormBorderStyle = FormBorderStyle.None;
+            attendanceForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(attendanceForm);
+            attendanceForm.Show();
+        }
+
 
 
         //napindot ko lang yung picturebox at yung dalawang label 
@@ -183,6 +204,18 @@ namespace ApexPay
         private void label3_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            ClearPanel();
+
+            AdminAttendance attendanceForm = new AdminAttendance();
+            attendanceForm.TopLevel = false;
+            attendanceForm.FormBorderStyle = FormBorderStyle.None;
+            attendanceForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(attendanceForm);
+            attendanceForm.Show();
         }
     }
 }

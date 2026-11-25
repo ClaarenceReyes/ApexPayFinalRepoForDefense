@@ -9,6 +9,9 @@ namespace ApexPay
     {
         private const string TableName = "employee";
 
+
+
+        //method for getting all the employee record from the database
         public static DataTable GetEmployees()
         {
             var dt = new DataTable();
@@ -33,6 +36,9 @@ namespace ApexPay
             }
         }
 
+
+
+        // method for inserting an employee record into the database with password hashing
         public static int InsertEmployee(EmployeeRecord record, string plainPassword)
         {
             if (string.IsNullOrWhiteSpace(plainPassword))
@@ -62,6 +68,9 @@ namespace ApexPay
             }
         }
 
+
+
+        //method for updating an employee record in the database with optional password hashing
         public static int UpdateEmployee(EmployeeRecord record, string newPlainPassword)
         {
             bool changePassword = !string.IsNullOrWhiteSpace(newPlainPassword);
@@ -109,6 +118,8 @@ namespace ApexPay
             }
         }
 
+
+            
         public static int DeleteEmployee(int id)
         {
             string sql = "DELETE FROM " + TableName + " WHERE id=@id;";
@@ -127,6 +138,7 @@ namespace ApexPay
                 throw new DataAccessException("Could not delete employee.", ex);
             }
         }
+
 
         public static bool IsAdmin(int employeeId)
         {
@@ -148,6 +160,7 @@ namespace ApexPay
             }
         }
 
+
         public static int SetAdminStatus(int employeeId, bool isAdmin)
         {
             string sql = "UPDATE " + TableName + " SET is_admin=@flag WHERE id=@id;";
@@ -168,19 +181,52 @@ namespace ApexPay
             }
         }
 
+        
         private static void AddEmployeeParams(NpgsqlCommand cmd, EmployeeRecord record)
         {
-            cmd.Parameters.Add(new NpgsqlParameter("firstName", NpgsqlDbType.Text) { Value = record.FirstName });
-            cmd.Parameters.Add(new NpgsqlParameter("middleInitial", NpgsqlDbType.Text) { Value = record.MiddleInitial });
-            cmd.Parameters.Add(new NpgsqlParameter("lastName", NpgsqlDbType.Text) { Value = record.LastName });
-            cmd.Parameters.Add(new NpgsqlParameter("age", NpgsqlDbType.Integer) { Value = record.Age });
-            cmd.Parameters.Add(new NpgsqlParameter("gender", NpgsqlDbType.Text) { Value = record.Gender });
-            cmd.Parameters.Add(new NpgsqlParameter("birthday", NpgsqlDbType.Date) { Value = record.Birthday.Date });
-            cmd.Parameters.Add(new NpgsqlParameter("maritalstatus", NpgsqlDbType.Text) { Value = record.MaritalStatus });
-            cmd.Parameters.Add(new NpgsqlParameter("accountname", NpgsqlDbType.Text) { Value = record.AccountName });
-            cmd.Parameters.Add(new NpgsqlParameter("position", NpgsqlDbType.Text) { Value = record.Position });
-            cmd.Parameters.Add(new NpgsqlParameter("email", NpgsqlDbType.Text) { Value = record.Email });
-            cmd.Parameters.Add(new NpgsqlParameter("salary", NpgsqlDbType.Numeric) { Value = record.Salary });
+            cmd.Parameters.Add(new NpgsqlParameter("firstName", NpgsqlDbType.Text) 
+
+            { Value = record.FirstName });
+
+            cmd.Parameters.Add(new NpgsqlParameter("middleInitial", NpgsqlDbType.Text) 
+
+            { Value = record.MiddleInitial });
+
+            cmd.Parameters.Add(new NpgsqlParameter("lastName", NpgsqlDbType.Text) 
+
+            { Value = record.LastName });
+
+            cmd.Parameters.Add(new NpgsqlParameter("age", NpgsqlDbType.Integer) 
+
+            { Value = record.Age });
+
+            cmd.Parameters.Add(new NpgsqlParameter("gender", NpgsqlDbType.Text) 
+
+            { Value = record.Gender });
+
+            cmd.Parameters.Add(new NpgsqlParameter("birthday", NpgsqlDbType.Date) 
+
+            { Value = record.Birthday.Date });
+
+            cmd.Parameters.Add(new NpgsqlParameter("maritalstatus", NpgsqlDbType.Text) 
+
+            { Value = record.MaritalStatus });
+
+            cmd.Parameters.Add(new NpgsqlParameter("accountname", NpgsqlDbType.Text) 
+
+            { Value = record.AccountName });
+
+            cmd.Parameters.Add(new NpgsqlParameter("position", NpgsqlDbType.Text) 
+
+            { Value = record.Position });
+
+            cmd.Parameters.Add(new NpgsqlParameter("email", NpgsqlDbType.Text) 
+
+            { Value = record.Email });
+
+            cmd.Parameters.Add(new NpgsqlParameter("salary", NpgsqlDbType.Numeric) 
+
+            { Value = record.Salary });
         }
     }
 }

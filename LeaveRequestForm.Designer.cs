@@ -98,9 +98,9 @@
             // 
             // dtpEnd
             // 
+            dtpEnd.CustomFormat = "yyyy-MM-dd";
             dtpEnd.Font = new Font("Segoe UI", 10F);
             dtpEnd.Format = DateTimePickerFormat.Custom;
-            dtpEnd.CustomFormat = "yyyy-MM-dd";
             dtpEnd.Location = new Point(20, 220);
             dtpEnd.Name = "dtpEnd";
             dtpEnd.Size = new Size(350, 25);
@@ -117,14 +117,14 @@
             // 
             // dtpStart
             // 
+            dtpStart.CustomFormat = "yyyy-MM-dd";
             dtpStart.Font = new Font("Segoe UI", 10F);
             dtpStart.Format = DateTimePickerFormat.Custom;
-            dtpStart.CustomFormat = "yyyy-MM-dd";
             dtpStart.Location = new Point(20, 155);
             dtpStart.Name = "dtpStart";
             dtpStart.Size = new Size(350, 25);
             dtpStart.TabIndex = 4;
-            dtpStart.ValueChanged += dtpStart_ValueChanged; // <-- THIS WAS MISSING
+            dtpStart.ValueChanged += dtpStart_ValueChanged;
             // 
             // lblStart
             // 
@@ -177,7 +177,7 @@
             dgvRequests.AllowUserToAddRows = false;
             dgvRequests.AllowUserToDeleteRows = false;
             dgvRequests.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvRequests.BackgroundColor = Color.White;
+            dgvRequests.BackgroundColor = SystemColors.Info;
             dgvRequests.BorderStyle = BorderStyle.None;
             dgvRequests.Location = new Point(20, 70);
             dgvRequests.Name = "dgvRequests";

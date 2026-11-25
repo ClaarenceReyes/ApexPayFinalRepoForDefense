@@ -17,141 +17,197 @@
 
         private void InitializeComponent()
         {
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.lblEmployeeLabel = new System.Windows.Forms.Label();
-            this.lblEmployeeValue = new System.Windows.Forms.Label();
-            this.lblTypeLabel = new System.Windows.Forms.Label();
-            this.lblTypeValue = new System.Windows.Forms.Label();
-            this.lblStartLabel = new System.Windows.Forms.Label();
-            this.lblEndLabel = new System.Windows.Forms.Label();
-            this.lblStatusLabel = new System.Windows.Forms.Label();
-            this.lblStatusValue = new System.Windows.Forms.Label();
-            this.lblReasonLabel = new System.Windows.Forms.Label();
-            this.txtReasonValue = new System.Windows.Forms.TextBox();
-            this.btnClose = new System.Windows.Forms.Button();
-            this.dtpStart = new System.Windows.Forms.DateTimePicker();
-            this.dtpEnd = new System.Windows.Forms.DateTimePicker();
-
-            this.SuspendLayout();
-
+            lblTitle = new Label();
+            lblEmployeeLabel = new Label();
+            lblEmployeeValue = new Label();
+            lblTypeLabel = new Label();
+            lblTypeValue = new Label();
+            lblStartLabel = new Label();
+            lblEndLabel = new Label();
+            lblStatusLabel = new Label();
+            lblStatusValue = new Label();
+            lblReasonLabel = new Label();
+            txtReasonValue = new TextBox();
+            btnClose = new Button();
+            dtpStart = new DateTimePicker();
+            dtpEnd = new DateTimePicker();
+            SuspendLayout();
+            // 
             // lblTitle
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.Location = new System.Drawing.Point(20, 20);
-            this.lblTitle.Size = new System.Drawing.Size(200, 30);
-            this.lblTitle.Text = "Leave Request Details";
-
-            // Employee
-            this.lblEmployeeLabel.AutoSize = true;
-            this.lblEmployeeLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblEmployeeLabel.Location = new System.Drawing.Point(20, 70);
-            this.lblEmployeeLabel.Text = "Employee:";
-
-            this.lblEmployeeValue.AutoSize = true;
-            this.lblEmployeeValue.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblEmployeeValue.Location = new System.Drawing.Point(150, 70);
-            this.lblEmployeeValue.Text = "-";
-
-            // Type
-            this.lblTypeLabel.AutoSize = true;
-            this.lblTypeLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblTypeLabel.Location = new System.Drawing.Point(20, 100);
-            this.lblTypeLabel.Text = "Leave Type:";
-
-            this.lblTypeValue.AutoSize = true;
-            this.lblTypeValue.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lblTypeValue.Location = new System.Drawing.Point(150, 100);
-            this.lblTypeValue.Text = "-";
-
-            // Start Date (Now a DateTimePicker)
-            this.lblStartLabel.AutoSize = true;
-            this.lblStartLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblStartLabel.Location = new System.Drawing.Point(20, 130);
-            this.lblStartLabel.Text = "Start Date:";
-
-            this.dtpStart.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.dtpStart.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpStart.CustomFormat = "yyyy-MM-dd";
-            this.dtpStart.Location = new System.Drawing.Point(150, 130);
-            this.dtpStart.Size = new System.Drawing.Size(150, 25);
-            this.dtpStart.Enabled = false; // Read-only appearance
-            this.dtpStart.TabStop = false;
-
-            // End Date (Now a DateTimePicker)
-            this.lblEndLabel.AutoSize = true;
-            this.lblEndLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblEndLabel.Location = new System.Drawing.Point(20, 160);
-            this.lblEndLabel.Text = "End Date:";
-
-            this.dtpEnd.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.dtpEnd.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpEnd.CustomFormat = "yyyy-MM-dd";
-            this.dtpEnd.Location = new System.Drawing.Point(150, 160);
-            this.dtpEnd.Size = new System.Drawing.Size(150, 25);
-            this.dtpEnd.Enabled = false; // Read-only appearance
-            this.dtpEnd.TabStop = false;
-
-            // Status
-            this.lblStatusLabel.AutoSize = true;
-            this.lblStatusLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblStatusLabel.Location = new System.Drawing.Point(20, 190);
-            this.lblStatusLabel.Text = "Status:";
-
-            this.lblStatusValue.AutoSize = true;
-            this.lblStatusValue.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblStatusValue.Location = new System.Drawing.Point(150, 190);
-            this.lblStatusValue.Text = "-";
-
-            // Reason
-            this.lblReasonLabel.AutoSize = true;
-            this.lblReasonLabel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblReasonLabel.Location = new System.Drawing.Point(20, 225);
-            this.lblReasonLabel.Text = "Reason:";
-
-            this.txtReasonValue.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtReasonValue.Location = new System.Drawing.Point(20, 250);
-            this.txtReasonValue.Multiline = true;
-            this.txtReasonValue.ReadOnly = true;
-            this.txtReasonValue.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtReasonValue.Size = new System.Drawing.Size(540, 150);
-            this.txtReasonValue.BackColor = System.Drawing.Color.White;
-            this.txtReasonValue.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-
+            // 
+            lblTitle.AutoSize = true;
+            lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            lblTitle.Location = new Point(20, 20);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(238, 30);
+            lblTitle.TabIndex = 0;
+            lblTitle.Text = "Leave Request Details";
+            // 
+            // lblEmployeeLabel
+            // 
+            lblEmployeeLabel.AutoSize = true;
+            lblEmployeeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEmployeeLabel.Location = new Point(20, 70);
+            lblEmployeeLabel.Name = "lblEmployeeLabel";
+            lblEmployeeLabel.Size = new Size(64, 15);
+            lblEmployeeLabel.TabIndex = 1;
+            lblEmployeeLabel.Text = "Employee:";
+            // 
+            // lblEmployeeValue
+            // 
+            lblEmployeeValue.AutoSize = true;
+            lblEmployeeValue.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblEmployeeValue.Location = new Point(150, 70);
+            lblEmployeeValue.Name = "lblEmployeeValue";
+            lblEmployeeValue.Size = new Size(15, 19);
+            lblEmployeeValue.TabIndex = 2;
+            lblEmployeeValue.Text = "-";
+            // 
+            // lblTypeLabel
+            // 
+            lblTypeLabel.AutoSize = true;
+            lblTypeLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblTypeLabel.Location = new Point(20, 100);
+            lblTypeLabel.Name = "lblTypeLabel";
+            lblTypeLabel.Size = new Size(72, 15);
+            lblTypeLabel.TabIndex = 3;
+            lblTypeLabel.Text = "Leave Type:";
+            // 
+            // lblTypeValue
+            // 
+            lblTypeValue.AutoSize = true;
+            lblTypeValue.Font = new Font("Segoe UI", 10F);
+            lblTypeValue.Location = new Point(150, 100);
+            lblTypeValue.Name = "lblTypeValue";
+            lblTypeValue.Size = new Size(15, 19);
+            lblTypeValue.TabIndex = 4;
+            lblTypeValue.Text = "-";
+            // 
+            // lblStartLabel
+            // 
+            lblStartLabel.AutoSize = true;
+            lblStartLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblStartLabel.Location = new Point(20, 130);
+            lblStartLabel.Name = "lblStartLabel";
+            lblStartLabel.Size = new Size(68, 15);
+            lblStartLabel.TabIndex = 5;
+            lblStartLabel.Text = "Start Date:";
+            // 
+            // lblEndLabel
+            // 
+            lblEndLabel.AutoSize = true;
+            lblEndLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEndLabel.Location = new Point(20, 160);
+            lblEndLabel.Name = "lblEndLabel";
+            lblEndLabel.Size = new Size(60, 15);
+            lblEndLabel.TabIndex = 7;
+            lblEndLabel.Text = "End Date:";
+            // 
+            // lblStatusLabel
+            // 
+            lblStatusLabel.AutoSize = true;
+            lblStatusLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblStatusLabel.Location = new Point(20, 190);
+            lblStatusLabel.Name = "lblStatusLabel";
+            lblStatusLabel.Size = new Size(45, 15);
+            lblStatusLabel.TabIndex = 9;
+            lblStatusLabel.Text = "Status:";
+            // 
+            // lblStatusValue
+            // 
+            lblStatusValue.AutoSize = true;
+            lblStatusValue.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblStatusValue.Location = new Point(150, 190);
+            lblStatusValue.Name = "lblStatusValue";
+            lblStatusValue.Size = new Size(15, 19);
+            lblStatusValue.TabIndex = 10;
+            lblStatusValue.Text = "-";
+            // 
+            // lblReasonLabel
+            // 
+            lblReasonLabel.AutoSize = true;
+            lblReasonLabel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblReasonLabel.Location = new Point(20, 225);
+            lblReasonLabel.Name = "lblReasonLabel";
+            lblReasonLabel.Size = new Size(50, 15);
+            lblReasonLabel.TabIndex = 11;
+            lblReasonLabel.Text = "Reason:";
+            // 
+            // txtReasonValue
+            // 
+            txtReasonValue.BackColor = Color.White;
+            txtReasonValue.BorderStyle = BorderStyle.FixedSingle;
+            txtReasonValue.Font = new Font("Segoe UI", 10F);
+            txtReasonValue.Location = new Point(20, 250);
+            txtReasonValue.Multiline = true;
+            txtReasonValue.Name = "txtReasonValue";
+            txtReasonValue.ReadOnly = true;
+            txtReasonValue.ScrollBars = ScrollBars.Vertical;
+            txtReasonValue.Size = new Size(540, 150);
+            txtReasonValue.TabIndex = 12;
+            // 
             // btnClose
-            this.btnClose.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.btnClose.Location = new System.Drawing.Point(20, 420);
-            this.btnClose.Size = new System.Drawing.Size(150, 40);
-            this.btnClose.Text = "Close";
-            this.btnClose.Click += new System.EventHandler(this.btnClose_Click);
-
-            // Form
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(600, 480);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Leave Request Details";
-            this.BackColor = System.Drawing.Color.White;
-
-            this.Controls.Add(this.lblTitle);
-            this.Controls.Add(this.lblEmployeeLabel);
-            this.Controls.Add(this.lblEmployeeValue);
-            this.Controls.Add(this.lblTypeLabel);
-            this.Controls.Add(this.lblTypeValue);
-            this.Controls.Add(this.lblStartLabel);
-            this.Controls.Add(this.dtpStart);
-            this.Controls.Add(this.lblEndLabel);
-            this.Controls.Add(this.dtpEnd);
-            this.Controls.Add(this.lblStatusLabel);
-            this.Controls.Add(this.lblStatusValue);
-            this.Controls.Add(this.lblReasonLabel);
-            this.Controls.Add(this.txtReasonValue);
-            this.Controls.Add(this.btnClose);
-
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            // 
+            btnClose.Font = new Font("Segoe UI", 10F);
+            btnClose.Location = new Point(20, 420);
+            btnClose.Name = "btnClose";
+            btnClose.Size = new Size(150, 40);
+            btnClose.TabIndex = 13;
+            btnClose.Text = "Close";
+            btnClose.Click += btnClose_Click;
+            // 
+            // dtpStart
+            // 
+            dtpStart.CustomFormat = "yyyy-MM-dd";
+            dtpStart.Enabled = false;
+            dtpStart.Font = new Font("Segoe UI", 10F);
+            dtpStart.Format = DateTimePickerFormat.Custom;
+            dtpStart.Location = new Point(150, 130);
+            dtpStart.Name = "dtpStart";
+            dtpStart.Size = new Size(150, 25);
+            dtpStart.TabIndex = 6;
+            dtpStart.TabStop = false;
+            // 
+            // dtpEnd
+            // 
+            dtpEnd.CustomFormat = "yyyy-MM-dd";
+            dtpEnd.Enabled = false;
+            dtpEnd.Font = new Font("Segoe UI", 10F);
+            dtpEnd.Format = DateTimePickerFormat.Custom;
+            dtpEnd.Location = new Point(150, 160);
+            dtpEnd.Name = "dtpEnd";
+            dtpEnd.Size = new Size(150, 25);
+            dtpEnd.TabIndex = 8;
+            dtpEnd.TabStop = false;
+            // 
+            // LeaveRequestDetailForm
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = SystemColors.Info;
+            ClientSize = new Size(600, 480);
+            Controls.Add(lblTitle);
+            Controls.Add(lblEmployeeLabel);
+            Controls.Add(lblEmployeeValue);
+            Controls.Add(lblTypeLabel);
+            Controls.Add(lblTypeValue);
+            Controls.Add(lblStartLabel);
+            Controls.Add(dtpStart);
+            Controls.Add(lblEndLabel);
+            Controls.Add(dtpEnd);
+            Controls.Add(lblStatusLabel);
+            Controls.Add(lblStatusValue);
+            Controls.Add(lblReasonLabel);
+            Controls.Add(txtReasonValue);
+            Controls.Add(btnClose);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "LeaveRequestDetailForm";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Leave Request Details";
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion

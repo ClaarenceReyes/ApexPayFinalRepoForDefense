@@ -35,7 +35,7 @@
             // mainPanel
             // 
             mainPanel.Anchor = AnchorStyles.None;
-            mainPanel.BackColor = Color.WhiteSmoke;
+            mainPanel.BackColor = SystemColors.Info;
             mainPanel.Controls.Add(checkBox1);
             mainPanel.Controls.Add(label1);
             mainPanel.Controls.Add(btnLogin);

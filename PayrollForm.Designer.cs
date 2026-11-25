@@ -138,7 +138,7 @@
             dgvPaychecks.AllowUserToAddRows = false;
             dgvPaychecks.AllowUserToDeleteRows = false;
             dgvPaychecks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvPaychecks.BackgroundColor = Color.White;
+            dgvPaychecks.BackgroundColor = SystemColors.Info;
             dgvPaychecks.BorderStyle = BorderStyle.None;
             dgvPaychecks.Location = new Point(24, 165);
             dgvPaychecks.Name = "dgvPaychecks";
@@ -188,7 +188,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
+            BackColor = SystemColors.Info;
             ClientSize = new Size(1400, 720);
             Controls.Add(deductionBtn);
             Controls.Add(lblTitle);
