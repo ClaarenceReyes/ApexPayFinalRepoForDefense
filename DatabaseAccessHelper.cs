@@ -70,28 +70,25 @@ namespace ApexPay
 
 
 
+
         //method for updating an employee record in the database with optional password hashing
         public static int UpdateEmployee(EmployeeRecord record, string newPlainPassword)
         {
+            // Determine if the password should be changed based on whether a new password is provided
             bool changePassword = !string.IsNullOrWhiteSpace(newPlainPassword);
 
-            string sql;
-            if (changePassword)
-            {
-                sql = "UPDATE " + TableName + " SET " +
-                      "first_name=@firstName, middle_initial=@middleInitial, last_name=@lastName, " +
-                      "age=@age, gender=@gender, birthday=@birthday, maritalstatus=@maritalstatus, " +
-                      "accountname=@accountname, password=@password, position=@position, email=@email, salary=@salary " +
-                      "WHERE id=@id;";
-            }
-            else
-            {
-                sql = "UPDATE " + TableName + " SET " +
-                      "first_name=@firstName, middle_initial=@middleInitial, last_name=@lastName, " +
-                      "age=@age, gender=@gender, birthday=@birthday, maritalstatus=@maritalstatus, " +
-                      "accountname=@accountname, position=@position, email=@email, salary=@salary " +
-                      "WHERE id=@id;";
-            }
+            // Build the SQL statement dynamically based on whether the password is being changed
+            string passwordAssignment = changePassword
+                ? ", password = @password"
+                : "";
+
+            string sql =
+                "UPDATE " + TableName + " SET " +
+                "first_name = @firstName, middle_initial = @middleInitial, last_name = @lastName, " +
+                "age = @age, gender = @gender, birthday = @birthday, maritalstatus = @maritalstatus, " +
+                "accountname = @accountname, position = @position, email = @email, salary = @salary" +
+                passwordAssignment +
+                " WHERE id = @id;";
 
             try
             {
@@ -102,11 +99,21 @@ namespace ApexPay
 
                     if (changePassword)
                     {
-                        string hash = BCrypt.Net.BCrypt.HashPassword(newPlainPassword, workFactor: 12);
-                        cmd.Parameters.Add(new NpgsqlParameter("password", NpgsqlDbType.Text) { Value = hash });
+                        string passwordHash =
+                            BCrypt.Net.BCrypt.HashPassword(newPlainPassword, workFactor: 12);
+
+                        cmd.Parameters.Add(
+                            new NpgsqlParameter("password", NpgsqlDbType.Text)
+                            {
+                                Value = passwordHash
+                            });
                     }
 
-                    cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = record.Id });
+                    cmd.Parameters.Add(
+                        new NpgsqlParameter("id", NpgsqlDbType.Integer)
+                        {
+                            Value = record.Id
+                        });
 
                     conn.Open();
                     return cmd.ExecuteNonQuery();
@@ -119,7 +126,9 @@ namespace ApexPay
         }
 
 
-            
+
+
+
         public static int DeleteEmployee(int id)
         {
             string sql = "DELETE FROM " + TableName + " WHERE id=@id;";

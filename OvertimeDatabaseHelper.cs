@@ -7,7 +7,7 @@ namespace ApexPay
 {
     internal static class OvertimeDatabaseHelper
     {
-        // --- EMPLOYEE FILES OT ---
+        // EMPLOYEE FILES OT
         public static int AddOvertime(int employeeId, DateTime otDate, decimal hours, string reason)
         {
             string sql = "INSERT INTO overtime (employee_id, ot_date, hours, reason, status) " +
@@ -32,7 +32,7 @@ namespace ApexPay
             }
         }
 
-        // --- ADMIN APPROVES/REJECTS OT ---
+        // ADMIN APPROVES/REJECTS OT 
         public static int ReviewOvertime(int otId, string newStatus)
         {
             string sql = "UPDATE overtime SET status = @status WHERE id = @id AND status = 'Pending';";
@@ -54,7 +54,7 @@ namespace ApexPay
             }
         }
 
-        // --- ADMIN SEES ALL OTs ---
+        // ADMIN SEES ALL OTs 
         public static DataTable GetAllOvertime()
         {
             var dt = new DataTable();
@@ -80,7 +80,7 @@ namespace ApexPay
             }
         }
 
-        // --- EMPLOYEE SEES THEIR OWN OTs ---
+        //  EMPLOYEE SEES THEIR OWN OTs 
         public static DataTable GetOvertimeByEmployee(int employeeId)
         {
             var dt = new DataTable();
@@ -103,12 +103,14 @@ namespace ApexPay
             }
         }
 
-        // --- PAYROLL ONLY PULLS APPROVED OT ---
-        public static decimal GetPendingOvertimeHours(int employeeId)
+        //  PAYROLL PREVIEWS APPROVED OT FOR THE SELECTED MONTH 
+        public static decimal GetApprovedOvertimeHours(int employeeId, DateTime periodStart)
         {
-            // We only pull 'Approved' hours for payroll
+            DateTime monthStart = new DateTime(periodStart.Year, periodStart.Month, 1);
+            DateTime nextMonth = monthStart.AddMonths(1);
             string sql = "SELECT COALESCE(SUM(hours), 0) FROM overtime " +
-                         "WHERE employee_id = @empId AND status = 'Approved';";
+                         "WHERE employee_id = @empId AND status = 'Approved' " +
+                         "AND ot_date >= @monthStart AND ot_date < @nextMonth;";
 
             try
             {
@@ -116,9 +118,10 @@ namespace ApexPay
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                    cmd.Parameters.Add(new NpgsqlParameter("monthStart", NpgsqlDbType.Date) { Value = monthStart });
+                    cmd.Parameters.Add(new NpgsqlParameter("nextMonth", NpgsqlDbType.Date) { Value = nextMonth });
                     conn.Open();
-                    object result = cmd.ExecuteScalar();
-                    return Convert.ToDecimal(result);
+                    return Convert.ToDecimal(cmd.ExecuteScalar());
                 }
             }
             catch (Exception ex)
@@ -127,18 +130,29 @@ namespace ApexPay
             }
         }
 
-        // --- PAYROLL MARKS OT AS PAID ---
-        public static int MarkOvertimeAsProcessed(int employeeId)
+        //  PAYROLL MARKS APPROVED OT AS PROCESSED AFTER PAYCHECK IS ISSUED
+        public static int MarkApprovedOvertimeAsProcessed(int employeeId, DateTime periodStart)
         {
-            string sql = "UPDATE overtime SET status = 'Processed' " +
-                         "WHERE employee_id = @empId AND status = 'Approved';";
+            DateTime monthStart = new DateTime(periodStart.Year, periodStart.Month, 1);
+            DateTime nextMonth = monthStart.AddMonths(1);
+
+            string sql =
+                "UPDATE overtime SET status = 'Processed' " +
+                "WHERE employee_id = @empId AND status = 'Approved' " +
+                "AND ot_date >= @monthStart AND ot_date < @nextMonth;";
 
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
                 using (var cmd = new NpgsqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                    cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer)
+                    { Value = employeeId });
+                    cmd.Parameters.Add(new NpgsqlParameter("monthStart", NpgsqlDbType.Date)
+                    { Value = monthStart });
+                    cmd.Parameters.Add(new NpgsqlParameter("nextMonth", NpgsqlDbType.Date)
+                    { Value = nextMonth });
+
                     conn.Open();
                     return cmd.ExecuteNonQuery();
                 }

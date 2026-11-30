@@ -98,80 +98,101 @@ namespace ApexPay
         }
 
 
-
+        // ISSUE PAYCHECK
         private void btnIssue_Click(object sender, EventArgs e)
         {
             if (cmbEmployee.SelectedValue == null)
             {
-                MessageBox.Show("Select an employee.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Select an employee.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            string period = dtpPeriod.Value.ToString("MMMM yyyy");
 
             decimal allowance = 0m;
-            if (!string.IsNullOrWhiteSpace(txtAllowance.Text) && !decimal.TryParse(txtAllowance.Text.Trim(), out allowance))
+            if (!string.IsNullOrWhiteSpace(txtAllowance.Text) &&
+                !decimal.TryParse(txtAllowance.Text.Trim(), out allowance))
             {
-                MessageBox.Show("Allowance must be a number.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Allowance must be a number.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
             if (allowance < 0)
             {
-                MessageBox.Show("Allowance cannot be negative.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Allowance cannot be negative.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             int employeeId = Convert.ToInt32(cmbEmployee.SelectedValue);
-            decimal basicSalary = GetEmployeeSalary(employeeId);
+            string period = dtpPeriod.Value.ToString("MMMM yyyy");
 
-            if (basicSalary <= 0)
-            {
-                MessageBox.Show("This employee has no salary set. Update their salary first.", "Cannot issue", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            // Automatically fetch pending OT hours
-            decimal otHours = OvertimeDatabaseHelper.GetPendingOvertimeHours(employeeId);
-
-            if (otHours > 0)
-            {
-                DialogResult result = MessageBox.Show(
-                    $"This employee has {otHours} pending OT hours. Include it in this paycheck?",
-                    "Overtime Found", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-                if (result == DialogResult.No)
-                {
-                    otHours = 0; // Admin chose not to include it yet
-                }
-            }
-
+            // Check if a paycheck already exists for this employee and period
             try
             {
-                // Passes the percentages and manual deduction amount from the popup
-                PayrollHelper.CreatePaycheck(
-                    employeeId, period, basicSalary, allowance, otHours, manualDeductionAmount,
-                    sssPercent, philHealthPercent, pagibigPercent,
-                    Session.EmployeeId);
+               
+                decimal basicSalary = GetEmployeeSalary(employeeId);
 
-                if (otHours > 0)
+                if (basicSalary <= 0)
                 {
-                    OvertimeDatabaseHelper.MarkOvertimeAsProcessed(employeeId);
+                    MessageBox.Show("This employee has no salary set. Update their salary first.",
+                        "Cannot issue", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                
+                
+                decimal availableOvertime =
+                    OvertimeDatabaseHelper.GetApprovedOvertimeHours(employeeId, dtpPeriod.Value);
+
+                bool includeOvertime = false;
+
+                if (availableOvertime > 0)
+                {
+                    includeOvertime = MessageBox.Show(
+                        $"This employee has {availableOvertime} approved OT hours for this month. Include them in this paycheck?",
+                        "Overtime Found",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question) == DialogResult.Yes;
                 }
 
-                MessageBox.Show("Paycheck issued.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                PayrollHelper.CreatePaycheck(
+                    employeeId,
+                    period,
+                    dtpPeriod.Value,
+                    basicSalary,
+                    allowance,
+                    manualDeductionAmount,
+                    Session.EmployeeId,
+                    includeOvertime);
+
+                MessageBox.Show("Paycheck issued.", "Success",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 dtpPeriod.Value = DateTime.Today;
                 txtAllowance.Clear();
-
-                // Reset the manual deduction back to 0 for the next employee
                 manualDeductionAmount = 0m;
                 LoadPaychecks();
             }
             catch (DataAccessException ex)
             {
-                MessageBox.Show("Issue failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (ex.IsUniqueViolation)
+                {
+                    MessageBox.Show(
+                        "A paycheck already exists for this employee and pay period.",
+                        "Duplicate paycheck",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+                 
+                MessageBox.Show(
+                    "Issue failed: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
+
 
 
 

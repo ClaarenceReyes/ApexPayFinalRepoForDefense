@@ -19,6 +19,11 @@ namespace ApexPay
                 Close();
                 return;
             }
+
+            if (dtpDate.Value.Date > DateTime.Today)
+                dtpDate.Value = DateTime.Today;
+
+            dtpDate.MaxDate = DateTime.Today;
             LoadMyOvertime();
         }
 
@@ -37,26 +42,62 @@ namespace ApexPay
 
         private void btnFileOT_Click(object sender, EventArgs e)
         {
-            if (!decimal.TryParse(txtHours.Text, out decimal hours) || hours <= 0)
+            if (dtpDate.Value.Date > DateTime.Today)
             {
-                MessageBox.Show("Enter valid hours."); return;
+                MessageBox.Show(
+                    "Overtime date cannot be in the future.",
+                    "Invalid date",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
             }
-            if (string.IsNullOrWhiteSpace(txtReason.Text))
+
+            if (!decimal.TryParse(txtHours.Text.Trim(), out decimal hours) || hours <= 0)
             {
-                MessageBox.Show("Enter a reason."); return;
+                MessageBox.Show(
+                    "Enter valid overtime hours greater than zero.",
+                    "Invalid hours",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            string reason = txtReason.Text.Trim();
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                MessageBox.Show(
+                    "Enter a reason for the overtime.",
+                    "Missing reason",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
             }
 
             try
             {
-                OvertimeDatabaseHelper.AddOvertime(Session.EmployeeId, dtpDate.Value, hours, txtReason.Text.Trim());
-                MessageBox.Show("Overtime request submitted for approval.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                OvertimeDatabaseHelper.AddOvertime(
+                    Session.EmployeeId,
+                    dtpDate.Value.Date,
+                    hours,
+                    reason);
+
+                MessageBox.Show(
+                    "Overtime request submitted for approval.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
                 txtHours.Clear();
                 txtReason.Clear();
                 LoadMyOvertime();
             }
             catch (DataAccessException ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show(
+                    ex.Message,
+                    "Overtime submission failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }

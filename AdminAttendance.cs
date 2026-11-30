@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace ApexPay
@@ -30,12 +31,10 @@ namespace ApexPay
                 return;
             }
 
-            
             employeeSelector.Location = new Point(12, 620);
             employeeSelector.Size = new Size(250, 25);
             employeeSelector.DropDownStyle = ComboBoxStyle.DropDownList;
             employeeSelector.Enabled = false;
-
             Controls.Add(employeeSelector);
 
             dataGridView1.ReadOnly = true;
@@ -44,35 +43,52 @@ namespace ApexPay
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
-            LoadEmployees();
-            LoadAttendance();
+            // Don't make another database request if employee loading already failed.
+            if (LoadEmployees())
+                LoadAttendance();
         }
 
-        private void LoadEmployees()
+        private bool LoadEmployees()
         {
-            DataTable employees = DatabaseAccessHelper.GetEmployees();
-            employees.Columns.Add("DisplayName", typeof(string));
-
-            foreach (DataRow row in employees.Rows)
+            try
             {
-                int id = Convert.ToInt32(row["id"]);
-                row["DisplayName"] = "EMP-" + id.ToString("D3") + " - " + row["name"];
+                DataTable employees = DatabaseAccessHelper.GetEmployees();
+                employees.Columns.Add("DisplayName", typeof(string));
+
+                foreach (DataRow row in employees.Rows)
+                {
+                    int id = Convert.ToInt32(row["id"]);
+                    row["DisplayName"] = "EMP-" + id.ToString("D3") + " - " + row["name"];
+                }
+
+                employeeSelector.DataSource = employees;
+                employeeSelector.DisplayMember = "DisplayName";
+                employeeSelector.ValueMember = "id";
+
+                if (Session.EmployeeId != 0)
+                {
+                    employeeSelector.SelectedValue = Session.EmployeeId;
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "The bootstrap admin has no attendance record. Please use a promoted admin account.",
+                        "Notice",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    update.Enabled = false;
+                    delete.Enabled = false;
+                }
+
+                return true;
             }
-
-            employeeSelector.DataSource = employees;
-            employeeSelector.DisplayMember = "DisplayName";
-            employeeSelector.ValueMember = "id";
-
-            // Automatically set the dropdown to the logged-in Admin
-            if (Session.EmployeeId != 0)
+            catch (DataAccessException ex)
             {
-                employeeSelector.SelectedValue = Session.EmployeeId;
-            }
-            else
-            {
-                MessageBox.Show("Bootstrap admin does not have an attendance record. Please use a promoted admin account.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 update.Enabled = false;
                 delete.Enabled = false;
+                ShowDatabaseError("Could not load employees.", ex);
+                return false;
             }
         }
 
@@ -80,8 +96,8 @@ namespace ApexPay
         {
             try
             {
-                // Pass the logged-in Admin's ID to filter the grid
-                dataGridView1.DataSource = AttendanceDatabaseHelper.GetAllAttendance(Session.EmployeeId);
+                dataGridView1.DataSource =
+                    AttendanceDatabaseHelper.GetAllAttendance(Session.EmployeeId);
 
                 if (dataGridView1.Columns.Contains("id"))
                     dataGridView1.Columns["id"].Visible = false;
@@ -89,7 +105,8 @@ namespace ApexPay
                 if (dataGridView1.Columns.Contains("employee_id"))
                 {
                     dataGridView1.Columns["employee_id"].HeaderText = "Employee ID";
-                    dataGridView1.Columns["employee_id"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    dataGridView1.Columns["employee_id"].DefaultCellStyle.Alignment =
+                        DataGridViewContentAlignment.MiddleCenter;
                 }
 
                 dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
@@ -97,55 +114,124 @@ namespace ApexPay
             }
             catch (DataAccessException ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowDatabaseError("Could not load attendance records.", ex);
             }
         }
 
-        private void DataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void DataGridView1_CellFormatting(
+            object sender,
+            DataGridViewCellFormattingEventArgs e)
         {
-            if (dataGridView1.Columns[e.ColumnIndex].Name == "employee_id" && e.Value is int)
+            if (e.RowIndex < 0 ||
+                e.ColumnIndex < 0 ||
+                !dataGridView1.Columns.Contains("employee_id") ||
+                e.ColumnIndex != dataGridView1.Columns["employee_id"].Index ||
+                e.Value is not int employeeId)
             {
-                e.Value = "EMP-" + Convert.ToInt32(e.Value).ToString("D3");
-                e.FormattingApplied = true;
+                return;
             }
+
+            e.Value = "EMP-" + employeeId.ToString("D3");
+            e.FormattingApplied = true;
         }
 
         private void Update_Click(object sender, EventArgs e)
         {
-            // since the admin is the only one, i will just use their Session ID
-            if (Session.EmployeeId == 0) return;
-
-            int rows = AttendanceDatabaseHelper.ClockIn(Session.EmployeeId, DateTime.Now);
-
-            if (rows == 0)
+            if (Session.EmployeeId == 0)
             {
-                MessageBox.Show("You have already clocked in today, or you already completed your shift.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                MessageBox.Show("Clock-in recorded.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(
+                    "The bootstrap admin cannot record attendance. Use a promoted admin account.",
+                    "Notice",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
             }
 
-            LoadAttendance();
+            try
+            {
+                int rows = AttendanceDatabaseHelper.ClockIn(
+                    Session.EmployeeId,
+                    DateTime.Now);
+
+                if (rows == 0)
+                {
+                    MessageBox.Show(
+                        "You have already clocked in today, or completed your shift.",
+                        "Notice",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "Clock-in recorded.",
+                        "Success",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+
+                LoadAttendance();
+            }
+            catch (DataAccessException ex)
+            {
+                ShowDatabaseError("Could not record clock-in.", ex);
+            }
         }
 
-        
         private void Delete_Click(object sender, EventArgs e)
         {
-            if (Session.EmployeeId == 0) return;
-
-            int rows = AttendanceDatabaseHelper.ClockOut(Session.EmployeeId, DateTime.Now);
-
-            if (rows == 0)
+            if (Session.EmployeeId == 0)
             {
-                MessageBox.Show("You must clock in before clocking out.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                MessageBox.Show("Clock-out recorded.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(
+                    "The bootstrap admin cannot record attendance. Use a promoted admin account.",
+                    "Notice",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
             }
 
-            LoadAttendance();
+            try
+            {
+                int rows = AttendanceDatabaseHelper.ClockOut(
+                    Session.EmployeeId,
+                    DateTime.Now);
+
+                if (rows == 0)
+                {
+                    MessageBox.Show(
+                        "You must clock in before clocking out.",
+                        "Notice",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "Clock-out recorded.",
+                        "Success",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+
+                LoadAttendance();
+            }
+            catch (DataAccessException ex)
+            {
+                ShowDatabaseError("Could not record clock-out.", ex);
+            }
+        }
+
+        private static void ShowDatabaseError(string message, DataAccessException ex)
+        {
+            string details = ex.InnerException == null
+                ? ex.Message
+                : ex.InnerException.Message;
+
+            MessageBox.Show(
+                message + Environment.NewLine + Environment.NewLine + details,
+                "Database error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 }

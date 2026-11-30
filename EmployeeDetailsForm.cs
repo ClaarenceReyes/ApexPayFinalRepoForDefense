@@ -104,6 +104,24 @@ namespace ApexPay
             InitializeComponent();
         }
 
+        internal EmployeeRecord GetEmployeeRecord()
+        {
+            return new EmployeeRecord
+            {
+                FirstName = FirstNameValue.Trim(),
+                MiddleInitial = MiddleNameValue.Trim(),
+                LastName = LastNameValue.Trim(),
+                Age = int.Parse(AgeValue.Trim()),
+                Gender = GenderValue,
+                Birthday = BirthdayValue.Date,
+                MaritalStatus = MaritalStatusValue,
+                AccountName = AccountNameValue.Trim(),
+                Position = PositionValue.Trim(),
+                Email = EmailValue.Trim(),
+                Salary = decimal.Parse(SalaryValue.Trim())
+            };
+        }
+
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(firstName.Text) ||

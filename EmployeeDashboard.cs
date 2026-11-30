@@ -11,12 +11,28 @@ namespace ApexPay
         // Timer for updating the clock
         private System.Windows.Forms.Timer clockTimer;
 
+        
         public EmployeeDashboard()
         {
             InitializeComponent();
             Load += EmployeeDashboard_Load;
             FormClosing += EmployeeDashboard_FormClosing;
             button1.Click += button1_Click;
+        }
+
+        private void ShowEmployeeHome()
+        {
+            ClearPanel();
+
+            EmployeeHomepage homeForm = new EmployeeHomepage
+            {
+                TopLevel = false,
+                FormBorderStyle = FormBorderStyle.None,
+                Dock = DockStyle.Fill
+            };
+
+            panel1.Controls.Add(homeForm);
+            homeForm.Show();
         }
 
         // ----- LOAD -----
@@ -34,6 +50,7 @@ namespace ApexPay
 
             label2.Text = "Welcome, " + Session.DisplayName + "!";
             UpdateClock();
+            ShowEmployeeHome();
             clockTimer = new System.Windows.Forms.Timer();
             clockTimer.Interval = 1000;
             clockTimer.Tick += (s, ev) => UpdateClock();
@@ -119,7 +136,7 @@ namespace ApexPay
         // Event handler for home button click
         private void btnHome_Click(object sender, EventArgs e)
         {
-            ClearPanel();
+            ShowEmployeeHome();
         }
 
         // Event handler for employee dashboard form load
@@ -160,15 +177,16 @@ namespace ApexPay
             attendanceForm.Show();
         }
 
+        // Event handler for employee dashboard form load
         private void btnOvertime_Click(object sender, EventArgs e)
         {
             ClearPanel();
-            AdminOvertimeForm otForm = new AdminOvertimeForm();
-            otForm.TopLevel = false;
-            otForm.FormBorderStyle = FormBorderStyle.None;
-            otForm.Dock = DockStyle.Fill;
-            panel1.Controls.Add(otForm);
-            otForm.Show();
+            EmployeeOvertimeForm overtimeForm = new EmployeeOvertimeForm();
+            overtimeForm.TopLevel = false;
+            overtimeForm.FormBorderStyle = FormBorderStyle.None;
+            overtimeForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(overtimeForm);
+            overtimeForm.Show();
         }
 
     }

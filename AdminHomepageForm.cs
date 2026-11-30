@@ -45,33 +45,45 @@ namespace ApexPay
         {
             try
             {
-                // 1. Total Employees
+                // Load everything first so the dashboard isn't left with partial totals.
                 DataTable employees = DatabaseAccessHelper.GetEmployees();
-                lblTotalEmployees.Text = employees.Rows.Count.ToString();
-
-                // 2. Pending Leaves
                 DataTable leaves = LeaveRequestDatabaseHelper.GetAllRequests();
+                DataTable paychecks = PayrollHelper.GetAllPaychecks();
+
                 int pendingLeaves = 0;
                 foreach (DataRow row in leaves.Rows)
                 {
-                    if (row["status"].ToString() == "Pending") pendingLeaves++;
+                    if (row["status"].ToString() == "Pending")
+                        pendingLeaves++;
                 }
-                lblPendingLeaves.Text = pendingLeaves.ToString();
 
-                // Total Payslips & Total Payroll Cost
-                DataTable payslips = PayrollHelper.GetAllPaychecks();
-                lblPayslipsIssued.Text = payslips.Rows.Count.ToString();
-
-                decimal totalCost = 0;
-                foreach (DataRow row in payslips.Rows)
+                decimal totalPayroll = 0m;
+                foreach (DataRow row in paychecks.Rows)
                 {
-                    totalCost += Convert.ToDecimal(row["net_pay"]);
+                    totalPayroll += Convert.ToDecimal(row["net_pay"]);
                 }
-                lblTotalPayroll.Text = "₱" + totalCost.ToString("#,##0.00");
+
+                // Update the visible statistics after all database calls succeed.
+                lblTotalEmployees.Text = employees.Rows.Count.ToString();
+                lblPendingLeaves.Text = pendingLeaves.ToString();
+                lblPayslipsIssued.Text = paychecks.Rows.Count.ToString();
+                lblTotalPayroll.Text = "₱" + totalPayroll.ToString("#,##0.00");
             }
-            catch (Exception ex)
+            catch (DataAccessException ex)
             {
-                Console.WriteLine("Dashboard stats error: " + ex.Message);
+                lblTotalEmployees.Text = "Unavailable";
+                lblPendingLeaves.Text = "Unavailable";
+                lblPayslipsIssued.Text = "Unavailable";
+                lblTotalPayroll.Text = "Unavailable";
+
+                string details = ex.InnerException?.Message ?? ex.Message;
+
+                MessageBox.Show(
+                    "Dashboard statistics could not be loaded. Check the database connection and try again."
+                        + Environment.NewLine + Environment.NewLine + details,
+                    "Dashboard database error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 

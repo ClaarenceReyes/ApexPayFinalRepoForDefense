@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Collections.Generic;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -7,32 +8,84 @@ namespace ApexPay
 {
     internal static class PayrollHelper
     {
-        // UPDATED: Accept percentages
-        public static decimal ComputeSSS(decimal basicSalary, decimal percent)
+        private static decimal RoundMoney(decimal amount)
         {
-            return Math.Round(basicSalary * (percent / 100m), 2);
+            return decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
         }
 
-        public static decimal ComputePhilHealth(decimal basicSalary, decimal percent)
+        public static decimal ComputeSSS(decimal monthlyBasicSalary)
         {
-            return Math.Round(basicSalary * (percent / 100m), 2);
+            if (monthlyBasicSalary < 0)
+                throw new ArgumentOutOfRangeException(nameof(monthlyBasicSalary));
+
+            // MSC bands increase by ₱500. The minimum MSC is ₱5,000
+            // and the maximum MSC is ₱35,000.
+            decimal salaryCredit = decimal.Floor((monthlyBasicSalary + 250m) / 500m) * 500m;
+            salaryCredit = Math.Max(5000m, Math.Min(salaryCredit, 35000m));
+
+            // Employee share: 5% of the applicable Monthly Salary Credit.
+            return RoundMoney(salaryCredit * 0.05m);
         }
 
-        public static decimal ComputePagIBIG(decimal basicSalary, decimal percent)
+        public static decimal ComputePhilHealth(decimal monthlyBasicSalary)
         {
-            decimal baseAmount = Math.Min(basicSalary, 10000m);
-            return Math.Round(baseAmount * (percent / 100m), 2);
+            if (monthlyBasicSalary < 0)
+                throw new ArgumentOutOfRangeException(nameof(monthlyBasicSalary));
+
+            // 5% total premium, split equally between employer and employee.
+            // The employee share is 2.5%, applied to the ₱10,000–₱100,000 base.
+            decimal contributionBase = Math.Max(
+                10000m,
+                Math.Min(monthlyBasicSalary, 100000m));
+
+            return RoundMoney(contributionBase * 0.025m);
         }
 
-        public static decimal ComputeTax(decimal taxableIncome)
+        public static decimal ComputePagIBIG(decimal monthlyBasicSalary)
         {
-            if (taxableIncome <= 20833m) return 0m;
-            if (taxableIncome <= 33333m) return Math.Round((taxableIncome - 20833m) * 0.15m, 2);
-            if (taxableIncome <= 66667m) return Math.Round(1875m + (taxableIncome - 33333m) * 0.20m, 2);
-            if (taxableIncome <= 166667m) return Math.Round(8541.67m + (taxableIncome - 66667m) * 0.25m, 2);
-            if (taxableIncome <= 666667m) return Math.Round(33541.67m + (taxableIncome - 166667m) * 0.30m, 2);
-            return Math.Round(183541.67m + (taxableIncome - 666667m) * 0.35m, 2);
+            if (monthlyBasicSalary < 0)
+                throw new ArgumentOutOfRangeException(nameof(monthlyBasicSalary));
+
+            decimal contributionBase = Math.Min(monthlyBasicSalary, 10000m);
+            decimal employeeRate = monthlyBasicSalary <= 1500m ? 0.01m : 0.02m;
+
+            return RoundMoney(contributionBase * employeeRate);
         }
+
+        public static decimal ComputeTax(decimal monthlyTaxableCompensation)
+        {
+            if (monthlyTaxableCompensation <= 20833m)
+                return 0m;
+
+            if (monthlyTaxableCompensation <= 33332m)
+                return RoundMoney((monthlyTaxableCompensation - 20833m) * 0.15m);
+
+            if (monthlyTaxableCompensation <= 66666m)
+                return RoundMoney(1875m + (monthlyTaxableCompensation - 33333m) * 0.20m);
+
+            if (monthlyTaxableCompensation <= 166666m)
+                return RoundMoney(8541.80m + (monthlyTaxableCompensation - 66667m) * 0.25m);
+
+            if (monthlyTaxableCompensation <= 666666m)
+                return RoundMoney(33541.80m + (monthlyTaxableCompensation - 166667m) * 0.30m);
+
+            return RoundMoney(183541.80m + (monthlyTaxableCompensation - 666667m) * 0.35m);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         public static decimal ComputeOvertimePay(decimal basicSalary, decimal overtimeHours)
         {
@@ -42,69 +95,167 @@ namespace ApexPay
         }
 
         // UPDATED: Added the 3 percentage parameters
-        public static int CreatePaycheck(
-            int employeeId, string payPeriod,
-            decimal basicSalary, decimal allowance,
-            decimal overtimeHours, decimal manualDeductions,
-            decimal sssPercent, decimal phPercent, decimal pagibigPercent,
-            int issuedBy)
+        public static int CreatePaycheck(int employeeId,
+                                         string payPeriod,
+                                         DateTime periodDate,
+                                         decimal basicSalary,
+                                         decimal allowance,
+                                         decimal manualDeductions,
+                                         int issuedBy,
+                                         bool includeApprovedOvertime)
         {
-            decimal overtimePay = ComputeOvertimePay(basicSalary, overtimeHours);
-            decimal grossSalary = basicSalary + allowance + overtimePay;
+            DateTime monthStart = new DateTime(periodDate.Year, periodDate.Month, 1);
+            DateTime nextMonth = monthStart.AddMonths(1);
 
-            // Use the dynamic percentages
-            decimal sss = ComputeSSS(basicSalary, sssPercent);
-            decimal philhealth = ComputePhilHealth(basicSalary, phPercent);
-            decimal pagibig = ComputePagIBIG(basicSalary, pagibigPercent);
-
-            // Taxable Income = Gross - Government Contributions - Manual Deductions
-            decimal taxableIncome = grossSalary - sss - philhealth - pagibig - manualDeductions;
-            if (taxableIncome < 0) taxableIncome = 0; // Prevent negative taxable income
-
-            decimal tax = ComputeTax(taxableIncome);
-
-            // Total Deductions = Gov Contributions + Tax + Manual Deductions
-            decimal totalDeductions = sss + philhealth + pagibig + tax + manualDeductions;
-            decimal netPay = grossSalary - totalDeductions;
-
-            string sql =
-                "INSERT INTO paycheck " +
-                "(employee_id, pay_period, basic_salary, allowance, overtime_hours, overtime_pay, gross_salary, " +
-                " sss, philhealth, pagibig, tax, manual_deductions, total_deductions, net_pay, issued_by, " +
-                " sss_percent, philhealth_percent, pagibig_percent) " + // Added percentage columns
-                "VALUES (@empId, @period, @basic, @allowance, @otHours, @otPay, @gross, " +
-                "        @sss, @philhealth, @pagibig, @tax, @manualDed, @totalDed, @netPay, @issuedBy, " +
-                "        @sssPerc, @phPerc, @pagPerc);"; // Added percentage values
 
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
-                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
-                    cmd.Parameters.Add(new NpgsqlParameter("period", NpgsqlDbType.Text) { Value = payPeriod });
-                    cmd.Parameters.Add(new NpgsqlParameter("basic", NpgsqlDbType.Numeric) { Value = basicSalary });
-                    cmd.Parameters.Add(new NpgsqlParameter("allowance", NpgsqlDbType.Numeric) { Value = allowance });
-                    cmd.Parameters.Add(new NpgsqlParameter("otHours", NpgsqlDbType.Numeric) { Value = overtimeHours });
-                    cmd.Parameters.Add(new NpgsqlParameter("otPay", NpgsqlDbType.Numeric) { Value = overtimePay });
-                    cmd.Parameters.Add(new NpgsqlParameter("gross", NpgsqlDbType.Numeric) { Value = grossSalary });
-                    cmd.Parameters.Add(new NpgsqlParameter("sss", NpgsqlDbType.Numeric) { Value = sss });
-                    cmd.Parameters.Add(new NpgsqlParameter("philhealth", NpgsqlDbType.Numeric) { Value = philhealth });
-                    cmd.Parameters.Add(new NpgsqlParameter("pagibig", NpgsqlDbType.Numeric) { Value = pagibig });
-                    cmd.Parameters.Add(new NpgsqlParameter("tax", NpgsqlDbType.Numeric) { Value = tax });
-                    cmd.Parameters.Add(new NpgsqlParameter("manualDed", NpgsqlDbType.Numeric) { Value = manualDeductions });
-                    cmd.Parameters.Add(new NpgsqlParameter("totalDed", NpgsqlDbType.Numeric) { Value = totalDeductions });
-                    cmd.Parameters.Add(new NpgsqlParameter("netPay", NpgsqlDbType.Numeric) { Value = netPay });
-                    cmd.Parameters.Add(new NpgsqlParameter("issuedBy", NpgsqlDbType.Integer) { Value = issuedBy });
-
-                    // Add the percentage parameters
-                    cmd.Parameters.Add(new NpgsqlParameter("sssPerc", NpgsqlDbType.Numeric) { Value = sssPercent });
-                    cmd.Parameters.Add(new NpgsqlParameter("phPerc", NpgsqlDbType.Numeric) { Value = phPercent });
-                    cmd.Parameters.Add(new NpgsqlParameter("pagPerc", NpgsqlDbType.Numeric) { Value = pagibigPercent });
-
                     conn.Open();
-                    return cmd.ExecuteNonQuery();
+
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        decimal overtimeHours = 0m;
+                        var overtimeIds = new List<int>();
+
+                        if (includeApprovedOvertime)
+                        {
+                            string overtimeSql =
+                                "SELECT id, hours FROM overtime " +
+                                "WHERE employee_id = @empId AND status = 'Approved' " +
+                                "AND ot_date >= @monthStart AND ot_date < @nextMonth " +
+                                "FOR UPDATE;";
+
+                            using (var overtimeCmd = new NpgsqlCommand(overtimeSql, conn, transaction))
+                            {
+                                overtimeCmd.Parameters.Add(
+                                    new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                                overtimeCmd.Parameters.Add(
+                                    new NpgsqlParameter("monthStart", NpgsqlDbType.Date) { Value = monthStart });
+                                overtimeCmd.Parameters.Add(
+                                    new NpgsqlParameter("nextMonth", NpgsqlDbType.Date) { Value = nextMonth });
+
+                                using (var reader = overtimeCmd.ExecuteReader())
+                                {
+                                    while (reader.Read())
+                                    {
+                                        overtimeIds.Add(reader.GetInt32(0));
+                                        overtimeHours += reader.GetDecimal(1);
+                                    }
+                                }
+                            }
+                        }
+
+                        decimal overtimePay = ComputeOvertimePay(basicSalary, overtimeHours);
+                        decimal grossSalary = basicSalary + allowance + overtimePay;
+
+                        decimal sss = ComputeSSS(basicSalary);
+                        decimal philhealth = ComputePhilHealth(basicSalary);
+                        decimal pagibig = ComputePagIBIG(basicSalary);
+
+                        decimal sssPercent = 5m;
+                        decimal phPercent = 2.5m;
+                        decimal pagibigPercent = basicSalary <= 1500m ? 1m : 2m;
+
+                        decimal taxableIncome =
+                            grossSalary - sss - philhealth - pagibig - manualDeductions;
+
+                        if (taxableIncome < 0)
+                            taxableIncome = 0;
+
+                        decimal tax = ComputeTax(taxableIncome);
+                        decimal totalDeductions = sss + philhealth + pagibig + tax + manualDeductions;
+                        decimal netPay = grossSalary - totalDeductions;
+
+                        if (netPay < 0)
+                        {
+                            throw new DataAccessException(
+                                "Total deductions exceed gross pay. Reduce the manual deduction or contribution rates.",
+                                new InvalidOperationException("Calculated net pay was negative."));
+                        }
+
+                        string paycheckSql =
+                            "INSERT INTO paycheck " +
+                            "(employee_id, pay_period, basic_salary, allowance, overtime_hours, overtime_pay, gross_salary, " +
+                            "sss, philhealth, pagibig, tax, manual_deductions, total_deductions, net_pay, issued_by, " +
+                            "sss_percent, philhealth_percent, pagibig_percent) " +
+                            "VALUES (@empId, @period, @basic, @allowance, @otHours, @otPay, @gross, " +
+                            "@sss, @philhealth, @pagibig, @tax, @manualDed, @totalDed, @netPay, @issuedBy, " +
+                            "@sssPerc, @phPerc, @pagPerc);";
+
+                        // Insert the paycheck record
+                        using (var paycheckCmd = new NpgsqlCommand(paycheckSql, conn, transaction))
+                        {
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("period", NpgsqlDbType.Text) { Value = payPeriod });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("basic", NpgsqlDbType.Numeric) { Value = basicSalary });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("allowance", NpgsqlDbType.Numeric) { Value = allowance });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("otHours", NpgsqlDbType.Numeric) { Value = overtimeHours });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("otPay", NpgsqlDbType.Numeric) { Value = overtimePay });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("gross", NpgsqlDbType.Numeric) { Value = grossSalary });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("sss", NpgsqlDbType.Numeric) { Value = sss });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("philhealth", NpgsqlDbType.Numeric) { Value = philhealth });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("pagibig", NpgsqlDbType.Numeric) { Value = pagibig });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("tax", NpgsqlDbType.Numeric) { Value = tax });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("manualDed", NpgsqlDbType.Numeric) { Value = manualDeductions });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("totalDed", NpgsqlDbType.Numeric) { Value = totalDeductions });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("netPay", NpgsqlDbType.Numeric) { Value = netPay });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("issuedBy", NpgsqlDbType.Integer) { Value = issuedBy });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("sssPerc", NpgsqlDbType.Numeric) { Value = sssPercent });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("phPerc", NpgsqlDbType.Numeric) { Value = phPercent });
+                            paycheckCmd.Parameters.Add(
+                                new NpgsqlParameter("pagPerc", NpgsqlDbType.Numeric) { Value = pagibigPercent });
+
+                            paycheckCmd.ExecuteNonQuery();
+                        }
+
+                        // Mark the approved overtime records as processed
+                        foreach (int overtimeId in overtimeIds)
+                        {
+                            const string updateOvertimeSql =
+                                "UPDATE overtime SET status = 'Processed' " +
+                                "WHERE id = @id AND status = 'Approved';";
+
+                            using (var updateCmd =
+                                   new NpgsqlCommand(updateOvertimeSql, conn, transaction))
+                            {
+                                updateCmd.Parameters.Add(
+                                    new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = overtimeId });
+
+                                if (updateCmd.ExecuteNonQuery() != 1)
+                                {
+                                    throw new InvalidOperationException(
+                                        "An approved overtime record could not be marked as processed.");
+                                }
+                            }
+                        }
+
+                        transaction.Commit();
+                        return 1;
+                    }
                 }
+            }
+            catch (DataAccessException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -112,6 +263,9 @@ namespace ApexPay
             }
         }
 
+
+
+        // method to get paychecks by employee id
         public static DataTable GetPaychecksByEmployee(int employeeId)
         {
             var dt = new DataTable();
@@ -143,6 +297,7 @@ namespace ApexPay
             }
         }
 
+        // method to get all paychecks
         public static DataTable GetAllPaychecks()
         {
             var dt = new DataTable();
@@ -169,6 +324,7 @@ namespace ApexPay
             }
         }
 
+        // method to mark a paycheck as paid
         public static int MarkAsPaid(int paycheckId)
         {
             string sql = "UPDATE paycheck SET status = 'Paid', paid_at = NOW() WHERE id = @id AND status = 'Pending';";

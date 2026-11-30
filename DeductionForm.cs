@@ -10,8 +10,12 @@ namespace ApexPay
             InitializeComponent();
         }
 
-        // Pass the selected employee's details to the form
-        public void LoadData(string employeeName, string sss, string philhealth, string pagibig, string other)
+        public void LoadData(
+            string employeeName,
+            string sss,
+            string philhealth,
+            string pagibig,
+            string other)
         {
             lblEmployeeValue.Text = employeeName;
             txtSSS.Text = sss;
@@ -22,26 +26,48 @@ namespace ApexPay
 
         private void btnApply_Click(object sender, EventArgs e)
         {
-            // Validate that all inputs are valid numbers
-            if (!decimal.TryParse(txtSSS.Text, out _) ||
-                !decimal.TryParse(txtPhilHealth.Text, out _) ||
-                !decimal.TryParse(txtPagIbig.Text, out _) ||
-                !decimal.TryParse(txtOtherAmount.Text, out _))
+            if (!decimal.TryParse(txtSSS.Text.Trim(), out decimal sss) ||
+                !decimal.TryParse(txtPhilHealth.Text.Trim(), out decimal philHealth) ||
+                !decimal.TryParse(txtPagIbig.Text.Trim(), out decimal pagIbig) ||
+                !decimal.TryParse(txtOtherAmount.Text.Trim(), out decimal otherAmount))
             {
-                MessageBox.Show("Please enter valid numbers for all fields.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Please enter valid numbers for all fields.",
+                    "Validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
 
-            // Tells the PayrollForm that the user clicked Apply
-            this.DialogResult = DialogResult.OK;
-            this.Close();
+            if (sss < 0 || philHealth < 0 || pagIbig < 0 || otherAmount < 0)
+            {
+                MessageBox.Show(
+                    "Rates and other deductions cannot be negative.",
+                    "Validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (sss > 100 || philHealth > 100 || pagIbig > 100 ||
+                sss + philHealth + pagIbig > 100)
+            {
+                MessageBox.Show(
+                    "Each rate must be at most 100%, and the combined rates cannot exceed 100%.",
+                    "Validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
         private void btnClose_Click(object sender, EventArgs e)
         {
-            // Tells the PayrollForm that the user cancelled
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
     }
 }
