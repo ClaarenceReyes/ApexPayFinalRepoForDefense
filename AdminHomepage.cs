@@ -113,8 +113,8 @@ namespace ApexPay
             panel1.Controls.Clear();
         }
 
-        
-            private void btnHome_Click(object sender, EventArgs e)
+
+        private void btnHome_Click(object sender, EventArgs e)
         {
             ClearPanel();
 
@@ -125,7 +125,7 @@ namespace ApexPay
             panel1.Controls.Add(dashboardForm);
             dashboardForm.Show();
         }
-        
+
 
         // Event handler for employee dashboard form load
         public void btnEmployee_Click(object sender, EventArgs e)
@@ -216,6 +216,18 @@ namespace ApexPay
             attendanceForm.Dock = DockStyle.Fill;
             panel1.Controls.Add(attendanceForm);
             attendanceForm.Show();
+        }
+
+        private void Overtime_Click(object sender, EventArgs e)
+        {
+            ClearPanel();
+
+            OvertimeForm otForm = new OvertimeForm();
+            otForm.TopLevel = false;
+            otForm.FormBorderStyle = FormBorderStyle.None;
+            otForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(otForm);
+            otForm.Show();
         }
     }
 }

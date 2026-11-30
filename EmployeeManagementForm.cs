@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -8,19 +7,36 @@ namespace ApexPay
     public partial class EmployeeManagementForm : Form
     {
         private int? edit = null;
-
-        // Variables to track original values when editing
         private DateTime? originalBirthday = null;
-        private string originalPosition = null;
-        private string originalGender = null;
-        private string originalMaritalStatus = null;
 
         public EmployeeManagementForm()
         {
             InitializeComponent();
+            HideEmployeeInputs();
         }
 
-        // Check if the user is an admin before showing employee information
+        private void HideEmployeeInputs()
+        {
+            Control[] inputControls =
+            {
+                label1, firstName,
+                label11, middleName,
+                label12, lastName,
+                label2, textBox2,
+                label3, cmbGender,
+                label4, dtpBirthday,
+                label5, cmbMaritalStatus,
+                label6, textBox6,
+                label7, textBox7,
+                label8, textBox8,
+                label9, textBox9,
+                label10, textBox10
+            };
+
+            foreach (Control control in inputControls)
+                control.Visible = false;
+        }
+
         private void EmployeeManagementForm_Load(object sender, EventArgs e)
         {
             if (Session.Role != "Admin")
@@ -31,7 +47,6 @@ namespace ApexPay
                 return;
             }
 
-            // Configure DataGridView properties
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
@@ -41,7 +56,6 @@ namespace ApexPay
             LoadData();
         }
 
-        // Load employee data from the database and display it
         private void LoadData()
         {
             try
@@ -53,15 +67,18 @@ namespace ApexPay
                     dataGridView1.Columns["id"].Visible = true;
                     dataGridView1.Columns["id"].HeaderText = "Employee ID";
 
-                    // Prevent adding the event multiple times
                     dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
                     dataGridView1.CellFormatting += DataGridView1_CellFormatting;
                 }
 
-                // Hide the split names so the grid looks clean
-                if (dataGridView1.Columns.Contains("first_name")) dataGridView1.Columns["first_name"].Visible = false;
-                if (dataGridView1.Columns.Contains("middle_initial")) dataGridView1.Columns["middle_initial"].Visible = false;
-                if (dataGridView1.Columns.Contains("last_name")) dataGridView1.Columns["last_name"].Visible = false;
+                if (dataGridView1.Columns.Contains("first_name"))
+                    dataGridView1.Columns["first_name"].Visible = false;
+
+                if (dataGridView1.Columns.Contains("middle_initial"))
+                    dataGridView1.Columns["middle_initial"].Visible = false;
+
+                if (dataGridView1.Columns.Contains("last_name"))
+                    dataGridView1.Columns["last_name"].Visible = false;
             }
             catch (DataAccessException ex)
             {
@@ -69,79 +86,62 @@ namespace ApexPay
             }
         }
 
-        // Format Employee ID to EMP-001
         private void DataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (e.ColumnIndex == dataGridView1.Columns["id"].Index && e.Value is int)
+            if (dataGridView1.Columns.Contains("id") &&
+                e.ColumnIndex == dataGridView1.Columns["id"].Index &&
+                e.Value is int)
             {
                 e.Value = "EMP-" + Convert.ToInt32(e.Value).ToString("D3");
                 e.FormattingApplied = true;
             }
         }
 
-        // Read and validate user inputs
         private bool TryReadInputs(bool passwordOptional, out EmployeeRecord record, out string password)
         {
             record = new EmployeeRecord();
-            password = "";
+            password = textBox7.Text.Trim();
 
             string firstNameText = firstName.Text.Trim();
             string middleInitialText = middleName.Text.Trim();
             string lastNameText = lastName.Text.Trim();
             string ageText = textBox2.Text.Trim();
-
-            // Read ComboBox and TextBox values
             string gender = cmbGender.SelectedItem?.ToString() ?? "";
-            string maritalstatus = cmbMaritalStatus.SelectedItem?.ToString() ?? "";
+            string maritalStatus = cmbMaritalStatus.SelectedItem?.ToString() ?? "";
             string position = textBox8.Text.Trim();
-
-            string accountname = textBox6.Text.Trim();
+            string accountName = textBox6.Text.Trim();
             string email = textBox9.Text.Trim();
-            password = textBox7.Text.Trim();
             string salaryText = textBox10.Text.Trim();
 
-            bool passwordIsEmpty = string.IsNullOrWhiteSpace(password);
-
-            // Required fields validation
             if (string.IsNullOrWhiteSpace(firstNameText) ||
                 string.IsNullOrWhiteSpace(lastNameText) ||
                 string.IsNullOrWhiteSpace(ageText) ||
                 string.IsNullOrWhiteSpace(gender) ||
-                string.IsNullOrWhiteSpace(maritalstatus) ||
-                string.IsNullOrWhiteSpace(accountname) ||
+                string.IsNullOrWhiteSpace(maritalStatus) ||
+                string.IsNullOrWhiteSpace(accountName) ||
                 string.IsNullOrWhiteSpace(position) ||
                 string.IsNullOrWhiteSpace(email) ||
-                (!passwordOptional && passwordIsEmpty))
+                (!passwordOptional && string.IsNullOrWhiteSpace(password)))
             {
                 MessageBox.Show("Complete info please", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
-            // Validate Age
-            int age;
-            if (!int.TryParse(ageText, out age))
+            if (!int.TryParse(ageText, out int parsedAge) || parsedAge < 0 || parsedAge > 120)
             {
-                MessageBox.Show("Age must be a whole number.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
-            if (age < 0 || age > 120)
-            {
-                MessageBox.Show("Age must be between 0 and 120.", "Validation",
+                MessageBox.Show("Age must be a whole number between 0 and 120.", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
-            // Validate Password Length
-            if (!passwordIsEmpty && password.Length < 8)
+            if (!string.IsNullOrWhiteSpace(password) && password.Length < 8)
             {
                 MessageBox.Show("Password must be at least 8 characters.", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
-            // Validate Email format
             if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
                 MessageBox.Show("Please enter a valid email address.", "Validation",
@@ -149,26 +149,17 @@ namespace ApexPay
                 return false;
             }
 
-            // Validate Salary
-            decimal salary;
-            if (!decimal.TryParse(salaryText, out salary))
+            if (!decimal.TryParse(salaryText, out decimal parsedSalary) || parsedSalary < 0)
             {
-                MessageBox.Show("Salary must be a valid number.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
-            if (salary < 0)
-            {
-                MessageBox.Show("Salary cannot be negative.", "Validation",
+                MessageBox.Show("Salary must be a valid, non-negative number.", "Validation",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
-            // --- BIRTHDAY LOGIC ---
             DateTime selectedBirthday = dtpBirthday.Value.Date;
-            if (originalBirthday != null && selectedBirthday == originalBirthday.Value.Date)
+            if (originalBirthday.HasValue && selectedBirthday == originalBirthday.Value.Date)
             {
-                record.Birthday = originalBirthday.Value; // Keep old
+                record.Birthday = originalBirthday.Value;
             }
             else
             {
@@ -178,31 +169,40 @@ namespace ApexPay
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
-                record.Birthday = selectedBirthday; // Use new
+
+                record.Birthday = selectedBirthday;
             }
 
-            // Assign validated values to the record
             record.FirstName = firstNameText;
             record.MiddleInitial = middleInitialText;
             record.LastName = lastNameText;
-            record.Age = age;
+            record.Age = parsedAge;
             record.Gender = gender;
-            record.MaritalStatus = maritalstatus;
-            record.AccountName = accountname;
+            record.MaritalStatus = maritalStatus;
+            record.AccountName = accountName;
             record.Position = position;
             record.Email = email;
-            record.Salary = salary;
+            record.Salary = parsedSalary;
 
             return true;
         }
 
-        // Add Employee
         private void addEmployee_Click(object sender, EventArgs e)
         {
-            EmployeeRecord record;
-            string password;
+            using (var dialog = new EmployeeDetailsForm { RequirePassword = true })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
 
-            if (!TryReadInputs(false, out record, out password))
+                CopyDialogToInputs(dialog);
+            }
+
+            SaveNewEmployee();
+        }
+
+        private void SaveNewEmployee()
+        {
+            if (!TryReadInputs(false, out EmployeeRecord record, out string password))
                 return;
 
             try
@@ -219,7 +219,6 @@ namespace ApexPay
             }
         }
 
-        // Update Employee
         private void update_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -229,14 +228,28 @@ namespace ApexPay
                 return;
             }
 
-            int idToUpdate = edit.Value;
+            using (var dialog = new EmployeeDetailsForm())
+            {
+                CopyInputsToDialog(dialog);
 
-            EmployeeRecord record;
-            string password;
-            if (!TryReadInputs(true, out record, out password))
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                CopyDialogToInputs(dialog);
+            }
+
+            UpdateEmployee();
+        }
+
+        private void UpdateEmployee()
+        {
+            if (edit == null)
                 return;
 
-            record.Id = idToUpdate;
+            if (!TryReadInputs(true, out EmployeeRecord record, out string password))
+                return;
+
+            record.Id = edit.Value;
 
             try
             {
@@ -260,33 +273,35 @@ namespace ApexPay
             }
         }
 
-        // Delete Employee
         private void delete_Click(object sender, EventArgs e)
         {
             if (edit == null)
             {
-                MessageBox.Show("Double-click a row first, then click Delete.",
+                MessageBox.Show("Double-click a row first, then click Drop.",
                     "No row selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int idToDelete = edit.Value;
+            string employeeName = (firstName.Text + " " + lastName.Text).Trim();
 
-            DialogResult answer = MessageBox.Show(
-                "Delete this employee? This cannot be undone.",
-                "Confirm delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-
-            if (answer != DialogResult.Yes) return;
+            if (MessageBox.Show(
+                    "Drop " + employeeName + "? This cannot be undone.",
+                    "Confirm drop",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning) != DialogResult.Yes)
+            {
+                return;
+            }
 
             try
             {
-                int rows = DatabaseAccessHelper.DeleteEmployee(idToDelete);
+                int rows = DatabaseAccessHelper.DeleteEmployee(edit.Value);
 
                 if (rows == 0)
-                    MessageBox.Show("That employee no longer exists.", "Delete failed",
+                    MessageBox.Show("That employee no longer exists.", "Drop failed",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 else
-                    MessageBox.Show("Deleted.", "Deleted",
+                    MessageBox.Show("Dropped.", "Complete",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 edit = null;
@@ -295,11 +310,10 @@ namespace ApexPay
             }
             catch (DataAccessException ex)
             {
-                ShowDatabaseError(ex, "Delete failed");
+                ShowDatabaseError(ex, "Drop failed");
             }
         }
 
-        // Promote/Demote Employee
         private void promote_Click(object sender, EventArgs e)
         {
             if (edit == null)
@@ -320,16 +334,16 @@ namespace ApexPay
 
             try
             {
-                bool currentlyAdmin = DatabaseAccessHelper.IsAdmin(employeeId);
-                bool newAdminStatus = !currentlyAdmin;
-
+                bool newAdminStatus = !DatabaseAccessHelper.IsAdmin(employeeId);
                 string message = newAdminStatus
                     ? "Promote this employee to admin?"
                     : "Demote this employee from admin?";
 
                 if (MessageBox.Show(message, "Confirm Action",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                {
                     return;
+                }
 
                 int rows = DatabaseAccessHelper.SetAdminStatus(employeeId, newAdminStatus);
 
@@ -350,13 +364,14 @@ namespace ApexPay
             }
         }
 
-        // Double-click a row to edit
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0)
+                return;
 
             DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
-            if (row.Cells["id"].Value == null) return;
+            if (row.Cells["id"].Value == null)
+                return;
 
             edit = Convert.ToInt32(row.Cells["id"].Value);
 
@@ -365,30 +380,54 @@ namespace ApexPay
             lastName.Text = row.Cells["last_name"].Value?.ToString() ?? "";
             textBox2.Text = row.Cells["age"].Value?.ToString() ?? "";
 
-            // Capture original values to protect them during Update
-            originalGender = row.Cells["gender"].Value?.ToString() ?? "";
-            originalMaritalStatus = row.Cells["maritalstatus"].Value?.ToString() ?? "";
-            originalPosition = row.Cells["position"].Value?.ToString() ?? "";
+            cmbGender.SelectedItem = row.Cells["gender"].Value?.ToString() ?? "";
+            cmbMaritalStatus.SelectedItem = row.Cells["maritalstatus"].Value?.ToString() ?? "";
+            textBox8.Text = row.Cells["position"].Value?.ToString() ?? "";
 
-            cmbGender.SelectedItem = originalGender;
-            cmbMaritalStatus.SelectedItem = originalMaritalStatus;
-            textBox8.Text = originalPosition;
-
-            if (row.Cells["birthday"].Value is DateTime dt)
+            if (row.Cells["birthday"].Value is DateTime date)
             {
-                dtpBirthday.Value = dt;
-                originalBirthday = dt; // <-- Save the original date
+                dtpBirthday.Value = date;
+                originalBirthday = date;
             }
 
             textBox6.Text = row.Cells["accountname"].Value?.ToString() ?? "";
             textBox7.Text = "";
             textBox9.Text = row.Cells["email"].Value?.ToString() ?? "";
             textBox10.Text = row.Cells["salary"].Value?.ToString() ?? "0";
-
-            textBox7.Focus();
         }
 
-        // Show Database Errors
+        private void CopyInputsToDialog(EmployeeDetailsForm dialog)
+        {
+            dialog.FirstNameValue = firstName.Text;
+            dialog.MiddleNameValue = middleName.Text;
+            dialog.LastNameValue = lastName.Text;
+            dialog.AgeValue = textBox2.Text;
+            dialog.GenderValue = cmbGender.SelectedItem?.ToString() ?? "";
+            dialog.BirthdayValue = dtpBirthday.Value;
+            dialog.MaritalStatusValue = cmbMaritalStatus.SelectedItem?.ToString() ?? "";
+            dialog.AccountNameValue = textBox6.Text;
+            dialog.PositionValue = textBox8.Text;
+            dialog.EmailValue = textBox9.Text;
+            dialog.SalaryValue = textBox10.Text;
+            dialog.PasswordValue = "";
+        }
+
+        private void CopyDialogToInputs(EmployeeDetailsForm dialog)
+        {
+            firstName.Text = dialog.FirstNameValue;
+            middleName.Text = dialog.MiddleNameValue;
+            lastName.Text = dialog.LastNameValue;
+            textBox2.Text = dialog.AgeValue;
+            cmbGender.SelectedItem = dialog.GenderValue;
+            dtpBirthday.Value = dialog.BirthdayValue;
+            cmbMaritalStatus.SelectedItem = dialog.MaritalStatusValue;
+            textBox6.Text = dialog.AccountNameValue;
+            textBox7.Text = dialog.PasswordValue;
+            textBox8.Text = dialog.PositionValue;
+            textBox9.Text = dialog.EmailValue;
+            textBox10.Text = dialog.SalaryValue;
+        }
+
         private static void ShowDatabaseError(DataAccessException ex, string title)
         {
             if (ex.IsUniqueViolation)
@@ -397,47 +436,42 @@ namespace ApexPay
                     title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
             if (ex.IsConnectionError)
             {
                 string detail = ex.InnerException == null
                     ? "(no details available)"
                     : ex.InnerException.Message;
+
                 MessageBox.Show("Cannot reach the database.\n\n" + detail,
                     title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            string message = ex.InnerException == null ? ex.Message : ex.InnerException.Message;
+
+            string message = ex.InnerException == null
+                ? ex.Message
+                : ex.InnerException.Message;
+
             MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        // Clear Inputs
         private void ClearInputs()
         {
             firstName.Clear();
             middleName.Clear();
             lastName.Clear();
             textBox2.Clear();
-
             cmbGender.SelectedIndex = -1;
             cmbMaritalStatus.SelectedIndex = -1;
-
             originalBirthday = null;
-            originalPosition = null;
-            originalGender = null;
-            originalMaritalStatus = null;
-
             dtpBirthday.Value = DateTime.Today;
-
             textBox6.Clear();
             textBox7.Clear();
             textBox8.Clear();
             textBox9.Clear();
             textBox10.Clear();
-
-            firstName.Focus();
         }
 
-        // Empty handlers from designer
         private void label6_Click(object sender, EventArgs e) { }
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
         private void textBox1_TextChanged(object sender, EventArgs e) { }

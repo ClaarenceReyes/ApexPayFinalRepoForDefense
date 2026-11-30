@@ -19,6 +19,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EmployeeDashboard));
             sidebarPanel = new Panel();
+            button1 = new Button();
             btnLogout = new Button();
             label1 = new Label();
             btnPayslip = new Button();
@@ -29,7 +30,7 @@
             label2 = new Label();
             lblDate = new Label();
             lblTime = new Label();
-            button1 = new Button();
+            btnOvertime = new Button();
             sidebarPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
@@ -37,6 +38,7 @@
             // sidebarPanel
             // 
             sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(btnOvertime);
             sidebarPanel.Controls.Add(button1);
             sidebarPanel.Controls.Add(btnLogout);
             sidebarPanel.Controls.Add(label1);
@@ -49,6 +51,18 @@
             sidebarPanel.Name = "sidebarPanel";
             sidebarPanel.Size = new Size(209, 982);
             sidebarPanel.TabIndex = 0;
+            // 
+            // button1
+            // 
+            button1.BackColor = Color.Navy;
+            button1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            button1.ForeColor = Color.White;
+            button1.Location = new Point(22, 501);
+            button1.Name = "button1";
+            button1.Size = new Size(165, 63);
+            button1.TabIndex = 9;
+            button1.Text = "Attendance";
+            button1.UseVisualStyleBackColor = false;
             // 
             // btnLogout
             // 
@@ -165,17 +179,18 @@
             lblTime.TabIndex = 4;
             lblTime.Text = "label4";
             // 
-            // button1
+            // btnOvertime
             // 
-            button1.BackColor = Color.LawnGreen;
-            button1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            button1.ForeColor = Color.Black;
-            button1.Location = new Point(22, 501);
-            button1.Name = "button1";
-            button1.Size = new Size(165, 63);
-            button1.TabIndex = 9;
-            button1.Text = "Attendance";
-            button1.UseVisualStyleBackColor = false;
+            btnOvertime.BackColor = Color.Navy;
+            btnOvertime.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnOvertime.ForeColor = Color.White;
+            btnOvertime.Location = new Point(22, 589);
+            btnOvertime.Name = "btnOvertime";
+            btnOvertime.Size = new Size(165, 63);
+            btnOvertime.TabIndex = 10;
+            btnOvertime.Text = "Overtime";
+            btnOvertime.UseVisualStyleBackColor = false;
+            btnOvertime.Click += btnOvertime_Click;
             // 
             // EmployeeDashboard
             // 
@@ -213,5 +228,6 @@
         private Label lblDate;
         private Label lblTime;
         private Button button1;
+        private Button btnOvertime;
     }
 }

@@ -58,7 +58,7 @@ namespace ApexPay
                 }
                 lblPendingLeaves.Text = pendingLeaves.ToString();
 
-                // 3. Total Payslips & Total Payroll Cost
+                // Total Payslips & Total Payroll Cost
                 DataTable payslips = PayrollHelper.GetAllPaychecks();
                 lblPayslipsIssued.Text = payslips.Rows.Count.ToString();
 

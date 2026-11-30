@@ -7,7 +7,7 @@ namespace ApexPay
 {
     internal static class AttendanceDatabaseHelper
     {
-        // --- READ (For Admin) ---
+        // this method retrieves all attendance records for a admin employee, ordered by date and time
         public static DataTable GetAllAttendance(int employeeId)
         {
             var dt = new DataTable();
@@ -34,13 +34,16 @@ namespace ApexPay
             }
         }
 
-        // --- READ (For Employee) ---
+        // this method retrieves all attendance records for a regular employee, ordered by date and time
         public static DataTable GetAttendanceByEmployee(int employeeId)
         {
             return GetAllAttendance(employeeId); // Reuses the same logic
         }
 
-        // --- CHECK STATUS ---
+
+
+
+        // This method checks if the employee is currently clocked in, meaning they have a record for today with a time_in but no time_out, and returns true if they are clocked in, false otherwise
         public static bool IsClockedIn(int employeeId)
         {
             string sql = "SELECT COUNT(*) FROM attendance " +
@@ -63,7 +66,10 @@ namespace ApexPay
             }
         }
 
-        // --- CLOCK IN ---
+
+
+
+        // clock in method
         public static int ClockIn(int employeeId, DateTime currentTime)
         {
             string sql = "INSERT INTO attendance (employee_id, attendance_date, time_in, status) " +
@@ -81,9 +87,10 @@ namespace ApexPay
                     return cmd.ExecuteNonQuery();
                 }
             }
+
+            //this catch block would occur if an employee tries to clock in more than once on the same day. In that case, we simply return 0 to indicate that no new record was created, as they are already clocked in for today.
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
-                // If the unique constraint is triggered, it means they already clocked in today
                 return 0;
             }
             catch (Exception ex)
@@ -92,7 +99,10 @@ namespace ApexPay
             }
         }
 
-        // --- CLOCK OUT ---
+
+
+
+        // clock out method
         public static int ClockOut(int employeeId, DateTime currentTime)
         {
             string sql = "UPDATE attendance " +
@@ -117,6 +127,9 @@ namespace ApexPay
             {
                 throw new DataAccessException("Could not record clock-out.", ex);
             }
+
+
+
         }
     }
 }

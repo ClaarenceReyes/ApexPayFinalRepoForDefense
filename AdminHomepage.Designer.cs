@@ -43,6 +43,7 @@
             label2 = new Label();
             lblDate = new Label();
             lblTime = new Label();
+            Overtime = new Button();
             sidebarPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
@@ -50,6 +51,7 @@
             // sidebarPanel
             // 
             sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(Overtime);
             sidebarPanel.Controls.Add(button1);
             sidebarPanel.Controls.Add(btnLogout);
             sidebarPanel.Controls.Add(label1);
@@ -66,9 +68,9 @@
             // 
             // button1
             // 
-            button1.BackColor = Color.LawnGreen;
+            button1.BackColor = Color.Navy;
             button1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            button1.ForeColor = Color.Black;
+            button1.ForeColor = Color.White;
             button1.Location = new Point(22, 586);
             button1.Name = "button1";
             button1.Size = new Size(165, 63);
@@ -120,7 +122,7 @@
             btnLeave.BackColor = Color.Navy;
             btnLeave.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnLeave.ForeColor = Color.White;
-            btnLeave.Location = new Point(22, 679);
+            btnLeave.Location = new Point(22, 756);
             btnLeave.Name = "btnLeave";
             btnLeave.Size = new Size(165, 63);
             btnLeave.TabIndex = 5;
@@ -222,6 +224,19 @@
             lblTime.Text = "label4";
             lblTime.Click += lblTime_Click;
             // 
+            // Overtime
+            // 
+            Overtime.BackColor = Color.Navy;
+            Overtime.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            Overtime.ForeColor = Color.White;
+            Overtime.Location = new Point(22, 671);
+            Overtime.Name = "Overtime";
+            Overtime.Size = new Size(165, 63);
+            Overtime.TabIndex = 11;
+            Overtime.Text = "Overtime";
+            Overtime.UseVisualStyleBackColor = false;
+            Overtime.Click += Overtime_Click;
+            // 
             // AdminHomepage
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -260,5 +275,6 @@
         private Label lblDate;
         private Label lblTime;
         private Button button1;
+        private Button Overtime;
     }
 }

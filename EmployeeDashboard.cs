@@ -159,5 +159,17 @@ namespace ApexPay
             panel1.Controls.Add(attendanceForm);
             attendanceForm.Show();
         }
+
+        private void btnOvertime_Click(object sender, EventArgs e)
+        {
+            ClearPanel();
+            AdminOvertimeForm otForm = new AdminOvertimeForm();
+            otForm.TopLevel = false;
+            otForm.FormBorderStyle = FormBorderStyle.None;
+            otForm.Dock = DockStyle.Fill;
+            panel1.Controls.Add(otForm);
+            otForm.Show();
+        }
+
     }
 }
