@@ -10,6 +10,7 @@ namespace ApexPay
         // this method retrieves all attendance records for a admin employee, ordered by date and time
         public static DataTable GetAllAttendance(int employeeId)
         {
+            AuthorizationHelper.RequireAdminOrEmployeeOwner(employeeId);
             var dt = new DataTable();
 
             string sql = "SELECT id, employee_id, attendance_date, time_in, time_out, status " +
@@ -37,17 +38,15 @@ namespace ApexPay
         // this method retrieves all attendance records for a regular employee, ordered by date and time
         public static DataTable GetAttendanceByEmployee(int employeeId)
         {
+            AuthorizationHelper.RequireAdminOrEmployeeOwner(employeeId);
             return GetAllAttendance(employeeId); // Reuses the same logic
         }
-
-
-
 
         // This method checks if the employee is currently clocked in, meaning they have a record for today with a time_in but no time_out, and returns true if they are clocked in, false otherwise
         public static bool IsClockedIn(int employeeId)
         {
-            string sql = "SELECT COUNT(*) FROM attendance " +
-                         "WHERE employee_id = @empId AND attendance_date = CURRENT_DATE AND time_out IS NULL;";
+            AuthorizationHelper.RequireAdminOrEmployeeOwner(employeeId);
+            const string sql = "SELECT EXISTS (SELECT 1 FROM attendance WHERE employee_id = @empId AND time_out IS NULL);";
 
             try
             {
@@ -56,8 +55,7 @@ namespace ApexPay
                 {
                     cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
                     conn.Open();
-                    long count = Convert.ToInt64(cmd.ExecuteScalar());
-                    return count > 0;
+                    return Convert.ToBoolean(cmd.ExecuteScalar());
                 }
             }
             catch (Exception ex)
@@ -72,8 +70,10 @@ namespace ApexPay
         // clock in method
         public static int ClockIn(int employeeId, DateTime currentTime)
         {
-            string sql = "INSERT INTO attendance (employee_id, attendance_date, time_in, status) " +
-                         "VALUES (@empId, CURRENT_DATE, @timeIn, 'Present');";
+            AuthorizationHelper.RequireAdminOrEmployeeOwner(employeeId);
+            const string sql = "INSERT INTO attendance (employee_id, attendance_date, time_in, status) " +
+                         "SELECT @empId, @timeIn::date, @timeIn, 'Present' " +
+                         "WHERE NOT EXISTS (SELECT 1 FROM attendance WHERE employee_id = @empId AND time_out IS NULL);";
 
             try
             {
@@ -105,11 +105,11 @@ namespace ApexPay
         // clock out method
         public static int ClockOut(int employeeId, DateTime currentTime)
         {
-            string sql = "UPDATE attendance " +
-                         "SET time_out = @timeOut " +
-                         "WHERE employee_id = @empId " +
-                         "AND attendance_date = CURRENT_DATE " +
-                         "AND time_out IS NULL;";
+            AuthorizationHelper.RequireAdminOrEmployeeOwner(employeeId);
+            const string sql = "UPDATE attendance SET time_out = @timeOut " +
+                         "WHERE id = (SELECT id FROM attendance WHERE employee_id = @empId AND time_out IS NULL " +
+                         "ORDER BY attendance_date DESC, time_in DESC LIMIT 1 FOR UPDATE) " +
+                         "AND @timeOut > time_in;";
 
             try
             {

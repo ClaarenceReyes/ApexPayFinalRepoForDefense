@@ -8,12 +8,6 @@ namespace ApexPay
     {
         private int? selectedPaycheckId = null;
 
-        // Tracking variables for the popup deductions
-        private decimal sssPercent = 5.00m;
-        private decimal philHealthPercent = 2.50m;
-        private decimal pagibigPercent = 2.00m;
-        private decimal manualDeductionAmount = 0m;
-
 
 
         public PayrollForm()
@@ -21,39 +15,9 @@ namespace ApexPay
             InitializeComponent();
         }
 
-
-
         private void PayrollForm_Load(object sender, EventArgs e)
         {
-            LoadEmployeeCombo();
             LoadPaychecks();
-        }
-
-
-
-        // Load employees into the combo box with formatted display
-        private void LoadEmployeeCombo()
-        {
-            try
-            {
-                DataTable dt = DatabaseAccessHelper.GetEmployees();
-                dt.Columns.Add("DisplayName", typeof(string));
-
-                foreach (DataRow row in dt.Rows)
-                {
-                    int id = Convert.ToInt32(row["id"]);
-                    string name = row["name"].ToString();
-                    row["DisplayName"] = $"EMP-{id:D3} - {name}";
-                }
-
-                cmbEmployee.DataSource = dt;
-                cmbEmployee.DisplayMember = "DisplayName";
-                cmbEmployee.ValueMember = "id";
-            }
-            catch (DataAccessException ex)
-            {
-                MessageBox.Show("Could not load employees: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
 
 
@@ -66,6 +30,15 @@ namespace ApexPay
 
                 if (dgvPaychecks.Columns["id"] != null)
                     dgvPaychecks.Columns["id"].Visible = false;
+                foreach (string column in new[] { "prepared_by", "reviewed_by", "has_active_correction" })
+                    if (dgvPaychecks.Columns[column] != null)
+                        dgvPaychecks.Columns[column].Visible = false;
+                if (dgvPaychecks.Columns["correction_of_id"] != null)
+                    dgvPaychecks.Columns["correction_of_id"].HeaderText = "Correction of Check ID";
+                if (dgvPaychecks.Columns["correction_reason"] != null)
+                    dgvPaychecks.Columns["correction_reason"].HeaderText = "Correction Reason";
+                if (dgvPaychecks.Columns["void_reason"] != null)
+                    dgvPaychecks.Columns["void_reason"].HeaderText = "Void Reason";
 
                 if (dgvPaychecks.Columns["employee_id"] != null)
                 {
@@ -77,7 +50,11 @@ namespace ApexPay
                 }
 
                 selectedPaycheckId = null;
+                btnReview.Enabled = false;
                 btnMarkPaid.Enabled = false;
+                btnVoid.Enabled = false;
+                btnAudit.Enabled = false;
+                btnCorrection.Enabled = false;
             }
             catch (DataAccessException ex)
             {
@@ -98,115 +75,14 @@ namespace ApexPay
         }
 
 
-        // ISSUE PAYCHECK
         private void btnIssue_Click(object sender, EventArgs e)
         {
-            if (cmbEmployee.SelectedValue == null)
+            using (var entryForm = new ManualPayrollEntryForm())
             {
-                MessageBox.Show("Select an employee.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            decimal allowance = 0m;
-            if (!string.IsNullOrWhiteSpace(txtAllowance.Text) &&
-                !decimal.TryParse(txtAllowance.Text.Trim(), out allowance))
-            {
-                MessageBox.Show("Allowance must be a number.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (allowance < 0)
-            {
-                MessageBox.Show("Allowance cannot be negative.", "Validation",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            int employeeId = Convert.ToInt32(cmbEmployee.SelectedValue);
-            string period = dtpPeriod.Value.ToString("MMMM yyyy");
-
-            // Check if a paycheck already exists for this employee and period
-            try
-            {
-               
-                decimal basicSalary = GetEmployeeSalary(employeeId);
-
-                if (basicSalary <= 0)
-                {
-                    MessageBox.Show("This employee has no salary set. Update their salary first.",
-                        "Cannot issue", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                
-                
-                decimal availableOvertime =
-                    OvertimeDatabaseHelper.GetApprovedOvertimeHours(employeeId, dtpPeriod.Value);
-
-                bool includeOvertime = false;
-
-                if (availableOvertime > 0)
-                {
-                    includeOvertime = MessageBox.Show(
-                        $"This employee has {availableOvertime} approved OT hours for this month. Include them in this paycheck?",
-                        "Overtime Found",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Question) == DialogResult.Yes;
-                }
-
-                PayrollHelper.CreatePaycheck(
-                    employeeId,
-                    period,
-                    dtpPeriod.Value,
-                    basicSalary,
-                    allowance,
-                    manualDeductionAmount,
-                    Session.EmployeeId,
-                    includeOvertime);
-
-                MessageBox.Show("Paycheck issued.", "Success",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                dtpPeriod.Value = DateTime.Today;
-                txtAllowance.Clear();
-                manualDeductionAmount = 0m;
-                LoadPaychecks();
-            }
-            catch (DataAccessException ex)
-            {
-                if (ex.IsUniqueViolation)
-                {
-                    MessageBox.Show(
-                        "A paycheck already exists for this employee and pay period.",
-                        "Duplicate paycheck",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
-                }
-                 
-                MessageBox.Show(
-                    "Issue failed: " + ex.Message,
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                if (entryForm.ShowDialog(this) == DialogResult.OK)
+                    LoadPaychecks();
             }
         }
-
-
-
-
-        private decimal GetEmployeeSalary(int employeeId)
-        {
-            DataTable dt = DatabaseAccessHelper.GetEmployees();
-            foreach (DataRow row in dt.Rows)
-            {
-                if (Convert.ToInt32(row["id"]) == employeeId)
-                    return Convert.ToDecimal(row["salary"]);
-            }
-            return 0m;
-        }
-
 
 
         private void dgvPaychecks_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -217,11 +93,35 @@ namespace ApexPay
 
             selectedPaycheckId = Convert.ToInt32(row.Cells["id"].Value);
             string status = row.Cells["status"].Value?.ToString() ?? "";
-            btnMarkPaid.Enabled = status == "Pending";
+            bool pending = status == "Pending";
+            bool reviewed = row.Cells["reviewed_by"].Value != DBNull.Value;
+            btnReview.Enabled = pending && !reviewed;
+            btnMarkPaid.Enabled = pending && reviewed;
+            btnVoid.Enabled = pending;
+            btnAudit.Enabled = true;
+            bool hasActiveCorrection = Convert.ToBoolean(row.Cells["has_active_correction"].Value);
+            btnCorrection.Enabled = (status == "Paid" || status == "Voided") && !hasActiveCorrection;
         }
 
 
 
+
+        private void btnReview_Click(object sender, EventArgs e)
+        {
+            if (selectedPaycheckId == null) return;
+            try
+            {
+                int rows = PayrollHelper.ReviewPaycheck(selectedPaycheckId.Value);
+                MessageBox.Show(rows == 0 ? "This paycheck is no longer awaiting review." : "Paycheck review recorded.",
+                    "Payroll review", MessageBoxButtons.OK, rows == 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                LoadPaychecks();
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not review paycheck: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Payroll error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
         private void btnMarkPaid_Click(object sender, EventArgs e)
         {
@@ -250,6 +150,84 @@ namespace ApexPay
 
 
 
+        private void btnVoid_Click(object sender, EventArgs e)
+        {
+            if (selectedPaycheckId == null) return;
+            string reason = PromptForReason("Void pending paycheck", "Enter why this pending paycheck must be voided:");
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                MessageBox.Show("A reason is required to void a paycheck.", "Reason required",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            try
+            {
+                int rows = PayrollHelper.VoidPendingPaycheck(selectedPaycheckId.Value, reason);
+                MessageBox.Show(rows == 0 ? "Only pending paychecks can be voided." : "Pending paycheck voided and recorded in the audit history.",
+                    "Payroll correction", MessageBoxButtons.OK, rows == 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                LoadPaychecks();
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not void paycheck: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Payroll error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnCorrection_Click(object sender, EventArgs e)
+        {
+            if (selectedPaycheckId == null) return;
+            string reason = PromptForReason("Create linked correction", "Enter the reason for this linked adjustment or replacement:");
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                MessageBox.Show("A reason is required for a linked correction.", "Reason required",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            try
+            {
+                DataRow source = PayrollHelper.GetCorrectionSource(selectedPaycheckId.Value);
+                if (Convert.ToString(source["status"]) != "Paid" && Convert.ToString(source["status"]) != "Voided")
+                {
+                    MessageBox.Show("Only paid or voided original paychecks can be corrected.", "Correction unavailable",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                using (var entryForm = new ManualPayrollEntryForm(selectedPaycheckId.Value, reason))
+                {
+                    if (entryForm.ShowDialog(this) == DialogResult.OK)
+                        LoadPaychecks();
+                }
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not start paycheck correction: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Payroll error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnAudit_Click(object sender, EventArgs e)
+        {
+            if (selectedPaycheckId == null) return;
+            try
+            {
+                DataTable history = PayrollAuditDatabaseHelper.GetEvents(selectedPaycheckId.Value);
+                using (var historyForm = new PayrollAuditHistoryForm(selectedPaycheckId.Value, history))
+                    historyForm.ShowDialog(this);
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not load payroll audit history: " + ex.Message,
+                    "Payroll error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static string PromptForReason(string title, string prompt)
+        {
+            using (var dialog = new PayrollReasonPromptForm(title, prompt))
+                return dialog.ShowDialog() == DialogResult.OK ? dialog.Reason : "";
+        }
+
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             LoadPaychecks();
@@ -257,32 +235,5 @@ namespace ApexPay
 
 
 
-        private void deductionBtn_Click(object sender, EventArgs e)
-        {
-            if (cmbEmployee.SelectedItem == null)
-            {
-                MessageBox.Show("Select an employee first to set their deductions.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            DataRowView selectedRow = (DataRowView)cmbEmployee.SelectedItem;
-            string empName = selectedRow["DisplayName"].ToString();
-
-            using (var detailForm = new DeductionForm())
-            {
-                detailForm.LoadData(empName, sssPercent.ToString("0.00"), philHealthPercent.ToString("0.00"), pagibigPercent.ToString("0.00"), manualDeductionAmount.ToString("0.00"));
-
-                if (detailForm.ShowDialog() == DialogResult.OK)
-                {
-                    sssPercent = decimal.Parse(detailForm.txtSSS.Text);
-                    philHealthPercent = decimal.Parse(detailForm.txtPhilHealth.Text);
-                    pagibigPercent = decimal.Parse(detailForm.txtPagIbig.Text);
-
-                    manualDeductionAmount = decimal.Parse(detailForm.txtOtherAmount.Text);
-
-                    MessageBox.Show("Deduction percentages and amounts updated for this run.", "Applied", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using System;
+using System.Data;
 using System.Windows.Forms;
 
 namespace ApexPay
@@ -8,6 +9,8 @@ namespace ApexPay
         public EmployeeAttendance()
         {
             InitializeComponent();
+            requestCorrection.Click += RequestCorrection_Click;
+            dataGridView1.SelectionChanged += (_, _) => requestCorrection.Enabled = dataGridView1.CurrentRow != null;
             Load += EmployeeAttendance_Load;
             update.Click += Update_Click;
             delete.Click += Delete_Click;
@@ -26,14 +29,6 @@ namespace ApexPay
                 Close();
                 return;
             }
-
-            dataGridView1.ReadOnly = true;
-            dataGridView1.AllowUserToAddRows = false;
-            dataGridView1.AllowUserToDeleteRows = false;
-            dataGridView1.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-            dataGridView1.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
 
             LoadAttendance();
         }
@@ -103,6 +98,27 @@ namespace ApexPay
             }
         }
 
+        private void RequestCorrection_Click(object? sender, EventArgs e)
+        {
+            if (dataGridView1.CurrentRow == null || dataGridView1.CurrentRow.IsNewRow)
+            {
+                MessageBox.Show("Select an attendance record first.", "No attendance selected",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            long attendanceId = Convert.ToInt64(dataGridView1.CurrentRow.Cells["id"].Value);
+            object timeInValue = dataGridView1.CurrentRow.Cells["time_in"].Value;
+            DateTime? timeIn = timeInValue == DBNull.Value ? null : Convert.ToDateTime(timeInValue);
+            object timeOutValue = dataGridView1.CurrentRow.Cells["time_out"].Value;
+            DateTime? timeOut = timeOutValue == DBNull.Value ? null : Convert.ToDateTime(timeOutValue);
+            using (var requestForm = new AttendancePunchCorrectionRequestForm(Session.EmployeeId, attendanceId, timeIn, timeOut))
+            {
+                if (requestForm.ShowDialog(this) == DialogResult.OK)
+                    LoadAttendance();
+            }
+        }
+
         private void Delete_Click(object sender, EventArgs e)
         {
             try
@@ -114,7 +130,7 @@ namespace ApexPay
                 if (rows == 0)
                 {
                     MessageBox.Show(
-                        "You must clock in before clocking out.",
+                        "There is no valid open clock-in to close. If your attendance record is incomplete, submit a punch correction request.",
                         "Attendance",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);

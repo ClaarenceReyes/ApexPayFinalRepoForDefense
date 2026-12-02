@@ -20,6 +20,8 @@
             dataGridView1 = new DataGridView();
             update = new Button();
             delete = new Button();
+            employeeSelector = new ComboBox();
+            correctionRequestsButton = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -65,12 +67,30 @@
             delete.Text = "TIME OUT";
             delete.UseVisualStyleBackColor = false;
             // 
+            // employeeSelector
+            // 
+            employeeSelector.DropDownStyle = ComboBoxStyle.DropDownList;
+            employeeSelector.Enabled = false;
+            employeeSelector.Location = new Point(12, 620);
+            employeeSelector.Name = "employeeSelector";
+            employeeSelector.Size = new Size(250, 25);
+            // 
+            // correctionRequestsButton
+            // 
+            correctionRequestsButton.Enabled = false;
+            correctionRequestsButton.Location = new Point(280, 617);
+            correctionRequestsButton.Name = "correctionRequestsButton";
+            correctionRequestsButton.Size = new Size(220, 32);
+            correctionRequestsButton.Text = "Punch Correction Requests";
+            // 
             // AdminAttendance
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1389, 720);
+            Controls.Add(correctionRequestsButton);
+            Controls.Add(employeeSelector);
             Controls.Add(delete);
             Controls.Add(update);
             Controls.Add(dataGridView1);
@@ -85,5 +105,7 @@
         private DataGridView dataGridView1;
         private Button update;
         private Button delete;
+        private ComboBox employeeSelector;
+        private Button correctionRequestsButton;
     }
 }

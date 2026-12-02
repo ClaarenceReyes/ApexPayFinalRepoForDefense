@@ -31,6 +31,7 @@
             lblDate = new Label();
             lblTime = new Label();
             btnOvertime = new Button();
+            btnAccountSettings = new Button();
             sidebarPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
@@ -38,6 +39,7 @@
             // sidebarPanel
             // 
             sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(btnAccountSettings);
             sidebarPanel.Controls.Add(btnOvertime);
             sidebarPanel.Controls.Add(button1);
             sidebarPanel.Controls.Add(btnLogout);
@@ -192,6 +194,19 @@
             btnOvertime.UseVisualStyleBackColor = false;
             btnOvertime.Click += btnOvertime_Click;
             // 
+            // btnAccountSettings
+            // 
+            btnAccountSettings.BackColor = Color.Navy;
+            btnAccountSettings.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAccountSettings.ForeColor = Color.White;
+            btnAccountSettings.Location = new Point(22, 675);
+            btnAccountSettings.Name = "btnAccountSettings";
+            btnAccountSettings.Size = new Size(165, 63);
+            btnAccountSettings.TabIndex = 11;
+            btnAccountSettings.Text = "Account Settings";
+            btnAccountSettings.UseVisualStyleBackColor = false;
+            btnAccountSettings.Click += btnAccountSettings_Click;
+            // 
             // EmployeeDashboard
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -229,5 +244,6 @@
         private Label lblTime;
         private Button button1;
         private Button btnOvertime;
+        private Button btnAccountSettings;
     }
 }

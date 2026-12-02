@@ -19,6 +19,7 @@
             update = new Button();
             delete = new Button();
             lblTitle = new Label();
+            requestCorrection = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -71,12 +72,20 @@
             lblTitle.TabIndex = 0;
             lblTitle.Text = "My Attendance Log";
             // 
+            // requestCorrection
+            // 
+            requestCorrection.Location = new Point(420, 700);
+            requestCorrection.Name = "requestCorrection";
+            requestCorrection.Size = new Size(220, 50);
+            requestCorrection.Text = "Request Punch Correction";
+            // 
             // EmployeeAttendance
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1529, 905);
+            Controls.Add(requestCorrection);
             Controls.Add(delete);
             Controls.Add(update);
             Controls.Add(dataGridView1);
@@ -92,5 +101,6 @@
         private Button update;
         private Button delete;
         private Label lblTitle;
+        private Button requestCorrection;
     }
 }

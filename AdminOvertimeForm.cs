@@ -31,6 +31,8 @@ namespace ApexPay
 
                 if (dgvOvertime.Columns["id"] != null) dgvOvertime.Columns["id"].Visible = false;
                 if (dgvOvertime.Columns["employee_id"] != null) dgvOvertime.Columns["employee_id"].Visible = false;
+                if (dgvOvertime.Columns["payroll_paycheck_id"] != null)
+                    dgvOvertime.Columns["payroll_paycheck_id"].HeaderText = "Processed Paycheck ID";
 
                 // Format the date nicely
                 if (dgvOvertime.Columns["ot_date"] != null)

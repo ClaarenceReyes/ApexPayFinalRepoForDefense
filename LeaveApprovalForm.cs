@@ -120,9 +120,13 @@ namespace ApexPay
 
                 LoadRequests();
             }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "Review unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (DataAccessException ex)
             {
-                MessageBox.Show("Review failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Review failed: " + (ex.InnerException?.Message ?? ex.Message), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

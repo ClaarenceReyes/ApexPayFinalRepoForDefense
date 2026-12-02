@@ -16,6 +16,7 @@ namespace ApexPay
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
+            Session.Clear();
             string user = textBox1.Text.Trim();
             string pass = textBox2.Text;
             string error;
@@ -31,6 +32,20 @@ namespace ApexPay
                 // If they logged in but are a normal employee (not admin)
                 if (isEmployee && Session.Role == "Employee")
                 {
+                    try
+                    {
+                        SessionAuditDatabaseHelper.StartCurrentSession();
+                    }
+                    catch (DataAccessException ex)
+                    {
+                        Session.Clear();
+                        MessageBox.Show(
+                            "Login succeeded, but the session could not be recorded. Apply SessionAuditSchema.sql and verify the database connection before signing in."
+                                + Environment.NewLine + Environment.NewLine + (ex.InnerException?.Message ?? ex.Message),
+                            "Session tracking unavailable", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
                     // Success: Route to Employee Dashboard
                     Hide();
                     var dashboard = new EmployeeDashboard();
@@ -51,6 +66,20 @@ namespace ApexPay
             // 3. If they are an Admin (either hardcoded or promoted employee)
             if (isAdmin || (Session.Role == "Admin"))
             {
+                try
+                {
+                    SessionAuditDatabaseHelper.StartCurrentSession();
+                }
+                catch (DataAccessException ex)
+                {
+                    Session.Clear();
+                    MessageBox.Show(
+                        "Login succeeded, but the session could not be recorded. Apply SessionAuditSchema.sql and verify the database connection before signing in."
+                            + Environment.NewLine + Environment.NewLine + (ex.InnerException?.Message ?? ex.Message),
+                        "Session tracking unavailable", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 // Success: Route to Admin Homepage
                 Hide();
                 var homepage = new AdminHomepage();

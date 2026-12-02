@@ -10,6 +10,7 @@ namespace ApexPay
 
         // Timer for updating the clock
         private System.Windows.Forms.Timer clockTimer;
+        private DateTime lastSessionHeartbeat = DateTime.Now;
 
         
         public EmployeeDashboard()
@@ -22,6 +23,7 @@ namespace ApexPay
 
         private void ShowEmployeeHome()
         {
+            RecordModuleActivity("Employee homepage");
             ClearPanel();
 
             EmployeeHomepage homeForm = new EmployeeHomepage
@@ -30,6 +32,11 @@ namespace ApexPay
                 FormBorderStyle = FormBorderStyle.None,
                 Dock = DockStyle.Fill
             };
+            homeForm.ViewAttendanceRequested += button1_Click;
+            homeForm.ViewLeaveRequested += btnLeave_Click;
+            homeForm.ViewOvertimeRequested += btnOvertime_Click;
+            homeForm.ViewPayslipsRequested += btnPayslip_Click;
+            homeForm.AccountSettingsRequested += btnAccountSettings_Click;
 
             panel1.Controls.Add(homeForm);
             homeForm.Show();
@@ -60,8 +67,24 @@ namespace ApexPay
         // ----- CLOCK -----
         private void UpdateClock()
         {
-            lblDate.Text = DateTime.Now.ToString("dddd, MMMM d, yyyy");
-            lblTime.Text = DateTime.Now.ToString("h:mm:ss tt");
+            DateTime now = DateTime.Now;
+            lblDate.Text = now.ToString("dddd, MMMM d, yyyy");
+            lblTime.Text = now.ToString("h:mm:ss tt");
+
+            if (now - lastSessionHeartbeat >= TimeSpan.FromMinutes(1))
+            {
+                lastSessionHeartbeat = now;
+                try
+                {
+                    SessionAuditDatabaseHelper.TouchCurrentSession();
+                }
+                catch (DataAccessException ex)
+                {
+                    MessageBox.Show("Could not refresh the login session activity time: " +
+                        (ex.InnerException?.Message ?? ex.Message), "Session tracking warning",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
 
         // ----- LOGOUT -----
@@ -86,10 +109,11 @@ namespace ApexPay
         // Event handler for form closing
         private void EmployeeDashboard_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (clockTimer != null) clockTimer.Stop();
-
             if (isLoggingOut)
+            {
+                if (clockTimer != null) clockTimer.Stop();
                 return;
+            }
 
             DialogResult result = MessageBox.Show(
                 "Are you sure you want to close this window? You will be logged out as well.",
@@ -104,12 +128,26 @@ namespace ApexPay
             }
 
             isLoggingOut = true;
+            if (clockTimer != null) clockTimer.Stop();
             DoLogout();
         }
 
         private void DoLogout()
         {
-            Session.Clear();
+            try
+            {
+                SessionAuditDatabaseHelper.EndCurrentSession("User logged out");
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("The login session could not be closed in the audit history: " +
+                    (ex.InnerException?.Message ?? ex.Message), "Session tracking warning",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                Session.Clear();
+            }
             Close();
         }
 
@@ -142,6 +180,7 @@ namespace ApexPay
         // Event handler for employee dashboard form load
         private void btnLeave_Click(object sender, EventArgs e)
         {
+            RecordModuleActivity("Leave requests");
             ClearPanel();
 
             LeaveRequestForm leaveForm = new LeaveRequestForm();
@@ -155,6 +194,7 @@ namespace ApexPay
         // Event handler for employee dashboard form load
         private void btnPayslip_Click(object sender, EventArgs e)
         {
+            RecordModuleActivity("My payslips");
             ClearPanel();
 
             PayslipForm payslipForm = new PayslipForm();
@@ -167,6 +207,7 @@ namespace ApexPay
 
         private void button1_Click(object sender, EventArgs e)
         {
+            RecordModuleActivity("Attendance");
             ClearPanel();
 
             EmployeeAttendance attendanceForm = new EmployeeAttendance();
@@ -180,6 +221,7 @@ namespace ApexPay
         // Event handler for employee dashboard form load
         private void btnOvertime_Click(object sender, EventArgs e)
         {
+            RecordModuleActivity("Overtime requests");
             ClearPanel();
             EmployeeOvertimeForm overtimeForm = new EmployeeOvertimeForm();
             overtimeForm.TopLevel = false;
@@ -187,6 +229,27 @@ namespace ApexPay
             overtimeForm.Dock = DockStyle.Fill;
             panel1.Controls.Add(overtimeForm);
             overtimeForm.Show();
+        }
+
+        private void btnAccountSettings_Click(object sender, EventArgs e)
+        {
+            RecordModuleActivity("Account settings");
+            using (var accountSettings = new AccountSettingsForm())
+                accountSettings.ShowDialog(this);
+        }
+
+        private static void RecordModuleActivity(string moduleName)
+        {
+            try
+            {
+                SessionAuditDatabaseHelper.RecordActivity("Module opened", moduleName);
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not record this session activity: " +
+                    (ex.InnerException?.Message ?? ex.Message), "Session tracking warning",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
     }

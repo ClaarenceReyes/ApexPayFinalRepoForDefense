@@ -199,5 +199,10 @@ namespace ApexPay
             DialogResult = DialogResult.OK;
             Close();
         }
+
+        private void EmployeeDetailsForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

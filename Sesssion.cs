@@ -9,6 +9,8 @@ namespace ApexPay
         public static string Role = "";
         public static int EmployeeId = 0;
         public static string DisplayName = "";
+        public static string AccountName = "";
+        public static Guid? CurrentSessionId;
 
         public static bool IsLoggedIn => Role != "";
 
@@ -17,6 +19,8 @@ namespace ApexPay
             Role = "";
             EmployeeId = 0;
             DisplayName = "";
+            AccountName = "";
+            CurrentSessionId = null;
         }
     }
 }

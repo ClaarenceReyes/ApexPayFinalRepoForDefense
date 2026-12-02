@@ -6,6 +6,7 @@ namespace ApexPay
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+            PdfSharp.PdfSharpLicense.SetAgplLicense();
             Application.Run(new LoginForm());
         }
     }

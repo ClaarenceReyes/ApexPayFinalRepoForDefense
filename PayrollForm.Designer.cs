@@ -24,9 +24,12 @@
             txtOTHours = new TextBox();
             btnIssue = new Button();
             dgvPaychecks = new DataGridView();
+            btnReview = new Button();
             btnMarkPaid = new Button();
+            btnVoid = new Button();
+            btnAudit = new Button();
+            btnCorrection = new Button();
             btnRefresh = new Button();
-            deductionBtn = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvPaychecks).BeginInit();
             SuspendLayout();
             // 
@@ -49,7 +52,7 @@
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(305, 19);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Issue paychecks with automatic tax computation";
+            lblSubtitle.Text = "Enter earnings and deductions manually; totals calculate automatically";
             // 
             // lblEmployee
             // 
@@ -125,13 +128,21 @@
             // 
             btnIssue.BackColor = Color.Chartreuse;
             btnIssue.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnIssue.Location = new Point(660, 110);
+            btnIssue.Location = new Point(24, 95);
             btnIssue.Name = "btnIssue";
-            btnIssue.Size = new Size(150, 32);
+            btnIssue.Size = new Size(190, 38);
             btnIssue.TabIndex = 10;
-            btnIssue.Text = "Issue Paycheck";
+            btnIssue.Text = "New Manual Paycheck";
             btnIssue.UseVisualStyleBackColor = false;
             btnIssue.Click += btnIssue_Click;
+            lblEmployee.Visible = false;
+            cmbEmployee.Visible = false;
+            lblPeriod.Visible = false;
+            dtpPeriod.Visible = false;
+            lblAllowance.Visible = false;
+            txtAllowance.Visible = false;
+            lblOTHours.Visible = false;
+            txtOTHours.Visible = false;
             // 
             // dgvPaychecks
             // 
@@ -148,19 +159,59 @@
             dgvPaychecks.TabIndex = 11;
             dgvPaychecks.CellClick += dgvPaychecks_CellClick;
             // 
+            // btnReview
+            // 
+            btnReview.Enabled = false;
+            btnReview.Location = new Point(24, 655);
+            btnReview.Name = "btnReview";
+            btnReview.Size = new Size(165, 45);
+            btnReview.TabIndex = 12;
+            btnReview.Text = "Review Paycheck";
+            btnReview.Click += btnReview_Click;
+            // 
             // btnMarkPaid
             // 
             btnMarkPaid.BackColor = Color.FromArgb(40, 167, 69);
             btnMarkPaid.Enabled = false;
             btnMarkPaid.Font = new Font("Segoe UI", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnMarkPaid.ForeColor = Color.White;
-            btnMarkPaid.Location = new Point(24, 655);
+            btnMarkPaid.Location = new Point(205, 655);
             btnMarkPaid.Name = "btnMarkPaid";
-            btnMarkPaid.Size = new Size(180, 45);
-            btnMarkPaid.TabIndex = 12;
+            btnMarkPaid.Size = new Size(165, 45);
+            btnMarkPaid.TabIndex = 13;
             btnMarkPaid.Text = "Mark as Paid";
             btnMarkPaid.UseVisualStyleBackColor = false;
             btnMarkPaid.Click += btnMarkPaid_Click;
+            // 
+            // btnVoid
+            // 
+            btnVoid.Enabled = false;
+            btnVoid.Location = new Point(386, 655);
+            btnVoid.Name = "btnVoid";
+            btnVoid.Size = new Size(165, 45);
+            btnVoid.TabIndex = 14;
+            btnVoid.Text = "Void Pending";
+            btnVoid.Click += btnVoid_Click;
+            // 
+            // btnAudit
+            // 
+            btnAudit.Enabled = false;
+            btnAudit.Location = new Point(567, 655);
+            btnAudit.Name = "btnAudit";
+            btnAudit.Size = new Size(165, 45);
+            btnAudit.TabIndex = 15;
+            btnAudit.Text = "Audit History";
+            btnAudit.Click += btnAudit_Click;
+            // 
+            // btnCorrection
+            // 
+            btnCorrection.Enabled = false;
+            btnCorrection.Location = new Point(748, 655);
+            btnCorrection.Name = "btnCorrection";
+            btnCorrection.Size = new Size(190, 45);
+            btnCorrection.TabIndex = 16;
+            btnCorrection.Text = "Adjustment / Replacement";
+            btnCorrection.Click += btnCorrection_Click;
             // 
             // btnRefresh
             // 
@@ -171,26 +222,12 @@
             btnRefresh.Text = "Refresh";
             btnRefresh.Click += btnRefresh_Click;
             // 
-            // deductionBtn
-            // 
-            deductionBtn.BackColor = Color.Navy;
-            deductionBtn.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            deductionBtn.ForeColor = Color.White;
-            deductionBtn.Location = new Point(290, 655);
-            deductionBtn.Name = "deductionBtn";
-            deductionBtn.Size = new Size(180, 45);
-            deductionBtn.TabIndex = 16;
-            deductionBtn.Text = "Set Deductions";
-            deductionBtn.UseVisualStyleBackColor = false;
-            deductionBtn.Click += deductionBtn_Click;
-            // 
             // PayrollForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1400, 720);
-            Controls.Add(deductionBtn);
             Controls.Add(lblTitle);
             Controls.Add(lblSubtitle);
             Controls.Add(lblEmployee);
@@ -203,7 +240,11 @@
             Controls.Add(txtOTHours);
             Controls.Add(btnIssue);
             Controls.Add(dgvPaychecks);
+            Controls.Add(btnReview);
             Controls.Add(btnMarkPaid);
+            Controls.Add(btnVoid);
+            Controls.Add(btnAudit);
+            Controls.Add(btnCorrection);
             Controls.Add(btnRefresh);
             Name = "PayrollForm";
             Text = "Payroll";
@@ -225,8 +266,11 @@
         private System.Windows.Forms.TextBox txtOTHours;
         private System.Windows.Forms.Button btnIssue;
         private System.Windows.Forms.DataGridView dgvPaychecks;
+        private System.Windows.Forms.Button btnReview;
         private System.Windows.Forms.Button btnMarkPaid;
+        private System.Windows.Forms.Button btnVoid;
+        private System.Windows.Forms.Button btnAudit;
+        private System.Windows.Forms.Button btnCorrection;
         private System.Windows.Forms.Button btnRefresh;
-        private Button deductionBtn;
     }
 }

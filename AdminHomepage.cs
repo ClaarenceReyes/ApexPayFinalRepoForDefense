@@ -7,13 +7,14 @@ namespace ApexPay
     {
         private bool isLoggingOut = false;
         private System.Windows.Forms.Timer clockTimer;
+        private DateTime lastSessionHeartbeat = DateTime.Now;
 
         public AdminHomepage()
         {
             InitializeComponent();
             Load += AdminHomepage_Load;
             FormClosing += AdminHomepage_FormClosing;
-            button1.Click += button1_Click;
+            btnPayslips.Click += btnPayslips_Click;
         }
 
         private void AdminHomepage_Load(object sender, EventArgs e)
@@ -40,8 +41,24 @@ namespace ApexPay
 
         private void UpdateClock()
         {
-            lblDate.Text = DateTime.Now.ToString("dddd, MMMM d, yyyy");
-            lblTime.Text = DateTime.Now.ToString("h:mm:ss tt");
+            DateTime now = DateTime.Now;
+            lblDate.Text = now.ToString("dddd, MMMM d, yyyy");
+            lblTime.Text = now.ToString("h:mm:ss tt");
+
+            if (now - lastSessionHeartbeat >= TimeSpan.FromMinutes(1))
+            {
+                lastSessionHeartbeat = now;
+                try
+                {
+                    SessionAuditDatabaseHelper.TouchCurrentSession();
+                }
+                catch (DataAccessException ex)
+                {
+                    MessageBox.Show("Could not refresh the login session activity time: " +
+                        (ex.InnerException?.Message ?? ex.Message), "Session tracking warning",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
 
 
@@ -66,12 +83,11 @@ namespace ApexPay
         // Handle the form closing event to confirm logout
         private void AdminHomepage_FormClosing(object sender, FormClosingEventArgs e)
         {
-            // Always stop the timer, no matter how the form closes
-            if (clockTimer != null) clockTimer.Stop();
-
-            // If the user is closing the form (not logging out), confirm logout
             if (isLoggingOut)
+            {
+                if (clockTimer != null) clockTimer.Stop();
                 return;
+            }
 
             DialogResult result = MessageBox.Show(
                   "Are you sure you want to close this window? You will be logged out as well.",
@@ -88,13 +104,27 @@ namespace ApexPay
 
             // If the user chooses "Yes", proceed with logout
             isLoggingOut = true;
+            if (clockTimer != null) clockTimer.Stop();
             DoLogout();
         }
 
         // Perform the logout action
         private void DoLogout()
         {
-            Session.Clear();
+            try
+            {
+                SessionAuditDatabaseHelper.EndCurrentSession("User logged out");
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("The login session could not be closed in the audit history: " +
+                    (ex.InnerException?.Message ?? ex.Message), "Session tracking warning",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                Session.Clear();
+            }
             Close();
         }
 
@@ -116,6 +146,7 @@ namespace ApexPay
 
         private void btnHome_Click(object sender, EventArgs e)
         {
+            RecordModuleActivity("Homepage");
             ClearPanel();
 
             AdminHomepageForm dashboardForm = new AdminHomepageForm();
@@ -131,6 +162,7 @@ namespace ApexPay
         public void btnEmployee_Click(object sender, EventArgs e)
 
         {
+            RecordModuleActivity("Employee management");
             ClearPanel();
 
             EmployeeManagementForm empForm = new EmployeeManagementForm();
@@ -145,6 +177,7 @@ namespace ApexPay
         public void btnPayroll_Click(object sender, EventArgs e)
 
         {
+            RecordModuleActivity("Payroll");
             ClearPanel();
 
             PayrollForm payrollForm = new PayrollForm();
@@ -159,6 +192,7 @@ namespace ApexPay
         public void btnLeave_Click(object sender, EventArgs e)
 
         {
+            RecordModuleActivity("Leave management");
             ClearPanel();
 
             LeaveApprovalForm leaveForm = new LeaveApprovalForm();
@@ -171,11 +205,18 @@ namespace ApexPay
 
 
         private void btnSession_Click(object sender, EventArgs e)
-
         {
-            panel1.Controls.Clear();
-            MessageBox.Show("Session module coming soon.", "Coming soon",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            RecordModuleActivity("Session audit");
+            ClearPanel();
+
+            var sessionForm = new SessionAuditForm
+            {
+                TopLevel = false,
+                FormBorderStyle = FormBorderStyle.None,
+                Dock = DockStyle.Fill
+            };
+            panel1.Controls.Add(sessionForm);
+            sessionForm.Show();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -208,6 +249,7 @@ namespace ApexPay
 
         private void button1_Click_1(object sender, EventArgs e)
         {
+            RecordModuleActivity("Attendance");
             ClearPanel();
 
             AdminAttendance attendanceForm = new AdminAttendance();
@@ -220,14 +262,51 @@ namespace ApexPay
 
         private void Overtime_Click(object sender, EventArgs e)
         {
+            RecordModuleActivity("Overtime");
             ClearPanel();
 
-            OvertimeForm otForm = new OvertimeForm();
+            AdminOvertimeForm otForm = new AdminOvertimeForm();
             otForm.TopLevel = false;
             otForm.FormBorderStyle = FormBorderStyle.None;
             otForm.Dock = DockStyle.Fill;
             panel1.Controls.Add(otForm);
             otForm.Show();
+        }
+
+        private void btnPayslips_Click(object sender, EventArgs e)
+        {
+            RecordModuleActivity("My payslips");
+            if (Session.EmployeeId <= 0)
+            {
+                MessageBox.Show(
+                    "This administrator account is not linked to an employee record, so it has no personal payslips.",
+                    "My Payslips", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            ClearPanel();
+            var payslipForm = new PayslipForm
+            {
+                TopLevel = false,
+                FormBorderStyle = FormBorderStyle.None,
+                Dock = DockStyle.Fill
+            };
+            panel1.Controls.Add(payslipForm);
+            payslipForm.Show();
+        }
+
+        private static void RecordModuleActivity(string moduleName)
+        {
+            try
+            {
+                SessionAuditDatabaseHelper.RecordActivity("Module opened", moduleName);
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not record this session activity: " +
+                    (ex.InnerException?.Message ?? ex.Message), "Session tracking warning",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
     }
 }

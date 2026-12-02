@@ -5,61 +5,45 @@ namespace ApexPay
 {
     public partial class DeductionForm : Form
     {
+        public decimal ManualDeductionPercent { get; private set; }
+
         public DeductionForm()
         {
             InitializeComponent();
         }
 
-        public void LoadData(
-            string employeeName,
-            string sss,
-            string philhealth,
-            string pagibig,
-            string other)
+        public void LoadData(string employeeName, decimal monthlyBasicSalary, string manualDeductionPercent)
         {
             lblEmployeeValue.Text = employeeName;
-            txtSSS.Text = sss;
-            txtPhilHealth.Text = philhealth;
-            txtPagIbig.Text = pagibig;
-            txtOtherAmount.Text = other;
+            txtSSS.Text = PayrollHelper.ComputeSSS(monthlyBasicSalary).ToString("N2");
+            txtPhilHealth.Text = PayrollHelper.ComputePhilHealth(monthlyBasicSalary).ToString("N2");
+            txtPagIbig.Text = PayrollHelper.ComputePagIBIG(monthlyBasicSalary).ToString("N2");
+            txtManualDeductionPercent.Text = manualDeductionPercent;
         }
 
         private void btnApply_Click(object sender, EventArgs e)
         {
-            if (!decimal.TryParse(txtSSS.Text.Trim(), out decimal sss) ||
-                !decimal.TryParse(txtPhilHealth.Text.Trim(), out decimal philHealth) ||
-                !decimal.TryParse(txtPagIbig.Text.Trim(), out decimal pagIbig) ||
-                !decimal.TryParse(txtOtherAmount.Text.Trim(), out decimal otherAmount))
+            if (!decimal.TryParse(txtManualDeductionPercent.Text.Trim(), out decimal percentage))
             {
                 MessageBox.Show(
-                    "Please enter valid numbers for all fields.",
+                    "Enter a valid percentage for the manual deduction.",
                     "Validation",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
             }
 
-            if (sss < 0 || philHealth < 0 || pagIbig < 0 || otherAmount < 0)
+            if (percentage < 0 || percentage > 100)
             {
                 MessageBox.Show(
-                    "Rates and other deductions cannot be negative.",
+                    "The manual deduction rate must be between 0% and 100%.",
                     "Validation",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
             }
 
-            if (sss > 100 || philHealth > 100 || pagIbig > 100 ||
-                sss + philHealth + pagIbig > 100)
-            {
-                MessageBox.Show(
-                    "Each rate must be at most 100%, and the combined rates cannot exceed 100%.",
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
+            ManualDeductionPercent = percentage;
             DialogResult = DialogResult.OK;
             Close();
         }

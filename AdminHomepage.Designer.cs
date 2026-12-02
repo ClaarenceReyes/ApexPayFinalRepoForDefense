@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AdminHomepage));
             sidebarPanel = new Panel();
+            Overtime = new Button();
             button1 = new Button();
             btnLogout = new Button();
             label1 = new Label();
@@ -43,7 +44,7 @@
             label2 = new Label();
             lblDate = new Label();
             lblTime = new Label();
-            Overtime = new Button();
+            btnPayslips = new Button();
             sidebarPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             SuspendLayout();
@@ -51,6 +52,7 @@
             // sidebarPanel
             // 
             sidebarPanel.BackColor = Color.Linen;
+            sidebarPanel.Controls.Add(btnPayslips);
             sidebarPanel.Controls.Add(Overtime);
             sidebarPanel.Controls.Add(button1);
             sidebarPanel.Controls.Add(btnLogout);
@@ -63,8 +65,21 @@
             sidebarPanel.Controls.Add(btnHome);
             sidebarPanel.Location = new Point(12, 12);
             sidebarPanel.Name = "sidebarPanel";
-            sidebarPanel.Size = new Size(209, 958);
+            sidebarPanel.Size = new Size(209, 985);
             sidebarPanel.TabIndex = 0;
+            // 
+            // Overtime
+            // 
+            Overtime.BackColor = Color.Navy;
+            Overtime.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            Overtime.ForeColor = Color.White;
+            Overtime.Location = new Point(22, 671);
+            Overtime.Name = "Overtime";
+            Overtime.Size = new Size(165, 63);
+            Overtime.TabIndex = 11;
+            Overtime.Text = "Overtime";
+            Overtime.UseVisualStyleBackColor = false;
+            Overtime.Click += Overtime_Click;
             // 
             // button1
             // 
@@ -84,7 +99,7 @@
             btnLogout.BackColor = Color.Red;
             btnLogout.Font = new Font("Times New Roman", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnLogout.ForeColor = SystemColors.ControlLightLight;
-            btnLogout.Location = new Point(22, 872);
+            btnLogout.Location = new Point(22, 919);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(165, 63);
             btnLogout.TabIndex = 8;
@@ -165,7 +180,7 @@
             picLogo.Image = (Image)resources.GetObject("picLogo.Image");
             picLogo.Location = new Point(22, 16);
             picLogo.Name = "picLogo";
-            picLogo.Size = new Size(165, 124);
+            picLogo.Size = new Size(165, 151);
             picLogo.SizeMode = PictureBoxSizeMode.CenterImage;
             picLogo.TabIndex = 1;
             picLogo.TabStop = false;
@@ -224,18 +239,18 @@
             lblTime.Text = "label4";
             lblTime.Click += lblTime_Click;
             // 
-            // Overtime
+            // btnPayslips
             // 
-            Overtime.BackColor = Color.Navy;
-            Overtime.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            Overtime.ForeColor = Color.White;
-            Overtime.Location = new Point(22, 671);
-            Overtime.Name = "Overtime";
-            Overtime.Size = new Size(165, 63);
-            Overtime.TabIndex = 11;
-            Overtime.Text = "Overtime";
-            Overtime.UseVisualStyleBackColor = false;
-            Overtime.Click += Overtime_Click;
+            btnPayslips.BackColor = Color.Navy;
+            btnPayslips.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnPayslips.ForeColor = Color.White;
+            btnPayslips.ImageAlign = ContentAlignment.MiddleLeft;
+            btnPayslips.Location = new Point(22, 838);
+            btnPayslips.Name = "btnPayslips";
+            btnPayslips.Size = new Size(165, 63);
+            btnPayslips.TabIndex = 12;
+            btnPayslips.Text = "My Payslips";
+            btnPayslips.UseVisualStyleBackColor = false;
             // 
             // AdminHomepage
             // 
@@ -276,5 +291,6 @@
         private Label lblTime;
         private Button button1;
         private Button Overtime;
+        private Button btnPayslips;
     }
 }

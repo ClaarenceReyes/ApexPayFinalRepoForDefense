@@ -11,6 +11,11 @@ namespace ApexPay
         
         private static readonly bool HARDCODED_ADMIN = true;
 
+
+        
+
+
+
         //Method when logging in using an admin account
         public static bool TryAdminLogin(string username, string password, out string error)
         {
@@ -30,6 +35,7 @@ namespace ApexPay
                     Session.Role = "Admin";
                     Session.EmployeeId = 0;
                     Session.DisplayName = "Admin";
+                    Session.AccountName = username;
                     return true;
                 }
                 error = "Invalid admin username or password.";
@@ -64,6 +70,7 @@ namespace ApexPay
                         Session.Role = "Admin";
                         Session.EmployeeId = 0;
                         Session.DisplayName = username;
+                        Session.AccountName = username;
                         return true;
                     }
                 }
@@ -74,6 +81,15 @@ namespace ApexPay
                 return false;
             }
         }
+
+
+
+
+
+
+
+
+
 
         //logging in when using an employee account
         public static bool TryEmployeeLogin(string username, string password, out string error)
@@ -118,6 +134,7 @@ namespace ApexPay
                         Session.Role = isAdmin ? "Admin" : "Employee";
                         Session.EmployeeId = id;
                         Session.DisplayName = name;
+                        Session.AccountName = username;
                         return true;
                     }
                 }
@@ -127,6 +144,9 @@ namespace ApexPay
                 error = "Employee login failed: " + ex.Message;
                 return false;
             }
+
         }
+
+
     }
 }

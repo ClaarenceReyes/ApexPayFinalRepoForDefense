@@ -10,20 +10,62 @@ namespace ApexPay
         // EMPLOYEE FILES OT
         public static int AddOvertime(int employeeId, DateTime otDate, decimal hours, string reason)
         {
-            string sql = "INSERT INTO overtime (employee_id, ot_date, hours, reason, status) " +
-                         "VALUES (@empId, @date, @hours, @reason, 'Pending');";
+            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+
+            if (otDate.Date > DateTime.Today)
+                throw new ArgumentOutOfRangeException(nameof(otDate), "Overtime date cannot be in the future.");
+            if (hours <= 0 || hours > 24)
+                throw new ArgumentOutOfRangeException(nameof(hours), "Overtime hours must be greater than zero and no more than 24.");
+            if (string.IsNullOrWhiteSpace(reason))
+                throw new ArgumentException("A reason is required for an overtime request.", nameof(reason));
+
+            const string dailyHoursSql =
+                "SELECT COALESCE(SUM(hours), 0) FROM overtime " +
+                "WHERE employee_id = @empId AND ot_date = @date " +
+                "AND status IN ('Pending', 'Approved', 'Processed');";
+            const string insertSql =
+                "INSERT INTO overtime (employee_id, ot_date, hours, reason, status) " +
+                "VALUES (@empId, @date, @hours, @reason, 'Pending');";
 
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
-                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
-                    cmd.Parameters.Add(new NpgsqlParameter("date", NpgsqlDbType.Date) { Value = otDate.Date });
-                    cmd.Parameters.Add(new NpgsqlParameter("hours", NpgsqlDbType.Numeric) { Value = hours });
-                    cmd.Parameters.Add(new NpgsqlParameter("reason", NpgsqlDbType.Text) { Value = reason });
                     conn.Open();
-                    return cmd.ExecuteNonQuery();
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        using (var lockEmployee = new NpgsqlCommand(
+                            "SELECT id FROM employee WHERE id = @empId FOR UPDATE;", conn, transaction))
+                        {
+                            lockEmployee.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                            if (lockEmployee.ExecuteScalar() == null)
+                                throw new InvalidOperationException("The employee record does not exist.");
+                        }
+
+                        decimal existingHours;
+                        using (var hoursCommand = new NpgsqlCommand(dailyHoursSql, conn, transaction))
+                        {
+                            hoursCommand.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                            hoursCommand.Parameters.Add(new NpgsqlParameter("date", NpgsqlDbType.Date) { Value = otDate.Date });
+                            existingHours = Convert.ToDecimal(hoursCommand.ExecuteScalar());
+                        }
+
+                        if (existingHours + hours > 24m)
+                            throw new ArgumentOutOfRangeException(nameof(hours), "Total overtime requests for this date cannot exceed 24 hours.");
+
+                        int inserted;
+                        using (var command = new NpgsqlCommand(insertSql, conn, transaction))
+                        {
+                            command.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
+                            command.Parameters.Add(new NpgsqlParameter("date", NpgsqlDbType.Date) { Value = otDate.Date });
+                            command.Parameters.Add(new NpgsqlParameter("hours", NpgsqlDbType.Numeric) { Value = hours });
+                            command.Parameters.Add(new NpgsqlParameter("reason", NpgsqlDbType.Text) { Value = reason.Trim() });
+                            inserted = command.ExecuteNonQuery();
+                        }
+
+                        transaction.Commit();
+                        return inserted;
+                    }
                 }
             }
             catch (Exception ex)
@@ -35,6 +77,13 @@ namespace ApexPay
         // ADMIN APPROVES/REJECTS OT 
         public static int ReviewOvertime(int otId, string newStatus)
         {
+            AuthorizationHelper.RequireAdmin();
+
+            if (newStatus != "Approved" && newStatus != "Rejected")
+                throw new ArgumentException(
+                    "Status must be Approved or Rejected.",
+                    nameof(newStatus));
+
             string sql = "UPDATE overtime SET status = @status WHERE id = @id AND status = 'Pending';";
 
             try
@@ -57,10 +106,12 @@ namespace ApexPay
         // ADMIN SEES ALL OTs 
         public static DataTable GetAllOvertime()
         {
+            AuthorizationHelper.RequireAdmin();
+
             var dt = new DataTable();
             string sql = "SELECT o.id, o.employee_id, " +
                          "CONCAT(e.first_name, ' ', COALESCE(e.middle_initial || '. ', ''), e.last_name) AS employee_name, " +
-                         "o.ot_date, o.hours, o.reason, o.status " +
+                         "o.ot_date, o.hours, o.reason, o.status, o.payroll_paycheck_id " +
                          "FROM overtime o JOIN employee e ON e.id = o.employee_id " +
                          "ORDER BY o.ot_date DESC;";
 
@@ -83,8 +134,10 @@ namespace ApexPay
         //  EMPLOYEE SEES THEIR OWN OTs 
         public static DataTable GetOvertimeByEmployee(int employeeId)
         {
+            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+
             var dt = new DataTable();
-            string sql = "SELECT id, ot_date, hours, reason, status FROM overtime " +
+            string sql = "SELECT id, ot_date, hours, reason, status, payroll_paycheck_id FROM overtime " +
                          "WHERE employee_id = @empId ORDER BY ot_date DESC;";
             try
             {
@@ -103,64 +156,5 @@ namespace ApexPay
             }
         }
 
-        //  PAYROLL PREVIEWS APPROVED OT FOR THE SELECTED MONTH 
-        public static decimal GetApprovedOvertimeHours(int employeeId, DateTime periodStart)
-        {
-            DateTime monthStart = new DateTime(periodStart.Year, periodStart.Month, 1);
-            DateTime nextMonth = monthStart.AddMonths(1);
-            string sql = "SELECT COALESCE(SUM(hours), 0) FROM overtime " +
-                         "WHERE employee_id = @empId AND status = 'Approved' " +
-                         "AND ot_date >= @monthStart AND ot_date < @nextMonth;";
-
-            try
-            {
-                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
-                using (var cmd = new NpgsqlCommand(sql, conn))
-                {
-                    cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer) { Value = employeeId });
-                    cmd.Parameters.Add(new NpgsqlParameter("monthStart", NpgsqlDbType.Date) { Value = monthStart });
-                    cmd.Parameters.Add(new NpgsqlParameter("nextMonth", NpgsqlDbType.Date) { Value = nextMonth });
-                    conn.Open();
-                    return Convert.ToDecimal(cmd.ExecuteScalar());
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new DataAccessException("Could not load overtime hours.", ex);
-            }
-        }
-
-        //  PAYROLL MARKS APPROVED OT AS PROCESSED AFTER PAYCHECK IS ISSUED
-        public static int MarkApprovedOvertimeAsProcessed(int employeeId, DateTime periodStart)
-        {
-            DateTime monthStart = new DateTime(periodStart.Year, periodStart.Month, 1);
-            DateTime nextMonth = monthStart.AddMonths(1);
-
-            string sql =
-                "UPDATE overtime SET status = 'Processed' " +
-                "WHERE employee_id = @empId AND status = 'Approved' " +
-                "AND ot_date >= @monthStart AND ot_date < @nextMonth;";
-
-            try
-            {
-                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
-                using (var cmd = new NpgsqlCommand(sql, conn))
-                {
-                    cmd.Parameters.Add(new NpgsqlParameter("empId", NpgsqlDbType.Integer)
-                    { Value = employeeId });
-                    cmd.Parameters.Add(new NpgsqlParameter("monthStart", NpgsqlDbType.Date)
-                    { Value = monthStart });
-                    cmd.Parameters.Add(new NpgsqlParameter("nextMonth", NpgsqlDbType.Date)
-                    { Value = nextMonth });
-
-                    conn.Open();
-                    return cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new DataAccessException("Could not update overtime status.", ex);
-            }
-        }
     }
 }

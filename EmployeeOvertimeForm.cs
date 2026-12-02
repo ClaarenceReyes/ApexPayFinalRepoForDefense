@@ -33,6 +33,8 @@ namespace ApexPay
             {
                 dgvMyOvertime.DataSource = OvertimeDatabaseHelper.GetOvertimeByEmployee(Session.EmployeeId);
                 if (dgvMyOvertime.Columns["id"] != null) dgvMyOvertime.Columns["id"].Visible = false;
+                if (dgvMyOvertime.Columns["payroll_paycheck_id"] != null)
+                    dgvMyOvertime.Columns["payroll_paycheck_id"].HeaderText = "Processed Paycheck ID";
             }
             catch (DataAccessException ex)
             {
@@ -94,7 +96,7 @@ namespace ApexPay
             catch (DataAccessException ex)
             {
                 MessageBox.Show(
-                    ex.Message,
+                    ex.InnerException?.Message ?? ex.Message,
                     "Overtime submission failed",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);

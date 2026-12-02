@@ -1,0 +1,100 @@
+
+CREATE TABLE employee
+(
+	id SERIAL PRIMARY KEY,
+	age INTEGER NOT NULL,
+	gender TEXT NOT NULL,
+	birthday DATE NOT NULL,
+	maritalstatus TEXT NOT NULL,
+	accountname TEXT NOT NULL UNIQUE,
+	password TEXT NOT NULL,
+	position TEXT NOT NULL,
+	email TEXT NOT NULL UNIQUE,
+	is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+	salary NUMERIC(10, 2) NOT NULL DEFAULT 0,
+	first_name TEXT,
+	middle_initial TEXT,
+	last_name TEXT
+);
+
+CREATE TABLE admin
+(
+	id SERIAL PRIMARY KEY,
+	username TEXT NOT NULL UNIQUE,
+	password TEXT NOT NULL
+);
+
+CREATE TABLE attendance
+(
+	id BIGSERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	attendance_date DATE NOT NULL,
+	time_in TIMESTAMP,
+	time_out TIMESTAMP,
+	status TEXT NOT NULL DEFAULT 'Present'
+);
+
+CREATE TABLE leave_request
+(
+	id SERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	leave_type TEXT NOT NULL,
+	start_date DATE NOT NULL,
+	end_date DATE NOT NULL,
+	reason TEXT NOT NULL,
+	status TEXT NOT NULL DEFAULT 'Pending',
+	reviewed_by INTEGER REFERENCES employee(id) ON DELETE SET NULL,
+	reviewed_at TIMESTAMP,
+	created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+	CHECK (end_date >= start_date),
+	CHECK (status IN ('Pending', 'Approved', 'Rejected'))
+);
+
+CREATE TABLE paycheck
+(
+	id SERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	pay_period TEXT NOT NULL,
+	basic_salary NUMERIC(12, 2) NOT NULL,
+	allowance NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	overtime_hours NUMERIC(6, 2) NOT NULL DEFAULT 0,
+	overtime_pay NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	gross_salary NUMERIC(12, 2) NOT NULL,
+	sss NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	philhealth NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	pagibig NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	tax NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	total_deductions NUMERIC(12, 2) NOT NULL,
+	net_pay NUMERIC(12, 2) NOT NULL,
+	status TEXT NOT NULL DEFAULT 'Pending',
+	issued_by INTEGER,
+	issued_at TIMESTAMP NOT NULL DEFAULT NOW(),
+	paid_at TIMESTAMP,
+	sss_percent NUMERIC(5, 2) DEFAULT 5.00,
+	philhealth_percent NUMERIC(5, 2) DEFAULT 2.50,
+	pagibig_percent NUMERIC(5, 2) DEFAULT 2.00,
+	manual_deductions NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	attendance_deduction NUMERIC(12, 2) NOT NULL DEFAULT 0,
+	attendance_days INTEGER NOT NULL DEFAULT 0,
+	missed_workdays INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE overtime
+(
+	id SERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	ot_date DATE NOT NULL,
+	hours NUMERIC(6, 2) NOT NULL CHECK (hours > 0 AND hours <= 24),
+	reason TEXT NOT NULL,
+	status TEXT NOT NULL DEFAULT 'Pending'
+		CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Processed'))
+);
+
+-- Feature migrations. Their order follows the application's documented prerequisites.
+\ir ManualPayrollSchema.sql
+\ir PayrollAttendanceReconciliation.sql
+\ir OvertimePayrollIntegration.sql
+\ir PayrollWorkflowRules.sql
+\ir SessionAuditSchema.sql
+
+\echo ApexPay fresh database setup completed successfully.

@@ -25,7 +25,9 @@
             txtPagIbig = new TextBox();
             lblPagIbigPercent = new Label();
             lblOtherLabel = new Label();
-            txtOtherAmount = new TextBox();
+            txtManualDeductionPercent = new TextBox();
+            lblManualPercent = new Label();
+            lblManualRateHint = new Label();
             btnApply = new Button();
             btnClose = new Button();
             SuspendLayout();
@@ -38,7 +40,7 @@
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(213, 30);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "Manual Deductions";
+            lblTitle.Text = "Payroll Deductions";
             // 
             // lblEmployeeLabel
             // 
@@ -66,18 +68,21 @@
             lblSSSLabel.Name = "lblSSSLabel";
             lblSSSLabel.Size = new Size(54, 15);
             lblSSSLabel.TabIndex = 3;
-            lblSSSLabel.Text = "SSS Rate:";
+            lblSSSLabel.Text = "SSS contribution:";
             // 
             // txtSSS
             // 
             txtSSS.Location = new Point(150, 110);
             txtSSS.Name = "txtSSS";
+            txtSSS.ReadOnly = true;
             txtSSS.Size = new Size(100, 23);
             txtSSS.TabIndex = 4;
+            txtSSS.TabStop = false;
             // 
             // lblSSSPercent
             // 
             lblSSSPercent.AutoSize = true;
+            lblSSSPercent.Visible = false;
             lblSSSPercent.Location = new Point(260, 113);
             lblSSSPercent.Name = "lblSSSPercent";
             lblSSSPercent.Size = new Size(17, 15);
@@ -91,18 +96,21 @@
             lblPhilHealthLabel.Name = "lblPhilHealthLabel";
             lblPhilHealthLabel.Size = new Size(91, 15);
             lblPhilHealthLabel.TabIndex = 6;
-            lblPhilHealthLabel.Text = "PhilHealth Rate:";
+            lblPhilHealthLabel.Text = "PhilHealth contribution:";
             // 
             // txtPhilHealth
             // 
             txtPhilHealth.Location = new Point(150, 150);
             txtPhilHealth.Name = "txtPhilHealth";
+            txtPhilHealth.ReadOnly = true;
             txtPhilHealth.Size = new Size(100, 23);
             txtPhilHealth.TabIndex = 7;
+            txtPhilHealth.TabStop = false;
             // 
             // lblPhilHealthPercent
             // 
             lblPhilHealthPercent.AutoSize = true;
+            lblPhilHealthPercent.Visible = false;
             lblPhilHealthPercent.Location = new Point(260, 153);
             lblPhilHealthPercent.Name = "lblPhilHealthPercent";
             lblPhilHealthPercent.Size = new Size(17, 15);
@@ -116,18 +124,21 @@
             lblPagIbigLabel.Name = "lblPagIbigLabel";
             lblPagIbigLabel.Size = new Size(82, 15);
             lblPagIbigLabel.TabIndex = 9;
-            lblPagIbigLabel.Text = "Pag-IBIG Rate:";
+            lblPagIbigLabel.Text = "Pag-IBIG contribution:";
             // 
             // txtPagIbig
             // 
             txtPagIbig.Location = new Point(150, 190);
             txtPagIbig.Name = "txtPagIbig";
+            txtPagIbig.ReadOnly = true;
             txtPagIbig.Size = new Size(100, 23);
             txtPagIbig.TabIndex = 10;
+            txtPagIbig.TabStop = false;
             // 
             // lblPagIbigPercent
             // 
             lblPagIbigPercent.AutoSize = true;
+            lblPagIbigPercent.Visible = false;
             lblPagIbigPercent.Location = new Point(260, 193);
             lblPagIbigPercent.Name = "lblPagIbigPercent";
             lblPagIbigPercent.Size = new Size(17, 15);
@@ -141,21 +152,40 @@
             lblOtherLabel.Name = "lblOtherLabel";
             lblOtherLabel.Size = new Size(103, 15);
             lblOtherLabel.TabIndex = 12;
-            lblOtherLabel.Text = "Other Deductions:";
+            lblOtherLabel.Text = "Manual rate:";
             // 
-            // txtOtherAmount
+            // txtManualDeductionPercent
             // 
-            txtOtherAmount.Location = new Point(150, 230);
-            txtOtherAmount.Name = "txtOtherAmount";
-            txtOtherAmount.PlaceholderText = "0.00";
-            txtOtherAmount.Size = new Size(100, 23);
-            txtOtherAmount.TabIndex = 13;
+            txtManualDeductionPercent.Location = new Point(150, 230);
+            txtManualDeductionPercent.Name = "txtManualDeductionPercent";
+            txtManualDeductionPercent.PlaceholderText = "0.00";
+            txtManualDeductionPercent.Size = new Size(100, 23);
+            txtManualDeductionPercent.TabIndex = 13;
+            // 
+            // lblManualPercent
+            // 
+            lblManualPercent.AutoSize = true;
+            lblManualPercent.Location = new Point(260, 233);
+            lblManualPercent.Name = "lblManualPercent";
+            lblManualPercent.Size = new Size(17, 15);
+            lblManualPercent.TabIndex = 16;
+            lblManualPercent.Text = "%";
+            // 
+            // lblManualRateHint
+            // 
+            lblManualRateHint.AutoSize = true;
+            lblManualRateHint.ForeColor = Color.DimGray;
+            lblManualRateHint.Location = new Point(20, 258);
+            lblManualRateHint.Name = "lblManualRateHint";
+            lblManualRateHint.Size = new Size(145, 15);
+            lblManualRateHint.TabIndex = 17;
+            lblManualRateHint.Text = "Percentage of basic salary";
             // 
             // btnApply
             // 
             btnApply.BackColor = Color.Chartreuse;
             btnApply.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnApply.Location = new Point(20, 280);
+            btnApply.Location = new Point(20, 295);
             btnApply.Name = "btnApply";
             btnApply.Size = new Size(150, 40);
             btnApply.TabIndex = 14;
@@ -166,7 +196,7 @@
             // btnClose
             // 
             btnClose.Font = new Font("Segoe UI", 10F);
-            btnClose.Location = new Point(180, 280);
+            btnClose.Location = new Point(180, 295);
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(100, 40);
             btnClose.TabIndex = 15;
@@ -177,7 +207,7 @@
             // DeductionForm
             // 
             BackColor = SystemColors.Info;
-            ClientSize = new Size(320, 350);
+            ClientSize = new Size(320, 355);
             Controls.Add(lblTitle);
             Controls.Add(lblEmployeeLabel);
             Controls.Add(lblEmployeeValue);
@@ -191,7 +221,9 @@
             Controls.Add(txtPagIbig);
             Controls.Add(lblPagIbigPercent);
             Controls.Add(lblOtherLabel);
-            Controls.Add(txtOtherAmount);
+            Controls.Add(txtManualDeductionPercent);
+            Controls.Add(lblManualPercent);
+            Controls.Add(lblManualRateHint);
             Controls.Add(btnApply);
             Controls.Add(btnClose);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -217,7 +249,9 @@
         public System.Windows.Forms.TextBox txtPagIbig;
         private System.Windows.Forms.Label lblPagIbigPercent;
         private System.Windows.Forms.Label lblOtherLabel;
-        public System.Windows.Forms.TextBox txtOtherAmount;
+        public System.Windows.Forms.TextBox txtManualDeductionPercent;
+        private System.Windows.Forms.Label lblManualPercent;
+        private System.Windows.Forms.Label lblManualRateHint;
         private System.Windows.Forms.Button btnApply;
         private System.Windows.Forms.Button btnClose;
     }

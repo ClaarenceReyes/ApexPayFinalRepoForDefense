@@ -1,0 +1,114 @@
+\set ON_ERROR_STOP on
+
+
+CREATE DATABASE apexpay;
+\connect apexpay
+
+
+CREATE TABLE employee
+(
+	id SERIAL PRIMARY KEY,
+	first_name TEXT NOT NULL,
+	middle_initial TEXT NOT NULL DEFAULT '',
+	last_name TEXT NOT NULL,
+	age INTEGER NOT NULL CHECK (age >= 0),
+	gender TEXT NOT NULL,
+	birthday DATE NOT NULL,
+	maritalstatus TEXT NOT NULL,
+	accountname TEXT NOT NULL UNIQUE,
+	password TEXT NOT NULL,
+	position TEXT NOT NULL,
+	email TEXT NOT NULL,
+	salary NUMERIC(12, 2) NOT NULL CHECK (salary >= 0),
+	is_admin BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE admin
+(
+	id SERIAL PRIMARY KEY,
+	username TEXT NOT NULL UNIQUE,
+	password TEXT NOT NULL
+);
+
+CREATE TABLE attendance
+(
+	id BIGSERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	attendance_date DATE NOT NULL,
+	time_in TIMESTAMP,
+	time_out TIMESTAMP,
+	status TEXT NOT NULL DEFAULT 'Present'
+);
+CREATE INDEX ix_attendance_employee_date
+	ON attendance(employee_id, attendance_date);
+
+CREATE TABLE leave_request
+(
+	id SERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	leave_type TEXT NOT NULL,
+	start_date DATE NOT NULL,
+	end_date DATE NOT NULL,
+	reason TEXT NOT NULL,
+	status TEXT NOT NULL DEFAULT 'Pending',
+	created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+	reviewed_by INTEGER REFERENCES employee(id) ON DELETE SET NULL,
+	reviewed_at TIMESTAMPTZ,
+	CHECK (end_date >= start_date),
+	CHECK (status IN ('Pending', 'Approved', 'Rejected'))
+);
+CREATE INDEX ix_leave_request_employee_dates
+	ON leave_request(employee_id, start_date, end_date);
+
+CREATE TABLE paycheck
+(
+	id SERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE RESTRICT,
+	pay_period TEXT NOT NULL,
+	basic_salary NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (basic_salary >= 0),
+	allowance NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (allowance >= 0),
+	overtime_hours NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (overtime_hours >= 0),
+	overtime_pay NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (overtime_pay >= 0),
+	gross_salary NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (gross_salary >= 0),
+	sss NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (sss >= 0),
+	philhealth NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (philhealth >= 0),
+	pagibig NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (pagibig >= 0),
+	tax NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (tax >= 0),
+	manual_deductions NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (manual_deductions >= 0),
+	attendance_deduction NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (attendance_deduction >= 0),
+	attendance_days INTEGER NOT NULL DEFAULT 0 CHECK (attendance_days >= 0),
+	missed_workdays INTEGER NOT NULL DEFAULT 0 CHECK (missed_workdays >= 0),
+	total_deductions NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (total_deductions >= 0),
+	net_pay NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (net_pay >= 0),
+	status TEXT NOT NULL DEFAULT 'Pending',
+	issued_by INTEGER NOT NULL REFERENCES employee(id) ON DELETE RESTRICT,
+	issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+	paid_at TIMESTAMPTZ,
+	sss_percent NUMERIC(7, 4) NOT NULL DEFAULT 0 CHECK (sss_percent >= 0 AND sss_percent <= 100),
+	philhealth_percent NUMERIC(7, 4) NOT NULL DEFAULT 0 CHECK (philhealth_percent >= 0 AND philhealth_percent <= 100),
+	pagibig_percent NUMERIC(7, 4) NOT NULL DEFAULT 0 CHECK (pagibig_percent >= 0 AND pagibig_percent <= 100)
+);
+CREATE INDEX ix_paycheck_employee_issued_at
+	ON paycheck(employee_id, issued_at DESC);
+
+CREATE TABLE overtime
+(
+	id SERIAL PRIMARY KEY,
+	employee_id INTEGER NOT NULL REFERENCES employee(id) ON DELETE CASCADE,
+	ot_date DATE NOT NULL,
+	hours NUMERIC(5, 2) NOT NULL CHECK (hours > 0 AND hours <= 24),
+	reason TEXT NOT NULL,
+	status TEXT NOT NULL DEFAULT 'Pending',
+	CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Processed'))
+);
+CREATE INDEX ix_overtime_employee_date
+	ON overtime(employee_id, ot_date);
+
+-- Feature migrations. Keep these files beside this script.
+\ir ManualPayrollSchema.sql
+\ir PayrollAttendanceReconciliation.sql
+\ir OvertimePayrollIntegration.sql
+\ir PayrollWorkflowRules.sql
+\ir SessionAuditSchema.sql
+
+

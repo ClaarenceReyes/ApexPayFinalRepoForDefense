@@ -14,6 +14,7 @@ namespace ApexPay
         //method for getting all the employee record from the database
         public static DataTable GetEmployees()
         {
+            AuthorizationHelper.RequireAdmin();
             var dt = new DataTable();
             string sql =
                 "SELECT id, CONCAT(first_name, ' ', COALESCE(middle_initial || '. ', ''), last_name) AS name, " +
@@ -36,11 +37,143 @@ namespace ApexPay
             }
         }
 
+        public static string GetOwnAccountName()
+        {
+            AuthorizationHelper.RequireEmployeeOwner(Session.EmployeeId);
+
+            const string sql = "SELECT accountname FROM employee WHERE id = @id;";
+
+            try
+            {
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer)
+                    {
+                        Value = Session.EmployeeId
+                    });
+                    conn.Open();
+                    object? result = cmd.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                        throw new InvalidOperationException("The employee account was not found.");
+
+                    return Convert.ToString(result) ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException("Could not load account settings.", ex);
+            }
+        }
+
+        public static int UpdateOwnAccountCredentials(
+            string currentPassword,
+            string newAccountName,
+            string newPassword)
+        {
+            AuthorizationHelper.RequireEmployeeOwner(Session.EmployeeId);
+
+            if (string.IsNullOrWhiteSpace(currentPassword))
+                throw new ArgumentException("Current password is required.", nameof(currentPassword));
+            if (string.IsNullOrWhiteSpace(newAccountName))
+                throw new ArgumentException("Account name cannot be blank.", nameof(newAccountName));
+            if (!string.IsNullOrEmpty(newPassword) && newPassword.Length < 8)
+                throw new ArgumentException("The new password must be at least 8 characters long.", nameof(newPassword));
+
+            bool changePassword = !string.IsNullOrEmpty(newPassword);
+            string? newPasswordHash = changePassword
+                ? BCrypt.Net.BCrypt.HashPassword(newPassword, workFactor: 12)
+                : null;
+
+            try
+            {
+                using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
+                {
+                    conn.Open();
+
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        const string readSql =
+                            "SELECT accountname, password FROM employee WHERE id = @id FOR UPDATE;";
+                        string existingAccountName;
+                        string existingPasswordHash;
+
+                        using (var readCmd = new NpgsqlCommand(readSql, conn, transaction))
+                        {
+                            readCmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer)
+                            {
+                                Value = Session.EmployeeId
+                            });
+
+                            using (var reader = readCmd.ExecuteReader())
+                            {
+                                if (!reader.Read())
+                                    throw new InvalidOperationException("The employee account was not found.");
+
+                                existingAccountName = reader.GetString(0);
+                                existingPasswordHash = reader.GetString(1);
+                            }
+                        }
+
+                        if (!BCrypt.Net.BCrypt.Verify(currentPassword, existingPasswordHash))
+                            throw new UnauthorizedAccessException("The current password is incorrect.");
+
+                        if (string.Equals(existingAccountName, newAccountName, StringComparison.Ordinal) &&
+                            !changePassword)
+                        {
+                            throw new ArgumentException("Make at least one account change before saving.");
+                        }
+
+                        string updateSql = changePassword
+                            ? "UPDATE employee SET accountname = @accountname, password = @password WHERE id = @id;"
+                            : "UPDATE employee SET accountname = @accountname WHERE id = @id;";
+
+                        using (var updateCmd = new NpgsqlCommand(updateSql, conn, transaction))
+                        {
+                            updateCmd.Parameters.Add(new NpgsqlParameter("accountname", NpgsqlDbType.Text)
+                            {
+                                Value = newAccountName
+                            });
+                            updateCmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer)
+                            {
+                                Value = Session.EmployeeId
+                            });
+
+                            if (changePassword)
+                            {
+                                updateCmd.Parameters.Add(new NpgsqlParameter("password", NpgsqlDbType.Text)
+                                {
+                                    Value = newPasswordHash!
+                                });
+                            }
+
+                            int rowsUpdated = updateCmd.ExecuteNonQuery();
+                            transaction.Commit();
+                            return rowsUpdated;
+                        }
+                    }
+                }
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw;
+            }
+            catch (ArgumentException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException("Could not update account settings.", ex);
+            }
+        }
 
 
         // method for inserting an employee record into the database with password hashing
         public static int InsertEmployee(EmployeeRecord record, string plainPassword)
         {
+                AuthorizationHelper.RequireAdmin();
             if (string.IsNullOrWhiteSpace(plainPassword))
                 throw new ArgumentException("Password is required.", nameof(plainPassword));
 
@@ -71,9 +204,12 @@ namespace ApexPay
 
 
 
+
         //method for updating an employee record in the database with optional password hashing
         public static int UpdateEmployee(EmployeeRecord record, string newPlainPassword)
         {
+
+            AuthorizationHelper.RequireAdmin();
             // Determine if the password should be changed based on whether a new password is provided
             bool changePassword = !string.IsNullOrWhiteSpace(newPlainPassword);
 
@@ -129,8 +265,10 @@ namespace ApexPay
 
 
 
+
         public static int DeleteEmployee(int id)
         {
+            AuthorizationHelper.RequireAdmin();
             string sql = "DELETE FROM " + TableName + " WHERE id=@id;";
             try
             {
@@ -149,8 +287,10 @@ namespace ApexPay
         }
 
 
+
         public static bool IsAdmin(int employeeId)
         {
+            AuthorizationHelper.RequireAdmin();
             string sql = "SELECT is_admin FROM " + TableName + " WHERE id=@id;";
             try
             {
@@ -170,8 +310,10 @@ namespace ApexPay
         }
 
 
+
         public static int SetAdminStatus(int employeeId, bool isAdmin)
         {
+            AuthorizationHelper.RequireAdmin();
             string sql = "UPDATE " + TableName + " SET is_admin=@flag WHERE id=@id;";
             try
             {
@@ -189,6 +331,10 @@ namespace ApexPay
                 throw new DataAccessException("Could not change admin status.", ex);
             }
         }
+
+
+
+
 
         
         private static void AddEmployeeParams(NpgsqlCommand cmd, EmployeeRecord record)

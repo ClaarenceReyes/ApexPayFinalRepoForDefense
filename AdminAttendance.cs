@@ -1,20 +1,18 @@
 ﻿using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace ApexPay
 {
     public partial class AdminAttendance : Form
     {
-        private readonly ComboBox employeeSelector = new ComboBox();
-
         public AdminAttendance()
         {
             InitializeComponent();
             Load += AdminAttendance_Load;
             update.Click += Update_Click;
             delete.Click += Delete_Click;
+            correctionRequestsButton.Click += CorrectionRequestsButton_Click;
         }
 
         private void AdminAttendance_Load(object sender, EventArgs e)
@@ -30,18 +28,6 @@ namespace ApexPay
                 Close();
                 return;
             }
-
-            employeeSelector.Location = new Point(12, 620);
-            employeeSelector.Size = new Size(250, 25);
-            employeeSelector.DropDownStyle = ComboBoxStyle.DropDownList;
-            employeeSelector.Enabled = false;
-            Controls.Add(employeeSelector);
-
-            dataGridView1.ReadOnly = true;
-            dataGridView1.AllowUserToAddRows = false;
-            dataGridView1.AllowUserToDeleteRows = false;
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
             // Don't make another database request if employee loading already failed.
             if (LoadEmployees())
@@ -64,6 +50,7 @@ namespace ApexPay
                 employeeSelector.DataSource = employees;
                 employeeSelector.DisplayMember = "DisplayName";
                 employeeSelector.ValueMember = "id";
+                correctionRequestsButton.Enabled = true;
 
                 if (Session.EmployeeId != 0)
                 {
@@ -90,6 +77,13 @@ namespace ApexPay
                 ShowDatabaseError("Could not load employees.", ex);
                 return false;
             }
+        }
+
+        private void CorrectionRequestsButton_Click(object? sender, EventArgs e)
+        {
+            using (var form = new AttendancePunchCorrectionReviewForm())
+                form.ShowDialog(this);
+            LoadAttendance();
         }
 
         private void LoadAttendance()

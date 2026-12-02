@@ -15,105 +15,138 @@
 
         private void InitializeComponent()
         {
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.lblSubtitle = new System.Windows.Forms.Label();
-
-            this.lblDate = new System.Windows.Forms.Label();
-            this.dtpDate = new System.Windows.Forms.DateTimePicker();
-            this.lblHours = new System.Windows.Forms.Label();
-            this.txtHours = new System.Windows.Forms.TextBox();
-            this.lblReason = new System.Windows.Forms.Label();
-            this.txtReason = new System.Windows.Forms.TextBox();
-            this.btnFileOT = new System.Windows.Forms.Button();
-
-            this.dgvMyOvertime = new System.Windows.Forms.DataGridView();
-
-            ((System.ComponentModel.ISupportInitialize)(this.dgvMyOvertime)).BeginInit();
-            this.SuspendLayout();
-
+            lblTitle = new Label();
+            lblSubtitle = new Label();
+            lblDate = new Label();
+            dtpDate = new DateTimePicker();
+            lblHours = new Label();
+            txtHours = new TextBox();
+            lblReason = new Label();
+            txtReason = new TextBox();
+            btnFileOT = new Button();
+            dgvMyOvertime = new DataGridView();
+            ((System.ComponentModel.ISupportInitialize)dgvMyOvertime).BeginInit();
+            SuspendLayout();
+            // 
             // lblTitle
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.Location = new System.Drawing.Point(20, 20);
-            this.lblTitle.Text = "My Overtime";
-
+            // 
+            lblTitle.AutoSize = true;
+            lblTitle.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            lblTitle.Location = new Point(20, 20);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(163, 32);
+            lblTitle.TabIndex = 0;
+            lblTitle.Text = "My Overtime";
+            // 
             // lblSubtitle
-            this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lblSubtitle.ForeColor = System.Drawing.Color.Gray;
-            this.lblSubtitle.Location = new System.Drawing.Point(24, 55);
-            this.lblSubtitle.Text = "File your overtime hours for approval";
-
+            // 
+            lblSubtitle.AutoSize = true;
+            lblSubtitle.Font = new Font("Segoe UI", 10F);
+            lblSubtitle.ForeColor = Color.Gray;
+            lblSubtitle.Location = new Point(24, 55);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Size = new Size(236, 19);
+            lblSubtitle.TabIndex = 1;
+            lblSubtitle.Text = "File your overtime hours for approval";
+            // 
             // lblDate
-            this.lblDate.AutoSize = true;
-            this.lblDate.Location = new System.Drawing.Point(24, 100);
-            this.lblDate.Text = "Date";
-
+            // 
+            lblDate.AutoSize = true;
+            lblDate.Location = new Point(24, 100);
+            lblDate.Name = "lblDate";
+            lblDate.Size = new Size(31, 15);
+            lblDate.TabIndex = 2;
+            lblDate.Text = "Date";
+            // 
             // dtpDate
-            this.dtpDate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpDate.Location = new System.Drawing.Point(24, 120);
-            this.dtpDate.Size = new System.Drawing.Size(150, 23);
-
+            // 
+            dtpDate.Format = DateTimePickerFormat.Short;
+            dtpDate.Location = new Point(24, 120);
+            dtpDate.Name = "dtpDate";
+            dtpDate.Size = new Size(150, 23);
+            dtpDate.TabIndex = 3;
+            // 
             // lblHours
-            this.lblHours.AutoSize = true;
-            this.lblHours.Location = new System.Drawing.Point(200, 100);
-            this.lblHours.Text = "Hours";
-
+            // 
+            lblHours.AutoSize = true;
+            lblHours.Location = new Point(200, 100);
+            lblHours.Name = "lblHours";
+            lblHours.Size = new Size(39, 15);
+            lblHours.TabIndex = 4;
+            lblHours.Text = "Hours";
+            // 
             // txtHours
-            this.txtHours.Location = new System.Drawing.Point(200, 120);
-            this.txtHours.PlaceholderText = "e.g. 2.5";
-            this.txtHours.Size = new System.Drawing.Size(100, 23);
-
+            // 
+            txtHours.Location = new Point(200, 120);
+            txtHours.Name = "txtHours";
+            txtHours.PlaceholderText = "e.g. 2.5";
+            txtHours.Size = new Size(100, 23);
+            txtHours.TabIndex = 5;
+            // 
             // lblReason
-            this.lblReason.AutoSize = true;
-            this.lblReason.Location = new System.Drawing.Point(330, 100);
-            this.lblReason.Text = "Reason / Task";
-
+            // 
+            lblReason.AutoSize = true;
+            lblReason.Location = new Point(330, 100);
+            lblReason.Name = "lblReason";
+            lblReason.Size = new Size(79, 15);
+            lblReason.TabIndex = 6;
+            lblReason.Text = "Reason / Task";
+            // 
             // txtReason
-            this.txtReason.Location = new System.Drawing.Point(330, 120);
-            this.txtReason.Size = new System.Drawing.Size(250, 23);
-
+            // 
+            txtReason.Location = new Point(330, 120);
+            txtReason.Name = "txtReason";
+            txtReason.Size = new Size(250, 23);
+            txtReason.TabIndex = 7;
+            // 
             // btnFileOT
-            this.btnFileOT.BackColor = System.Drawing.Color.Chartreuse;
-            this.btnFileOT.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnFileOT.Location = new System.Drawing.Point(600, 115);
-            this.btnFileOT.Size = new System.Drawing.Size(150, 32);
-            this.btnFileOT.Text = "File Overtime";
-            this.btnFileOT.UseVisualStyleBackColor = false;
-            this.btnFileOT.Click += new System.EventHandler(this.btnFileOT_Click);
-
+            // 
+            btnFileOT.BackColor = Color.Chartreuse;
+            btnFileOT.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnFileOT.Location = new Point(600, 115);
+            btnFileOT.Name = "btnFileOT";
+            btnFileOT.Size = new Size(150, 32);
+            btnFileOT.TabIndex = 8;
+            btnFileOT.Text = "File Overtime";
+            btnFileOT.UseVisualStyleBackColor = false;
+            btnFileOT.Click += btnFileOT_Click;
+            // 
             // dgvMyOvertime
-            this.dgvMyOvertime.AllowUserToAddRows = false;
-            this.dgvMyOvertime.AllowUserToDeleteRows = false;
-            this.dgvMyOvertime.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvMyOvertime.BackgroundColor = System.Drawing.Color.White;
-            this.dgvMyOvertime.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvMyOvertime.Location = new System.Drawing.Point(24, 170);
-            this.dgvMyOvertime.ReadOnly = true;
-            this.dgvMyOvertime.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvMyOvertime.Size = new System.Drawing.Size(1000, 450);
-
+            // 
+            dgvMyOvertime.AllowUserToAddRows = false;
+            dgvMyOvertime.AllowUserToDeleteRows = false;
+            dgvMyOvertime.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvMyOvertime.BackgroundColor = Color.White;
+            dgvMyOvertime.BorderStyle = BorderStyle.None;
+            dgvMyOvertime.Location = new Point(24, 170);
+            dgvMyOvertime.Name = "dgvMyOvertime";
+            dgvMyOvertime.ReadOnly = true;
+            dgvMyOvertime.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvMyOvertime.Size = new Size(1000, 450);
+            dgvMyOvertime.TabIndex = 9;
+            // 
             // EmployeeOvertimeForm
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(1100, 650);
-            this.Controls.Add(this.lblTitle);
-            this.Controls.Add(this.lblSubtitle);
-            this.Controls.Add(this.lblDate);
-            this.Controls.Add(this.dtpDate);
-            this.Controls.Add(this.lblHours);
-            this.Controls.Add(this.txtHours);
-            this.Controls.Add(this.lblReason);
-            this.Controls.Add(this.txtReason);
-            this.Controls.Add(this.btnFileOT);
-            this.Controls.Add(this.dgvMyOvertime);
-            this.Name = "EmployeeOvertimeForm";
-            this.Text = "My Overtime";
-            this.Load += new System.EventHandler(this.EmployeeOvertimeForm_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvMyOvertime)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = SystemColors.Info;
+            ClientSize = new Size(1100, 650);
+            Controls.Add(lblTitle);
+            Controls.Add(lblSubtitle);
+            Controls.Add(lblDate);
+            Controls.Add(dtpDate);
+            Controls.Add(lblHours);
+            Controls.Add(txtHours);
+            Controls.Add(lblReason);
+            Controls.Add(txtReason);
+            Controls.Add(btnFileOT);
+            Controls.Add(dgvMyOvertime);
+            Name = "EmployeeOvertimeForm";
+            Text = "My Overtime";
+            Load += EmployeeOvertimeForm_Load;
+            ((System.ComponentModel.ISupportInitialize)dgvMyOvertime).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         private System.Windows.Forms.Label lblTitle;

@@ -17,116 +17,109 @@
 
         private void InitializeComponent()
         {
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.lblSubtitle = new System.Windows.Forms.Label();
-            this.dgvOvertime = new System.Windows.Forms.DataGridView();
-            this.btnApprove = new System.Windows.Forms.Button();
-            this.btnReject = new System.Windows.Forms.Button();
-            this.btnRefresh = new System.Windows.Forms.Button();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvOvertime)).BeginInit();
-            this.SuspendLayout();
-
+            lblTitle = new Label();
+            lblSubtitle = new Label();
+            dgvOvertime = new DataGridView();
+            btnApprove = new Button();
+            btnReject = new Button();
+            btnRefresh = new Button();
+            ((System.ComponentModel.ISupportInitialize)dgvOvertime).BeginInit();
+            SuspendLayout();
             // 
             // lblTitle
             // 
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.Location = new System.Drawing.Point(20, 20);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(310, 32);
-            this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Overtime Approval";
-
+            lblTitle.AutoSize = true;
+            lblTitle.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            lblTitle.Location = new Point(20, 20);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(232, 32);
+            lblTitle.TabIndex = 0;
+            lblTitle.Text = "Overtime Approval";
             // 
             // lblSubtitle
             // 
-            this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lblSubtitle.ForeColor = System.Drawing.Color.Gray;
-            this.lblSubtitle.Location = new System.Drawing.Point(24, 55);
-            this.lblSubtitle.Name = "lblSubtitle";
-            this.lblSubtitle.Size = new System.Drawing.Size(290, 19);
-            this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "Review and approve employee overtime requests";
-
+            lblSubtitle.AutoSize = true;
+            lblSubtitle.Font = new Font("Segoe UI", 10F);
+            lblSubtitle.ForeColor = Color.Gray;
+            lblSubtitle.Location = new Point(24, 55);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Size = new Size(309, 19);
+            lblSubtitle.TabIndex = 1;
+            lblSubtitle.Text = "Review and approve employee overtime requests";
             // 
             // dgvOvertime
             // 
-            this.dgvOvertime.AllowUserToAddRows = false;
-            this.dgvOvertime.AllowUserToDeleteRows = false;
-            this.dgvOvertime.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvOvertime.BackgroundColor = System.Drawing.Color.White;
-            this.dgvOvertime.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvOvertime.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvOvertime.Location = new System.Drawing.Point(24, 90);
-            this.dgvOvertime.Name = "dgvOvertime";
-            this.dgvOvertime.ReadOnly = true;
-            this.dgvOvertime.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvOvertime.Size = new System.Drawing.Size(1350, 540);
-            this.dgvOvertime.TabIndex = 2;
-            this.dgvOvertime.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvOvertime_CellClick);
-
+            dgvOvertime.AllowUserToAddRows = false;
+            dgvOvertime.AllowUserToDeleteRows = false;
+            dgvOvertime.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvOvertime.BackgroundColor = Color.White;
+            dgvOvertime.BorderStyle = BorderStyle.None;
+            dgvOvertime.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvOvertime.Location = new Point(24, 90);
+            dgvOvertime.Name = "dgvOvertime";
+            dgvOvertime.ReadOnly = true;
+            dgvOvertime.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvOvertime.Size = new Size(1350, 540);
+            dgvOvertime.TabIndex = 2;
+            dgvOvertime.CellClick += dgvOvertime_CellClick;
             // 
             // btnApprove
             // 
-            this.btnApprove.BackColor = System.Drawing.Color.FromArgb(40, 167, 69);
-            this.btnApprove.Enabled = false;
-            this.btnApprove.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.btnApprove.ForeColor = System.Drawing.Color.White;
-            this.btnApprove.Location = new System.Drawing.Point(24, 650);
-            this.btnApprove.Name = "btnApprove";
-            this.btnApprove.Size = new System.Drawing.Size(160, 45);
-            this.btnApprove.TabIndex = 3;
-            this.btnApprove.Text = "Approve";
-            this.btnApprove.UseVisualStyleBackColor = false;
-            this.btnApprove.Click += new System.EventHandler(this.btnApprove_Click);
-
+            btnApprove.BackColor = Color.FromArgb(40, 167, 69);
+            btnApprove.Enabled = false;
+            btnApprove.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnApprove.ForeColor = Color.White;
+            btnApprove.Location = new Point(24, 650);
+            btnApprove.Name = "btnApprove";
+            btnApprove.Size = new Size(160, 45);
+            btnApprove.TabIndex = 3;
+            btnApprove.Text = "Approve";
+            btnApprove.UseVisualStyleBackColor = false;
+            btnApprove.Click += btnApprove_Click;
             // 
             // btnReject
             // 
-            this.btnReject.BackColor = System.Drawing.Color.Red;
-            this.btnReject.Enabled = false;
-            this.btnReject.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.btnReject.ForeColor = System.Drawing.Color.White;
-            this.btnReject.Location = new System.Drawing.Point(200, 650);
-            this.btnReject.Name = "btnReject";
-            this.btnReject.Size = new System.Drawing.Size(160, 45);
-            this.btnReject.TabIndex = 4;
-            this.btnReject.Text = "Reject";
-            this.btnReject.UseVisualStyleBackColor = false;
-            this.btnReject.Click += new System.EventHandler(this.btnReject_Click);
-
+            btnReject.BackColor = Color.Red;
+            btnReject.Enabled = false;
+            btnReject.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnReject.ForeColor = Color.White;
+            btnReject.Location = new Point(200, 650);
+            btnReject.Name = "btnReject";
+            btnReject.Size = new Size(160, 45);
+            btnReject.TabIndex = 4;
+            btnReject.Text = "Reject";
+            btnReject.UseVisualStyleBackColor = false;
+            btnReject.Click += btnReject_Click;
             // 
             // btnRefresh
             // 
-            this.btnRefresh.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.btnRefresh.Location = new System.Drawing.Point(1199, 650);
-            this.btnRefresh.Name = "btnRefresh";
-            this.btnRefresh.Size = new System.Drawing.Size(175, 45);
-            this.btnRefresh.TabIndex = 5;
-            this.btnRefresh.Text = "Refresh List";
-            this.btnRefresh.UseVisualStyleBackColor = true;
-            this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
-
+            btnRefresh.Font = new Font("Segoe UI", 10F);
+            btnRefresh.Location = new Point(1199, 650);
+            btnRefresh.Name = "btnRefresh";
+            btnRefresh.Size = new Size(175, 45);
+            btnRefresh.TabIndex = 5;
+            btnRefresh.Text = "Refresh List";
+            btnRefresh.UseVisualStyleBackColor = true;
+            btnRefresh.Click += btnRefresh_Click;
             // 
             // AdminOvertimeForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(1400, 720);
-            this.Controls.Add(this.btnRefresh);
-            this.Controls.Add(this.btnReject);
-            this.Controls.Add(this.btnApprove);
-            this.Controls.Add(this.dgvOvertime);
-            this.Controls.Add(this.lblSubtitle);
-            this.Controls.Add(this.lblTitle);
-            this.Name = "AdminOvertimeForm";
-            this.Text = "Overtime Approval";
-            this.Load += new System.EventHandler(this.AdminOvertimeForm_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvOvertime)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = SystemColors.Info;
+            ClientSize = new Size(1400, 720);
+            Controls.Add(btnRefresh);
+            Controls.Add(btnReject);
+            Controls.Add(btnApprove);
+            Controls.Add(dgvOvertime);
+            Controls.Add(lblSubtitle);
+            Controls.Add(lblTitle);
+            Name = "AdminOvertimeForm";
+            Text = "Overtime Approval";
+            Load += AdminOvertimeForm_Load;
+            ((System.ComponentModel.ISupportInitialize)dgvOvertime).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion

@@ -32,6 +32,13 @@ namespace ApexPay
                 if (dgvPayslips.Columns["pagibig"] != null) dgvPayslips.Columns["pagibig"].Visible = false;
                 if (dgvPayslips.Columns["tax"] != null) dgvPayslips.Columns["tax"].Visible = false;
                 if (dgvPayslips.Columns["manual_deductions"] != null) dgvPayslips.Columns["manual_deductions"].Visible = false;
+                if (dgvPayslips.Columns["attendance_days"] != null) dgvPayslips.Columns["attendance_days"].Visible = false;
+                if (dgvPayslips.Columns["missed_workdays"] != null) dgvPayslips.Columns["missed_workdays"].Visible = false;
+                if (dgvPayslips.Columns["scheduled_workdays"] != null) dgvPayslips.Columns["scheduled_workdays"].Visible = false;
+                if (dgvPayslips.Columns["complete_attendance_days"] != null) dgvPayslips.Columns["complete_attendance_days"].Visible = false;
+                if (dgvPayslips.Columns["approved_leave_days"] != null) dgvPayslips.Columns["approved_leave_days"].Visible = false;
+                if (dgvPayslips.Columns["absence_days"] != null) dgvPayslips.Columns["absence_days"].Visible = false;
+                if (dgvPayslips.Columns["incomplete_punches"] != null) dgvPayslips.Columns["incomplete_punches"].Visible = false;
             }
             catch (DataAccessException ex)
             {
@@ -48,10 +55,18 @@ namespace ApexPay
 
             if (rowView == null) return;
 
-            using (var detailForm = new PayslipDetailForm())
+            try
             {
-                detailForm.LoadData(rowView.Row);
-                detailForm.ShowDialog(this);
+                using (var detailForm = new PayslipDetailForm())
+                {
+                    detailForm.LoadData(rowView.Row);
+                    detailForm.ShowDialog(this);
+                }
+            }
+            catch (DataAccessException ex)
+            {
+                MessageBox.Show("Could not load payslip details: " + ex.Message,
+                    "Payslip error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
