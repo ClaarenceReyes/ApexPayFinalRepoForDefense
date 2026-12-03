@@ -35,6 +35,7 @@
             maritalStatus = new ComboBox();
             accountName = new TextBox();
             password = new TextBox();
+            showPassword = new CheckBox();
             position = new TextBox();
             email = new TextBox();
             salary = new TextBox();
@@ -220,33 +221,44 @@
             password.TabIndex = 8;
             password.UseSystemPasswordChar = true;
             // 
+            // showPassword
+            // 
+            showPassword.AutoSize = true;
+            showPassword.Location = new Point(24, 358);
+            showPassword.Name = "showPassword";
+            showPassword.Size = new Size(103, 19);
+            showPassword.TabIndex = 9;
+            showPassword.Text = "Show password";
+            showPassword.UseVisualStyleBackColor = true;
+            showPassword.CheckedChanged += showPassword_CheckedChanged;
+            // 
             // position
             // 
             position.Location = new Point(400, 332);
             position.Name = "position";
             position.Size = new Size(350, 23);
-            position.TabIndex = 9;
+            position.TabIndex = 10;
             // 
             // email
             // 
             email.Location = new Point(24, 402);
             email.Name = "email";
             email.Size = new Size(330, 23);
-            email.TabIndex = 10;
+            email.TabIndex = 11;
             // 
             // salary
             // 
             salary.Location = new Point(400, 402);
             salary.Name = "salary";
             salary.Size = new Size(350, 23);
-            salary.TabIndex = 11;
+            salary.TabIndex = 12;
             // 
             // btnSave
             // 
             btnSave.Location = new Point(570, 470);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(85, 32);
-            btnSave.TabIndex = 12;
+            btnSave.TabIndex = 13;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = true;
             btnSave.Click += btnSave_Click;
@@ -257,7 +269,7 @@
             btnCancel.Location = new Point(665, 470);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(85, 32);
-            btnCancel.TabIndex = 13;
+            btnCancel.TabIndex = 14;
             btnCancel.Text = "Cancel";
             btnCancel.UseVisualStyleBackColor = true;
             // 
@@ -290,6 +302,7 @@
             Controls.Add(maritalStatus);
             Controls.Add(accountName);
             Controls.Add(password);
+            Controls.Add(showPassword);
             Controls.Add(position);
             Controls.Add(email);
             Controls.Add(salary);
@@ -343,6 +356,7 @@
         private System.Windows.Forms.ComboBox maritalStatus;
         private System.Windows.Forms.TextBox accountName;
         private System.Windows.Forms.TextBox password;
+        private System.Windows.Forms.CheckBox showPassword;
         private System.Windows.Forms.TextBox position;
         private System.Windows.Forms.TextBox email;
         private System.Windows.Forms.TextBox salary;

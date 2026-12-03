@@ -204,5 +204,10 @@ namespace ApexPay
         {
 
         }
+
+        private void showPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            password.UseSystemPasswordChar = !showPassword.Checked;
+        }
     }
 }
