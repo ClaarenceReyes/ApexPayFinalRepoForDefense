@@ -91,6 +91,7 @@ CREATE TABLE overtime
 );
 
 -- Feature migrations. Their order follows the application's documented prerequisites.
+\ir EmployeeArchive.sql
 \ir ManualPayrollSchema.sql
 \ir PayrollAttendanceReconciliation.sql
 \ir OvertimePayrollIntegration.sql

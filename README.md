@@ -14,6 +14,10 @@ The manual payroll form also reconciles attendance for the selected employee and
 Complete punch counts include valid clock-in/clock-out pairs across the period; **Days Worked** is suggested only from complete punches on scheduled non-holiday workdays, and the administrator can edit it.
 The administrator must confirm review before issuing payroll. Payroll saves the reviewed per-day snapshot and counts with the paycheck; attendance deductions remain manual.
 
+## Employee archive
+
+Before using **Drop** in employee management on an existing database, apply `EmployeeArchive.sql`. Dropping an employee copies the employee record, including its stored password hash, into `employee_archive` and then deletes the active employee in one transaction. The archive records the drop time and administrator employee ID when available. If deletion is blocked by preserved related records such as payroll or punch-correction history, the transaction rolls back and no archive row is created; keep those employee records intact.
+
 Before using payroll attendance reconciliation, apply `PayrollAttendanceReconciliation.sql` after the application's base payroll, leave, and attendance tables exist. Configure a weekly schedule for each employee before issuing a paycheck; no default schedule is assumed. The saved attendance snapshot is shown on the payslip and included in its CSV export.
 
 ## Leave validation and attendance exceptions

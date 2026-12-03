@@ -142,7 +142,7 @@ namespace ApexPay
             // 
             // rootLayout
             // 
-            rootLayout.BackColor = Color.FromArgb(244, 247, 251);
+            rootLayout.BackColor = SystemColors.Info;
             rootLayout.ColumnCount = 1;
             rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             rootLayout.Controls.Add(headerLayout, 0, 0);
@@ -641,22 +641,22 @@ namespace ApexPay
             // dataGridViewTextBoxColumn1
             // 
             dataGridViewTextBoxColumn1.HeaderText = "Description";
-            dataGridViewTextBoxColumn1.Name = "Description";
+            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
             // 
             // dataGridViewTextBoxColumn2
             // 
             dataGridViewTextBoxColumn2.HeaderText = "Amount";
-            dataGridViewTextBoxColumn2.Name = "Amount";
+            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
             // 
             // dataGridViewTextBoxColumn3
             // 
             dataGridViewTextBoxColumn3.HeaderText = "Monthly Rate";
-            dataGridViewTextBoxColumn3.Name = "MonthlyRate";
+            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
             // 
             // dataGridViewTextBoxColumn4
             // 
             dataGridViewTextBoxColumn4.HeaderText = "Daily Rate";
-            dataGridViewTextBoxColumn4.Name = "DailyRate";
+            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
             // 
             // deductionsSection
             // 
@@ -714,17 +714,17 @@ namespace ApexPay
             // dataGridViewTextBoxColumn5
             // 
             dataGridViewTextBoxColumn5.HeaderText = "Description";
-            dataGridViewTextBoxColumn5.Name = "Description";
+            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
             // 
             // dataGridViewTextBoxColumn6
             // 
             dataGridViewTextBoxColumn6.HeaderText = "Percentage (%)";
-            dataGridViewTextBoxColumn6.Name = "Percentage";
+            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
             // 
             // dataGridViewTextBoxColumn7
             // 
             dataGridViewTextBoxColumn7.HeaderText = "Amount";
-            dataGridViewTextBoxColumn7.Name = "Amount";
+            dataGridViewTextBoxColumn7.Name = "dataGridViewTextBoxColumn7";
             // 
             // footerLayout
             // 

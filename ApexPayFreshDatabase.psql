@@ -105,6 +105,7 @@ CREATE INDEX ix_overtime_employee_date
 	ON overtime(employee_id, ot_date);
 
 -- Feature migrations. Keep these files beside this script.
+\ir EmployeeArchive.sql
 \ir ManualPayrollSchema.sql
 \ir PayrollAttendanceReconciliation.sql
 \ir OvertimePayrollIntegration.sql

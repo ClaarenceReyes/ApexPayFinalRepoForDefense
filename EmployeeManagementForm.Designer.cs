@@ -22,6 +22,7 @@
             update = new Button();
             delete = new Button();
             dataGridView1 = new DataGridView();
+            btnDroppedEmployees = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -31,7 +32,7 @@
             addEmployee.BackColor = Color.Navy;
             addEmployee.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
             addEmployee.ForeColor = Color.White;
-            addEmployee.Location = new Point(360, 620);
+            addEmployee.Location = new Point(356, 568);
             addEmployee.Name = "addEmployee";
             addEmployee.Size = new Size(150, 55);
             addEmployee.TabIndex = 25;
@@ -45,7 +46,7 @@
             promote.BackColor = Color.Navy;
             promote.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
             promote.ForeColor = Color.White;
-            promote.Location = new Point(530, 620);
+            promote.Location = new Point(526, 568);
             promote.Name = "promote";
             promote.Size = new Size(150, 55);
             promote.TabIndex = 26;
@@ -58,7 +59,7 @@
             update.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             update.BackColor = Color.Chartreuse;
             update.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
-            update.Location = new Point(700, 620);
+            update.Location = new Point(696, 568);
             update.Name = "update";
             update.Size = new Size(150, 55);
             update.TabIndex = 27;
@@ -72,7 +73,7 @@
             delete.BackColor = Color.Red;
             delete.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
             delete.ForeColor = Color.White;
-            delete.Location = new Point(870, 620);
+            delete.Location = new Point(866, 568);
             delete.Name = "delete";
             delete.Size = new Size(150, 55);
             delete.TabIndex = 28;
@@ -95,7 +96,21 @@
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.Size = new Size(1352, 550);
             dataGridView1.TabIndex = 24;
-            dataGridView1.CellDoubleClick += dataGridView1_CellDoubleClick;
+            dataGridView1.CellClick += dataGridView1_CellClick;
+            // 
+            // btnDroppedEmployees
+            // 
+            btnDroppedEmployees.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnDroppedEmployees.BackColor = Color.Red;
+            btnDroppedEmployees.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
+            btnDroppedEmployees.ForeColor = Color.White;
+            btnDroppedEmployees.Location = new Point(616, 633);
+            btnDroppedEmployees.Name = "btnDroppedEmployees";
+            btnDroppedEmployees.Size = new Size(150, 55);
+            btnDroppedEmployees.TabIndex = 29;
+            btnDroppedEmployees.Text = "Dropped Employees";
+            btnDroppedEmployees.UseVisualStyleBackColor = false;
+            btnDroppedEmployees.Click += btnDroppedEmployees_Click;
             // 
             // EmployeeManagementForm
             // 
@@ -103,6 +118,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1400, 700);
+            Controls.Add(btnDroppedEmployees);
             Controls.Add(addEmployee);
             Controls.Add(promote);
             Controls.Add(update);
@@ -122,5 +138,6 @@
         private System.Windows.Forms.Button update;
         private System.Windows.Forms.Button delete;
         private System.Windows.Forms.DataGridView dataGridView1;
+        private Button btnDroppedEmployees;
     }
 }

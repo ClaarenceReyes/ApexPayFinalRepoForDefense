@@ -16,12 +16,6 @@
             lblSubtitle = new Label();
             lblEmployee = new Label();
             cmbEmployee = new ComboBox();
-            lblPeriod = new Label();
-            dtpPeriod = new DateTimePicker();
-            lblAllowance = new Label();
-            txtAllowance = new TextBox();
-            lblOTHours = new Label();
-            txtOTHours = new TextBox();
             btnIssue = new Button();
             dgvPaychecks = new DataGridView();
             btnReview = new Button();
@@ -50,7 +44,7 @@
             lblSubtitle.ForeColor = Color.Gray;
             lblSubtitle.Location = new Point(24, 55);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(305, 19);
+            lblSubtitle.Size = new Size(436, 19);
             lblSubtitle.TabIndex = 1;
             lblSubtitle.Text = "Enter earnings and deductions manually; totals calculate automatically";
             // 
@@ -62,6 +56,7 @@
             lblEmployee.Size = new Size(59, 15);
             lblEmployee.TabIndex = 2;
             lblEmployee.Text = "Employee";
+            lblEmployee.Visible = false;
             // 
             // cmbEmployee
             // 
@@ -70,59 +65,7 @@
             cmbEmployee.Name = "cmbEmployee";
             cmbEmployee.Size = new Size(250, 23);
             cmbEmployee.TabIndex = 3;
-            // 
-            // lblPeriod
-            // 
-            lblPeriod.AutoSize = true;
-            lblPeriod.Location = new Point(290, 95);
-            lblPeriod.Name = "lblPeriod";
-            lblPeriod.Size = new Size(63, 15);
-            lblPeriod.TabIndex = 4;
-            lblPeriod.Text = "Pay Period";
-            // 
-            // dtpPeriod
-            // 
-            dtpPeriod.CustomFormat = "MMMM yyyy";
-            dtpPeriod.Format = DateTimePickerFormat.Custom;
-            dtpPeriod.Location = new Point(290, 115);
-            dtpPeriod.Name = "dtpPeriod";
-            dtpPeriod.ShowUpDown = true;
-            dtpPeriod.Size = new Size(150, 23);
-            dtpPeriod.TabIndex = 5;
-            // 
-            // lblAllowance
-            // 
-            lblAllowance.AutoSize = true;
-            lblAllowance.Location = new Point(450, 95);
-            lblAllowance.Name = "lblAllowance";
-            lblAllowance.Size = new Size(62, 15);
-            lblAllowance.TabIndex = 6;
-            lblAllowance.Text = "Allowance";
-            // 
-            // txtAllowance
-            // 
-            txtAllowance.Location = new Point(450, 115);
-            txtAllowance.Name = "txtAllowance";
-            txtAllowance.PlaceholderText = "0.00";
-            txtAllowance.Size = new Size(100, 23);
-            txtAllowance.TabIndex = 7;
-            // 
-            // lblOTHours
-            // 
-            lblOTHours.AutoSize = true;
-            lblOTHours.Location = new Point(560, 95);
-            lblOTHours.Name = "lblOTHours";
-            lblOTHours.Size = new Size(57, 15);
-            lblOTHours.TabIndex = 8;
-            lblOTHours.Text = "OT Hours";
-            // 
-            // txtOTHours
-            // 
-            txtOTHours.Location = new Point(560, 115);
-            txtOTHours.Name = "txtOTHours";
-            txtOTHours.PlaceholderText = "0";
-            txtOTHours.Size = new Size(80, 23);
-            txtOTHours.TabIndex = 9;
+            cmbEmployee.Visible = false;
             // 
             // btnIssue
             // 
@@ -135,14 +78,6 @@
             btnIssue.Text = "New Manual Paycheck";
             btnIssue.UseVisualStyleBackColor = false;
             btnIssue.Click += btnIssue_Click;
-            lblEmployee.Visible = false;
-            cmbEmployee.Visible = false;
-            lblPeriod.Visible = false;
-            dtpPeriod.Visible = false;
-            lblAllowance.Visible = false;
-            txtAllowance.Visible = false;
-            lblOTHours.Visible = false;
-            txtOTHours.Visible = false;
             // 
             // dgvPaychecks
             // 
@@ -232,12 +167,6 @@
             Controls.Add(lblSubtitle);
             Controls.Add(lblEmployee);
             Controls.Add(cmbEmployee);
-            Controls.Add(lblPeriod);
-            Controls.Add(dtpPeriod);
-            Controls.Add(lblAllowance);
-            Controls.Add(txtAllowance);
-            Controls.Add(lblOTHours);
-            Controls.Add(txtOTHours);
             Controls.Add(btnIssue);
             Controls.Add(dgvPaychecks);
             Controls.Add(btnReview);
@@ -258,12 +187,6 @@
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblEmployee;
         private System.Windows.Forms.ComboBox cmbEmployee;
-        private System.Windows.Forms.Label lblPeriod;
-        private System.Windows.Forms.DateTimePicker dtpPeriod;
-        private System.Windows.Forms.Label lblAllowance;
-        private System.Windows.Forms.TextBox txtAllowance;
-        private System.Windows.Forms.Label lblOTHours;
-        private System.Windows.Forms.TextBox txtOTHours;
         private System.Windows.Forms.Button btnIssue;
         private System.Windows.Forms.DataGridView dgvPaychecks;
         private System.Windows.Forms.Button btnReview;

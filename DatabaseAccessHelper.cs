@@ -269,20 +269,55 @@ namespace ApexPay
         public static int DeleteEmployee(int id)
         {
             AuthorizationHelper.RequireAdmin();
-            string sql = "DELETE FROM " + TableName + " WHERE id=@id;";
+            if (id <= 0)
+                throw new ArgumentOutOfRangeException(nameof(id));
+
+            const string archiveSql =
+                "INSERT INTO employee_archive " +
+                "(id, age, gender, birthday, maritalstatus, accountname, password, position, email, " +
+                "is_admin, salary, first_name, middle_initial, last_name, dropped_by) " +
+                "SELECT id, age, gender, birthday, maritalstatus, accountname, password, position, email, " +
+                "is_admin, salary, first_name, middle_initial, last_name, @droppedBy " +
+                "FROM employee WHERE id = @id;";
+            const string deleteSql = "DELETE FROM " + TableName + " WHERE id = @id;";
+
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
-                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = id });
                     conn.Open();
-                    return cmd.ExecuteNonQuery();
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        using (var archive = new NpgsqlCommand(archiveSql, conn, transaction))
+                        {
+                            archive.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = id });
+                            archive.Parameters.Add(new NpgsqlParameter("droppedBy", NpgsqlDbType.Integer)
+                            {
+                                Value = Session.EmployeeId > 0 ? Session.EmployeeId : DBNull.Value
+                            });
+                            if (archive.ExecuteNonQuery() == 0)
+                            {
+                                transaction.Rollback();
+                                return 0;
+                            }
+                        }
+
+                        using (var delete = new NpgsqlCommand(deleteSql, conn, transaction))
+                        {
+                            delete.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = id });
+                            int deleted = delete.ExecuteNonQuery();
+                            if (deleted != 1)
+                                throw new InvalidOperationException("The employee could not be dropped after being archived.");
+
+                            transaction.Commit();
+                            return deleted;
+                        }
+                    }
                 }
             }
             catch (Exception ex)
             {
-                throw new DataAccessException("Could not delete employee.", ex);
+                throw new DataAccessException("Could not archive and drop employee.", ex);
             }
         }
 

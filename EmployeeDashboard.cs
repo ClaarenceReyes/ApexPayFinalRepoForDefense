@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace ApexPay
@@ -16,6 +17,7 @@ namespace ApexPay
         public EmployeeDashboard()
         {
             InitializeComponent();
+            ConfigureClockLayout();
             Load += EmployeeDashboard_Load;
             FormClosing += EmployeeDashboard_FormClosing;
             button1.Click += button1_Click;
@@ -40,6 +42,31 @@ namespace ApexPay
 
             panel1.Controls.Add(homeForm);
             homeForm.Show();
+        }
+
+        private void ConfigureClockLayout()
+        {
+            var clockPanel = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = Color.Transparent,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+
+            lblTime.Anchor = AnchorStyles.None;
+            lblTime.Margin = Padding.Empty;
+            lblDate.Anchor = AnchorStyles.None;
+            lblDate.Margin = new Padding(0, 0, 12, 0);
+            clockPanel.Controls.Add(lblTime);
+            clockPanel.Controls.Add(lblDate);
+            clockPanel.Location = new Point(Math.Max(0, ClientSize.Width - clockPanel.Width - 24), 42);
+            Controls.Add(clockPanel);
+            clockPanel.BringToFront();
         }
 
         // ----- LOAD -----

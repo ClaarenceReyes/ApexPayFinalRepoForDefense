@@ -7,6 +7,7 @@ namespace ApexPay
     public partial class EmployeeManagementForm : Form
     {
         private EmployeeRecord? selectedEmployee;
+        private bool showingDroppedEmployees;
 
         public EmployeeManagementForm()
         {
@@ -42,37 +43,92 @@ namespace ApexPay
             try
             {
                 dataGridView1.DataSource = DatabaseAccessHelper.GetEmployees();
-
-                if (dataGridView1.Columns.Contains("id"))
-                {
-                    dataGridView1.Columns["id"].Visible = true;
-                    dataGridView1.Columns["id"].HeaderText = "Employee ID";
-                }
-
-                if (dataGridView1.Columns.Contains("first_name"))
-                    dataGridView1.Columns["first_name"].Visible = false;
-
-                if (dataGridView1.Columns.Contains("middle_initial"))
-                    dataGridView1.Columns["middle_initial"].Visible = false;
-
-                if (dataGridView1.Columns.Contains("last_name"))
-                    dataGridView1.Columns["last_name"].Visible = false;
-
-                dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
-                dataGridView1.CellFormatting += DataGridView1_CellFormatting;
+                ConfigureEmployeeGrid();
+                SetDroppedEmployeesView(false);
             }
             catch (DataAccessException ex)
             {
-                string details = ex.InnerException?.Message ?? ex.Message;
-
-                MessageBox.Show(
-                    "Could not load employees:" +
-                    Environment.NewLine + Environment.NewLine +
-                    details,
-                    "Database error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                ShowLoadError(ex, "employees");
             }
+        }
+
+        private void LoadDroppedEmployees()
+        {
+            selectedEmployee = null;
+
+            try
+            {
+                dataGridView1.DataSource = EmployeeArchiveDatabaseHelper.GetDroppedEmployees();
+                ConfigureEmployeeGrid();
+                SetDroppedEmployeesView(true);
+            }
+            catch (DataAccessException ex)
+            {
+                ShowLoadError(ex, "dropped employees");
+            }
+        }
+
+        private void ConfigureEmployeeGrid()
+        {
+            if (dataGridView1.Columns.Contains("id"))
+            {
+                dataGridView1.Columns["id"].Visible = true;
+                dataGridView1.Columns["id"].HeaderText = "Employee ID";
+            }
+
+            if (dataGridView1.Columns.Contains("name"))
+                dataGridView1.Columns["name"].HeaderText = "Employee Name";
+
+            if (dataGridView1.Columns.Contains("first_name"))
+                dataGridView1.Columns["first_name"].Visible = false;
+
+            if (dataGridView1.Columns.Contains("middle_initial"))
+                dataGridView1.Columns["middle_initial"].Visible = false;
+
+            if (dataGridView1.Columns.Contains("last_name"))
+                dataGridView1.Columns["last_name"].Visible = false;
+
+            if (dataGridView1.Columns.Contains("dropped_at"))
+            {
+                dataGridView1.Columns["dropped_at"].HeaderText = "Dropped At";
+                dataGridView1.Columns["dropped_at"].DefaultCellStyle.Format = "g";
+            }
+
+            if (dataGridView1.Columns.Contains("dropped_by"))
+                dataGridView1.Columns["dropped_by"].HeaderText = "Dropped By (ID)";
+
+            dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
+            dataGridView1.CellFormatting += DataGridView1_CellFormatting;
+        }
+
+        private void SetDroppedEmployeesView(bool showDroppedEmployees)
+        {
+            showingDroppedEmployees = showDroppedEmployees;
+            selectedEmployee = null;
+            btnDroppedEmployees.Text = showDroppedEmployees ? "Active Employees" : "Dropped Employees";
+            addEmployee.Enabled = !showDroppedEmployees;
+            promote.Enabled = !showDroppedEmployees;
+            update.Enabled = !showDroppedEmployees;
+            delete.Enabled = !showDroppedEmployees;
+        }
+
+        private static void ShowLoadError(DataAccessException ex, string recordType)
+        {
+            string details = ex.InnerException?.Message ?? ex.Message;
+            MessageBox.Show(
+                "Could not load " + recordType + ":" +
+                Environment.NewLine + Environment.NewLine + details,
+                "Database error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+
+        private void btnDroppedEmployees_Click(object sender, EventArgs e)
+        {
+            if (showingDroppedEmployees)
+                LoadData();
+            else
+                LoadDroppedEmployees();
         }
 
         private void DataGridView1_CellFormatting(
@@ -92,12 +148,21 @@ namespace ApexPay
             e.FormattingApplied = true;
         }
 
-        private void dataGridView1_CellDoubleClick(
+        private void dataGridView1_CellClick(
             object sender,
             DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (showingDroppedEmployees)
+            {
+                selectedEmployee = null;
                 return;
+            }
+
+            if (e.RowIndex < 0)
+            {
+                selectedEmployee = null;
+                return;
+            }
 
             DataGridViewRow gridRow = dataGridView1.Rows[e.RowIndex];
 
@@ -178,7 +243,7 @@ namespace ApexPay
             if (selectedEmployee == null)
             {
                 MessageBox.Show(
-                    "Double-click an employee row first, then click Update.",
+                    "Click an employee row first, then click Update.",
                     "No employee selected",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -251,7 +316,7 @@ namespace ApexPay
             if (selectedEmployee == null)
             {
                 MessageBox.Show(
-                    "Double-click an employee row first, then click Drop.",
+                    "Click an employee row first, then click Drop.",
                     "No employee selected",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -262,7 +327,8 @@ namespace ApexPay
                 (selectedEmployee.FirstName + " " + selectedEmployee.LastName).Trim();
 
             if (MessageBox.Show(
-                    "Drop " + employeeName + "? This cannot be undone.",
+                    "Archive and drop " + employeeName + "? Their employee record will be saved in the archive. " +
+                    "Employees with preserved payroll or punch-correction history may not be droppable.",
                     "Confirm drop",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning) != DialogResult.Yes)
@@ -285,7 +351,7 @@ namespace ApexPay
                 else
                 {
                     MessageBox.Show(
-                        "Employee dropped.",
+                        "Employee archived and dropped.",
                         "Complete",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
@@ -304,7 +370,7 @@ namespace ApexPay
             if (selectedEmployee == null)
             {
                 MessageBox.Show(
-                    "Double-click an employee row first, then click Promote.",
+                    "Click an employee row first, then click Promote.",
                     "No employee selected",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -376,6 +442,16 @@ namespace ApexPay
             {
                 MessageBox.Show(
                     "An employee with that account name or email already exists.",
+                    title,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (title == "Drop failed" && ex.IsForeignKeyViolation)
+            {
+                MessageBox.Show(
+                    "This employee has related records that must be preserved, so the drop was cancelled and no archive copy was saved.",
                     title,
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);

@@ -31,6 +31,10 @@ namespace ApexPay
             InnerException is PostgresException pg &&
             pg.SqlState == PostgresErrorCodes.UniqueViolation;
 
+        public bool IsForeignKeyViolation =>
+            InnerException is PostgresException pg &&
+            pg.SqlState == PostgresErrorCodes.ForeignKeyViolation;
+
         public bool IsConnectionError =>
             InnerException is NpgsqlException && InnerException is not PostgresException;
     }

@@ -58,6 +58,11 @@ namespace ApexPay
 
         private void ConfigureEarningsGrid()
         {
+            dgvEarnings.Columns[0].Name = "Description";
+            dgvEarnings.Columns[1].Name = "Amount";
+            dgvEarnings.Columns[2].Name = "MonthlyRate";
+            dgvEarnings.Columns[3].Name = "DailyRate";
+
             dgvEarnings.Rows.Add("Basic Taxable Salary", "", "", "");
             dgvEarnings.Rows.Add("De Minimis / Non-Taxable", "", "", "");
             dgvEarnings.Rows.Add("OT Regular Day", "", "", "");
@@ -72,6 +77,10 @@ namespace ApexPay
 
         private void ConfigureDeductionsGrid()
         {
+            dgvDeductions.Columns[0].Name = "Description";
+            dgvDeductions.Columns[1].Name = "Percentage";
+            dgvDeductions.Columns[2].Name = "Amount";
+
             dgvDeductions.Rows.Add("Withholding Tax", "", "");
             dgvDeductions.Rows.Add("Pag-IBIG", "", "");
             dgvDeductions.Rows.Add("SSS", "", "");

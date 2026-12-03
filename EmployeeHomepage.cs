@@ -16,8 +16,8 @@ namespace ApexPay
         public EmployeeHomepage()
         {
             InitializeComponent();
+            ConfigureDashboardAppearance();
             Load += EmployeeHomepage_Load;
-            btnRefresh.Click += btnRefresh_Click;
             btnAttendance.Click += btnAttendance_Click;
             btnLeave.Click += btnLeave_Click;
             btnOvertime.Click += btnOvertime_Click;
@@ -30,9 +30,74 @@ namespace ApexPay
             RefreshOverview();
         }
 
-        private void btnRefresh_Click(object? sender, EventArgs e)
+        private void ConfigureDashboardAppearance()
         {
-            RefreshOverview();
+            Color pageBackground = Color.FromArgb(244, 247, 251);
+            Color navy = Color.FromArgb(30, 58, 95);
+            Color secondaryText = Color.FromArgb(96, 108, 124);
+            BackColor = pageBackground;
+            mainLayout.BackColor = pageBackground;
+            mainLayout.Padding = new Padding(28);
+            mainLayout.RowStyles[0].SizeType = SizeType.Absolute;
+            mainLayout.RowStyles[0].Height = 112F;
+            mainLayout.RowStyles[1].SizeType = SizeType.Percent;
+            mainLayout.RowStyles[1].Height = 100F;
+            mainLayout.RowStyles[2].SizeType = SizeType.Absolute;
+            mainLayout.RowStyles[2].Height = 42F;
+            mainLayout.RowStyles[3].SizeType = SizeType.Absolute;
+            mainLayout.RowStyles[3].Height = 58F;
+
+            headerPanel.BackColor = pageBackground;
+            var subtitle = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 10F),
+                ForeColor = secondaryText,
+                Location = new Point(2, 56),
+                Text = "Your attendance, requests, and latest pay at a glance."
+            };
+            headerPanel.Controls.Add(subtitle);
+
+            lblStatusMessage.Location = new Point(2, 82);
+            lblStatusMessage.Font = new Font("Segoe UI", 9F);
+
+            (Panel Card, Label Title, Label Summary)[] cards =
+            {
+                (attendanceCard, lblAttendanceTitle, lblAttendanceSummary),
+                (leaveCard, lblLeaveTitle, lblLeaveSummary),
+                (overtimeCard, lblOvertimeTitle, lblOvertimeSummary),
+                (payslipCard, lblPayslipTitle, lblPayslipSummary)
+            };
+            foreach ((Panel card, Label title, Label summary) in cards)
+            {
+                card.BackColor = Color.White;
+                card.BorderStyle = BorderStyle.FixedSingle;
+                card.Padding = new Padding(20);
+                title.Location = new Point(20, 18);
+                title.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+                title.ForeColor = navy;
+                summary.Location = new Point(20, 50);
+                summary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                summary.Font = new Font("Segoe UI", 12F);
+                summary.ForeColor = Color.FromArgb(55, 65, 81);
+                summary.Width = Math.Max(200, card.ClientSize.Width - 40);
+                card.SizeChanged += (_, _) =>
+                    summary.Width = Math.Max(200, card.ClientSize.Width - 40);
+            }
+
+            lblActionsHeading.ForeColor = navy;
+            lblActionsHeading.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            foreach (Button button in new[] { btnAttendance, btnLeave, btnOvertime, btnPayslips, btnAccountSettings })
+            {
+                button.BackColor = navy;
+                button.ForeColor = Color.White;
+                button.FlatStyle = FlatStyle.Flat;
+                button.FlatAppearance.BorderSize = 0;
+                button.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                button.Size = new Size(158, 42);
+                button.Margin = new Padding(0, 0, 10, 4);
+                button.UseVisualStyleBackColor = false;
+            }
         }
 
         private void btnAttendance_Click(object? sender, EventArgs e)

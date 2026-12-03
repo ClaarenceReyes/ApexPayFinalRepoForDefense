@@ -5,7 +5,6 @@
         private System.ComponentModel.IContainer components = null;
         private TableLayoutPanel mainLayout = null!;
         private Panel headerPanel = null!;
-        private Button btnRefresh = null!;
         private Label lblStatusMessage = null!;
         private TableLayoutPanel summaryLayout = null!;
         private Panel attendanceCard = null!;
@@ -40,7 +39,6 @@
         {
             mainLayout = new TableLayoutPanel();
             headerPanel = new Panel();
-            btnRefresh = new Button();
             lblStatusMessage = new Label();
             summaryLayout = new TableLayoutPanel();
             attendanceCard = new Panel();
@@ -94,7 +92,6 @@
             // 
             // headerPanel
             // 
-            headerPanel.Controls.Add(btnRefresh);
             headerPanel.Controls.Add(lblStatusMessage);
             headerPanel.Dock = DockStyle.Fill;
             headerPanel.Location = new Point(27, 27);
@@ -102,16 +99,6 @@
             headerPanel.Size = new Size(931, 109);
             headerPanel.TabIndex = 0;
             headerPanel.Paint += headerPanel_Paint;
-            // 
-            // btnRefresh
-            // 
-            btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnRefresh.Location = new Point(1571, 4);
-            btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(110, 36);
-            btnRefresh.TabIndex = 2;
-            btnRefresh.Text = "Refresh";
-            btnRefresh.UseVisualStyleBackColor = true;
             // 
             // lblStatusMessage
             // 
