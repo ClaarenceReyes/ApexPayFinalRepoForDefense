@@ -462,9 +462,9 @@ namespace ApexPay
             decimal philhealth = GetManualDeductionAmount(lineItems, "philhealth");
             decimal pagibig = GetManualDeductionAmount(lineItems, "pag-ibig", "pagibig");
             decimal tax = GetManualDeductionAmount(lineItems, "withholding tax", "tax");
-            decimal attendanceDeduction = GetManualDeductionAmount(lineItems, "attendance deduction");
+            decimal attendanceDeduction = GetManualDeductionAmount(lineItems, "attendance deduction", "late deduction");
             decimal otherDeductions = RoundMoney(lineItems.Where(item => !item.IsEarning &&
-                !IsNamedDeduction(item.Description, "sss", "philhealth", "pag-ibig", "pagibig", "withholding tax", "tax", "attendance deduction"))
+                !IsNamedDeduction(item.Description, "sss", "philhealth", "pag-ibig", "pagibig", "withholding tax", "tax", "attendance deduction", "late deduction"))
                 .Sum(item => item.Amount));
             decimal sssPercent = GetManualDeductionPercent(lineItems, "sss");
             decimal philhealthPercent = GetManualDeductionPercent(lineItems, "philhealth");
@@ -738,7 +738,8 @@ namespace ApexPay
 
             var dt = new DataTable();
             const string sql =
-                "SELECT detail.work_date, detail.is_scheduled, detail.holiday_name, detail.time_in, detail.time_out, " +
+                "SELECT detail.work_date, detail.is_scheduled, detail.shift_start, detail.shift_end, " +
+                "detail.holiday_name, detail.time_in, detail.time_out, " +
                 "detail.approved_leave_type, detail.attendance_status " +
                 "FROM paycheck p JOIN paycheck_attendance_detail detail ON detail.paycheck_id = p.id " +
                 "WHERE p.id = @paycheckId AND p.employee_id = @employeeId ORDER BY detail.work_date;";
@@ -754,10 +755,33 @@ namespace ApexPay
                 }
                 return dt;
             }
+            catch (PostgresException ex) when (
+                ex.SqlState == PostgresErrorCodes.UndefinedTable ||
+                ex.SqlState == PostgresErrorCodes.UndefinedColumn)
+            {
+                var unavailableDetails = CreateEmptyPaycheckAttendanceDetails();
+                unavailableDetails.ExtendedProperties["AttendanceSchemaUnavailable"] = true;
+                return unavailableDetails;
+            }
             catch (Exception ex)
             {
                 throw new DataAccessException("Could not load paycheck attendance details.", ex);
             }
+        }
+
+        private static DataTable CreateEmptyPaycheckAttendanceDetails()
+        {
+            var details = new DataTable();
+            details.Columns.Add("work_date", typeof(DateTime));
+            details.Columns.Add("is_scheduled", typeof(bool));
+            details.Columns.Add("shift_start", typeof(TimeSpan));
+            details.Columns.Add("shift_end", typeof(TimeSpan));
+            details.Columns.Add("holiday_name", typeof(string));
+            details.Columns.Add("time_in", typeof(DateTime));
+            details.Columns.Add("time_out", typeof(DateTime));
+            details.Columns.Add("approved_leave_type", typeof(string));
+            details.Columns.Add("attendance_status", typeof(string));
+            return details;
         }
 
         // method to get paychecks by employee id

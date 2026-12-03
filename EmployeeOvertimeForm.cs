@@ -13,9 +13,20 @@ namespace ApexPay
 
         private void EmployeeOvertimeForm_Load(object sender, EventArgs e)
         {
-            if (Session.Role != "Employee")
+            if (Session.Role != "Employee" && Session.Role != "Admin")
             {
                 MessageBox.Show("Access denied.");
+                Close();
+                return;
+            }
+
+            if (Session.EmployeeId <= 0)
+            {
+                MessageBox.Show(
+                    "This administrator account is not linked to an employee record and cannot submit overtime requests.",
+                    "Employee record required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
                 Close();
                 return;
             }

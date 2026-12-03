@@ -53,15 +53,21 @@ namespace ApexPay
             dgvLineItems.Columns["amount"].DefaultCellStyle.Format = "₱#,##0.00";
             dgvLineItems.Columns["percentage"].DefaultCellStyle.Format = "0.##'%'";
 
-            lblAttendanceSummary.Text = attendanceDetails.Rows.Count == 0
-                ? "No saved attendance reconciliation is available for this older paycheck."
-                : GetAttendanceSummaryText(row);
+            lblAttendanceSummary.Text = attendanceDetails.ExtendedProperties.ContainsKey("AttendanceSchemaUnavailable")
+                ? "Saved attendance details are unavailable because the database is missing the attendance snapshot schema. Ask an administrator to apply the payroll attendance and weekly-shift database migrations."
+                : attendanceDetails.Rows.Count == 0
+                    ? "No saved attendance reconciliation is available for this older paycheck."
+                    : GetAttendanceSummaryText(row);
             dgvAttendanceDetails.DataSource = attendanceDetails;
             if (attendanceDetails.Columns.Count > 0)
             {
                 dgvAttendanceDetails.Columns["work_date"].HeaderText = "Date";
                 dgvAttendanceDetails.Columns["work_date"].DefaultCellStyle.Format = "MMM d, yyyy";
                 dgvAttendanceDetails.Columns["is_scheduled"].HeaderText = "Scheduled";
+                dgvAttendanceDetails.Columns["shift_start"].HeaderText = "Shift Start";
+                dgvAttendanceDetails.Columns["shift_start"].DefaultCellStyle.Format = "hh\\:mm";
+                dgvAttendanceDetails.Columns["shift_end"].HeaderText = "Shift End";
+                dgvAttendanceDetails.Columns["shift_end"].DefaultCellStyle.Format = "hh\\:mm";
                 dgvAttendanceDetails.Columns["holiday_name"].HeaderText = "Holiday";
                 dgvAttendanceDetails.Columns["time_in"].HeaderText = "Clock In";
                 dgvAttendanceDetails.Columns["time_in"].DefaultCellStyle.Format = "h:mm tt";
@@ -103,7 +109,7 @@ namespace ApexPay
             items.Rows.Add("Deduction", "Pag-IBIG", 0m, 0m, Convert.ToDecimal(row["pagibig"]), DBNull.Value);
             items.Rows.Add("Deduction", "Withholding Tax", 0m, 0m, Convert.ToDecimal(row["tax"]), DBNull.Value);
             items.Rows.Add("Deduction", "Other Deductions", 0m, 0m, Convert.ToDecimal(row["manual_deductions"]), DBNull.Value);
-            items.Rows.Add("Deduction", "Attendance Deduction", 0m, 0m, Convert.ToDecimal(row["attendance_deduction"]), DBNull.Value);
+            items.Rows.Add("Deduction", "Attendance / Late Deduction", 0m, 0m, Convert.ToDecimal(row["attendance_deduction"]), DBNull.Value);
             return items;
         }
 
@@ -363,7 +369,7 @@ namespace ApexPay
                 csv.AppendLine();
                 csv.AppendLine("Attendance Reconciliation");
                 csv.AppendLine(EscapeCsv(GetAttendanceSummaryText(currentPayslip)));
-                csv.AppendLine("Date,Scheduled,Holiday,Clock In,Clock Out,Approved Leave,Status");
+                csv.AppendLine("Date,Scheduled,Shift Start,Shift End,Holiday,Clock In,Clock Out,Approved Leave,Status");
                 if (attendanceDetails != null)
                 {
                     foreach (DataRow day in attendanceDetails.Rows)
@@ -371,6 +377,8 @@ namespace ApexPay
                         csv.AppendLine(string.Join(",",
                             EscapeCsv(FormatDatabaseDate(day["work_date"])),
                             EscapeCsv(day["is_scheduled"]),
+                            EscapeCsv(day["shift_start"] == DBNull.Value ? "" : Convert.ToString(day["shift_start"])),
+                            EscapeCsv(day["shift_end"] == DBNull.Value ? "" : Convert.ToString(day["shift_end"])),
                             EscapeCsv(day["holiday_name"]),
                             EscapeCsv(day["time_in"] == DBNull.Value ? "" : Convert.ToDateTime(day["time_in"]).ToString("HH:mm")),
                             EscapeCsv(day["time_out"] == DBNull.Value ? "" : Convert.ToDateTime(day["time_out"]).ToString("HH:mm")),

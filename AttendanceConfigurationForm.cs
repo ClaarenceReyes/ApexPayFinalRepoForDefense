@@ -49,9 +49,14 @@ namespace ApexPay
 
             try
             {
-                bool[] schedule = AttendanceConfigurationDatabaseHelper.GetWeeklySchedule(employeeId);
-                for (int i = 0; i < schedule.Length; i++)
-                    clbWeekdays.SetItemChecked(i, schedule[i]);
+                EmployeeWeeklySchedule schedule = AttendanceConfigurationDatabaseHelper.GetWeeklySchedule(employeeId);
+                for (int i = 0; i < schedule.Days.Length; i++)
+                {
+                    clbWeekdays.SetItemChecked(i, false);
+                    clbWeekdays.SetItemChecked(i, schedule.Days[i]);
+                }
+                dtpShiftStart.Value = DateTime.Today.Add(schedule.ShiftStart ?? TimeSpan.FromHours(9));
+                dtpShiftEnd.Value = DateTime.Today.Add(schedule.ShiftEnd ?? TimeSpan.FromHours(17));
             }
             catch (DataAccessException ex)
             {
@@ -89,7 +94,8 @@ namespace ApexPay
 
             try
             {
-                AttendanceConfigurationDatabaseHelper.SaveWeeklySchedule(employeeId, schedule);
+                AttendanceConfigurationDatabaseHelper.SaveWeeklySchedule(
+                    employeeId, schedule, dtpShiftStart.Value.TimeOfDay, dtpShiftEnd.Value.TimeOfDay);
                 MessageBox.Show("The employee work schedule was saved.", "Schedule saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

@@ -12,7 +12,6 @@
 
         private void InitializeComponent()
         {
-            lblWelcome = new Label();
             lblSubtitle = new Label();
             lblDate = new Label();
             lblTime = new Label();
@@ -36,23 +35,12 @@
             card4.SuspendLayout();
             SuspendLayout();
             // 
-            // lblWelcome
-            // 
-            lblWelcome.AutoSize = true;
-            lblWelcome.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-            lblWelcome.ForeColor = Color.FromArgb(0, 100, 150);
-            lblWelcome.Location = new Point(40, 30);
-            lblWelcome.Name = "lblWelcome";
-            lblWelcome.Size = new Size(366, 45);
-            lblWelcome.TabIndex = 3;
-            lblWelcome.Text = "Welcome back, Admin!";
-            // 
             // lblSubtitle
             // 
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new Font("Segoe UI", 12F);
             lblSubtitle.ForeColor = Color.Gray;
-            lblSubtitle.Location = new Point(45, 75);
+            lblSubtitle.Location = new Point(45, 30);
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(293, 21);
             lblSubtitle.TabIndex = 2;
@@ -63,7 +51,7 @@
             lblDate.AutoSize = true;
             lblDate.Font = new Font("Segoe UI", 10F);
             lblDate.ForeColor = Color.Gray;
-            lblDate.Location = new Point(45, 105);
+            lblDate.Location = new Point(45, 60);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(38, 19);
             lblDate.TabIndex = 1;
@@ -74,7 +62,7 @@
             lblTime.AutoSize = true;
             lblTime.Font = new Font("Segoe UI", 10F);
             lblTime.ForeColor = Color.Gray;
-            lblTime.Location = new Point(190, 105);
+            lblTime.Location = new Point(190, 60);
             lblTime.Name = "lblTime";
             lblTime.Size = new Size(38, 19);
             lblTime.TabIndex = 0;
@@ -90,7 +78,7 @@
             tableLayoutPanel1.Controls.Add(card1, 0, 0);
             tableLayoutPanel1.Controls.Add(card2, 1, 0);
             tableLayoutPanel1.Controls.Add(card3, 2, 0);
-            tableLayoutPanel1.Location = new Point(40, 150);
+            tableLayoutPanel1.Location = new Point(40, 105);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
             tableLayoutPanel1.RowCount = 1;
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -241,7 +229,6 @@
             Controls.Add(lblTime);
             Controls.Add(lblDate);
             Controls.Add(lblSubtitle);
-            Controls.Add(lblWelcome);
             Controls.Add(tableLayoutPanel1);
             Controls.Add(card4);
             Name = "AdminHomepageForm";
@@ -260,7 +247,6 @@
             PerformLayout();
         }
 
-        private System.Windows.Forms.Label lblWelcome;
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblDate;
         private System.Windows.Forms.Label lblTime;

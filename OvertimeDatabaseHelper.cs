@@ -10,7 +10,7 @@ namespace ApexPay
         // EMPLOYEE FILES OT
         public static int AddOvertime(int employeeId, DateTime otDate, decimal hours, string reason)
         {
-            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+            AuthorizationHelper.RequireOwnEmployeeRecord(employeeId);
 
             if (otDate.Date > DateTime.Today)
                 throw new ArgumentOutOfRangeException(nameof(otDate), "Overtime date cannot be in the future.");
@@ -84,17 +84,39 @@ namespace ApexPay
                     "Status must be Approved or Rejected.",
                     nameof(newStatus));
 
-            string sql = "UPDATE overtime SET status = @status WHERE id = @id AND status = 'Pending';";
+            const string sql = "UPDATE overtime SET status = @status WHERE id = @id AND status = 'Pending';";
 
             try
             {
                 using (var conn = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
-                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text) { Value = newStatus });
-                    cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = otId });
                     conn.Open();
-                    return cmd.ExecuteNonQuery();
+                    using (var transaction = conn.BeginTransaction())
+                    {
+                        int requestEmployeeId;
+                        using (var request = new NpgsqlCommand(
+                            "SELECT employee_id FROM overtime WHERE id = @id AND status = 'Pending' FOR UPDATE;",
+                            conn, transaction))
+                        {
+                            request.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = otId });
+                            object? employeeValue = request.ExecuteScalar();
+                            if (employeeValue == null)
+                                return 0;
+                            requestEmployeeId = Convert.ToInt32(employeeValue);
+                        }
+
+                        if (Session.EmployeeId > 0 && requestEmployeeId == Session.EmployeeId)
+                            throw new InvalidOperationException("An administrator cannot review their own overtime request.");
+
+                        using (var command = new NpgsqlCommand(sql, conn, transaction))
+                        {
+                            command.Parameters.Add(new NpgsqlParameter("status", NpgsqlDbType.Text) { Value = newStatus });
+                            command.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Integer) { Value = otId });
+                            int updated = command.ExecuteNonQuery();
+                            transaction.Commit();
+                            return updated;
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -134,7 +156,7 @@ namespace ApexPay
         //  EMPLOYEE SEES THEIR OWN OTs 
         public static DataTable GetOvertimeByEmployee(int employeeId)
         {
-            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+            AuthorizationHelper.RequireOwnEmployeeRecord(employeeId);
 
             var dt = new DataTable();
             string sql = "SELECT id, ot_date, hours, reason, status, payroll_paycheck_id FROM overtime " +

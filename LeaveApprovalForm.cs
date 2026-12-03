@@ -64,9 +64,10 @@ namespace ApexPay
             selectedRequestId = Convert.ToInt32(row.Cells["id"].Value);
             string status = row.Cells["status"].Value?.ToString() ?? "";
             bool pending = status == "Pending";
+            bool isOwnRequest = Convert.ToInt32(row.Cells["employee_id"].Value) == Session.EmployeeId;
 
-            btnApprove.Enabled = pending;
-            btnReject.Enabled = pending;
+            btnApprove.Enabled = pending && !isOwnRequest;
+            btnReject.Enabled = pending && !isOwnRequest;
         }
 
         private void dgvRequests_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -96,6 +97,24 @@ namespace ApexPay
         private void btnApprove_Click(object sender, EventArgs e) => Review("Approved");
         private void btnReject_Click(object sender, EventArgs e) => Review("Rejected");
         private void btnRefresh_Click(object sender, EventArgs e) => LoadRequests();
+
+        private void btnMyLeave_Click(object sender, EventArgs e)
+        {
+            if (Session.EmployeeId <= 0)
+            {
+                MessageBox.Show(
+                    "This administrator account is not linked to an employee record and cannot submit leave requests.",
+                    "Employee record required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var form = new LeaveRequestForm())
+                form.ShowDialog(this);
+
+            LoadRequests();
+        }
 
         private void Review(string newStatus)
         {

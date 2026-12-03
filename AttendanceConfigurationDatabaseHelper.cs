@@ -5,16 +5,23 @@ using NpgsqlTypes;
 
 namespace ApexPay
 {
+    internal sealed class EmployeeWeeklySchedule
+    {
+        public bool[] Days { get; } = new bool[7];
+        public TimeSpan? ShiftStart { get; set; }
+        public TimeSpan? ShiftEnd { get; set; }
+    }
+
     internal static class AttendanceConfigurationDatabaseHelper
     {
-        public static bool[] GetWeeklySchedule(int employeeId)
+        public static EmployeeWeeklySchedule GetWeeklySchedule(int employeeId)
         {
             AuthorizationHelper.RequireAdmin();
             if (employeeId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(employeeId));
 
-            var days = new bool[7];
-            const string sql = "SELECT iso_weekday FROM employee_work_schedule WHERE employee_id = @employeeId;";
+            var schedule = new EmployeeWeeklySchedule();
+            const string sql = "SELECT iso_weekday, shift_start, shift_end FROM employee_work_schedule WHERE employee_id = @employeeId;";
             try
             {
                 using (var connection = new NpgsqlConnection(DatabaseConfiguration.ConnectionString))
@@ -22,13 +29,27 @@ namespace ApexPay
                 {
                     command.Parameters.Add(new NpgsqlParameter("employeeId", NpgsqlDbType.Integer) { Value = employeeId });
                     connection.Open();
+                    bool hasReadShiftTimes = false;
                     using (var reader = command.ExecuteReader())
                     {
                         while (reader.Read())
-                            days[reader.GetInt16(0) - 1] = true;
+                        {
+                            schedule.Days[reader.GetInt16(0) - 1] = true;
+                            TimeSpan? shiftStart = reader.IsDBNull(1) ? null : ReadDatabaseTime(reader.GetValue(1));
+                            TimeSpan? shiftEnd = reader.IsDBNull(2) ? null : ReadDatabaseTime(reader.GetValue(2));
+                            if (shiftStart.HasValue != shiftEnd.HasValue ||
+                                (hasReadShiftTimes &&
+                                 (schedule.ShiftStart != shiftStart || schedule.ShiftEnd != shiftEnd)))
+                            {
+                                throw new InvalidOperationException("The employee's weekly schedule has inconsistent shift times.");
+                            }
+                            schedule.ShiftStart = shiftStart;
+                            schedule.ShiftEnd = shiftEnd;
+                            hasReadShiftTimes = true;
+                        }
                     }
                 }
-                return days;
+                return schedule;
             }
             catch (Exception ex)
             {
@@ -36,7 +57,7 @@ namespace ApexPay
             }
         }
 
-        public static void SaveWeeklySchedule(int employeeId, bool[] selectedDays)
+        public static void SaveWeeklySchedule(int employeeId, bool[] selectedDays, TimeSpan shiftStart, TimeSpan shiftEnd)
         {
             AuthorizationHelper.RequireAdmin();
             if (employeeId <= 0)
@@ -45,6 +66,9 @@ namespace ApexPay
                 throw new ArgumentException("Select a weekly schedule with seven day values.", nameof(selectedDays));
             if (Array.TrueForAll(selectedDays, selected => !selected))
                 throw new ArgumentException("Select at least one scheduled weekday.", nameof(selectedDays));
+            if (shiftStart < TimeSpan.Zero || shiftStart >= TimeSpan.FromDays(1) ||
+                shiftEnd < TimeSpan.Zero || shiftEnd >= TimeSpan.FromDays(1) || shiftStart == shiftEnd)
+                throw new ArgumentException("Enter valid, different shift start and end times.");
 
             try
             {
@@ -61,7 +85,8 @@ namespace ApexPay
                         }
 
                         const string insertSql =
-                            "INSERT INTO employee_work_schedule (employee_id, iso_weekday) VALUES (@employeeId, @weekday);";
+                            "INSERT INTO employee_work_schedule (employee_id, iso_weekday, shift_start, shift_end) " +
+                            "VALUES (@employeeId, @weekday, @shiftStart, @shiftEnd);";
                         for (int i = 0; i < selectedDays.Length; i++)
                         {
                             if (!selectedDays[i])
@@ -71,6 +96,8 @@ namespace ApexPay
                             {
                                 insert.Parameters.Add(new NpgsqlParameter("employeeId", NpgsqlDbType.Integer) { Value = employeeId });
                                 insert.Parameters.Add(new NpgsqlParameter("weekday", NpgsqlDbType.Smallint) { Value = (short)(i + 1) });
+                                insert.Parameters.Add(new NpgsqlParameter("shiftStart", NpgsqlDbType.Time) { Value = shiftStart });
+                                insert.Parameters.Add(new NpgsqlParameter("shiftEnd", NpgsqlDbType.Time) { Value = shiftEnd });
                                 insert.ExecuteNonQuery();
                             }
                         }
@@ -82,6 +109,11 @@ namespace ApexPay
             {
                 throw new DataAccessException("Could not save employee work schedule.", ex);
             }
+        }
+
+        private static TimeSpan ReadDatabaseTime(object value)
+        {
+            return value is TimeOnly timeOnly ? timeOnly.ToTimeSpan() : (TimeSpan)value;
         }
 
         public static DataTable GetHolidays()

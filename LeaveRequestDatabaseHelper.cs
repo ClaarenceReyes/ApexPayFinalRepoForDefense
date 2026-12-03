@@ -10,7 +10,7 @@ namespace ApexPay
         // Employee creates a new request — always starts as Pending
         public static int CreateRequest(int employeeId, string leaveType, DateTime startDate, DateTime endDate, string reason)
         {
-            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+            AuthorizationHelper.RequireOwnEmployeeRecord(employeeId);
             ValidateRequest(leaveType, startDate, endDate, reason);
             const string overlapSql =
                 "SELECT EXISTS (SELECT 1 FROM leave_request " +
@@ -98,7 +98,7 @@ namespace ApexPay
         // Employee sees only their own requests
         public static DataTable GetRequestsByEmployee(int employeeId)
         {
-            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+            AuthorizationHelper.RequireOwnEmployeeRecord(employeeId);
             var dt = new DataTable();
             string sql =
                 "SELECT id, leave_type, start_date, end_date, reason, status " +
@@ -196,6 +196,9 @@ namespace ApexPay
                                 endDate = reader.GetFieldValue<DateOnly>(2).ToDateTime(TimeOnly.MinValue);
                             }
                         }
+
+                        if (employeeId == adminId)
+                            throw new InvalidOperationException("An administrator cannot approve or reject their own leave request.");
 
                         LockEmployee(conn, transaction, employeeId);
                         if (newStatus == "Approved")

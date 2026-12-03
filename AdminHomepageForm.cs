@@ -15,8 +15,6 @@ namespace ApexPay
 
         private void AdminHomepageForm_Load(object sender, EventArgs e)
         {
-            lblWelcome.Text = "Welcome back, " + Session.DisplayName + "!";
-
             UpdateClock();
             clockTimer = new System.Windows.Forms.Timer();
             clockTimer.Interval = 1000;

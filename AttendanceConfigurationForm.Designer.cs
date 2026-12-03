@@ -5,6 +5,8 @@ namespace ApexPay
         private System.ComponentModel.IContainer components = null;
         private ComboBox cmbEmployee = null!;
         private CheckedListBox clbWeekdays = null!;
+        private DateTimePicker dtpShiftStart = null!;
+        private DateTimePicker dtpShiftEnd = null!;
         private DateTimePicker dtpHolidayDate = null!;
         private TextBox txtHolidayName = null!;
         private DataGridView dgvHolidays = null!;
@@ -25,6 +27,8 @@ namespace ApexPay
         {
             cmbEmployee = new ComboBox();
             clbWeekdays = new CheckedListBox();
+            dtpShiftStart = new DateTimePicker();
+            dtpShiftEnd = new DateTimePicker();
             dtpHolidayDate = new DateTimePicker();
             txtHolidayName = new TextBox();
             dgvHolidays = new DataGridView();
@@ -38,6 +42,8 @@ namespace ApexPay
             scheduleLayout = new TableLayoutPanel();
             lblEmployee = new Label();
             lblWorkdays = new Label();
+            lblShiftTimes = new Label();
+            shiftTimes = new FlowLayoutPanel();
             scheduleButtons = new FlowLayoutPanel();
             holidayGroup = new GroupBox();
             holidayLayout = new TableLayoutPanel();
@@ -70,6 +76,20 @@ namespace ApexPay
             clbWeekdays.Name = "clbWeekdays";
             clbWeekdays.Size = new Size(494, 119);
             clbWeekdays.TabIndex = 3;
+            // 
+            // dtpShiftStart
+            // 
+            dtpShiftStart.Format = DateTimePickerFormat.Time;
+            dtpShiftStart.ShowUpDown = true;
+            dtpShiftStart.Value = DateTime.Today.AddHours(9);
+            dtpShiftStart.Size = new Size(110, 23);
+            // 
+            // dtpShiftEnd
+            // 
+            dtpShiftEnd.Format = DateTimePickerFormat.Time;
+            dtpShiftEnd.ShowUpDown = true;
+            dtpShiftEnd.Value = DateTime.Today.AddHours(17);
+            dtpShiftEnd.Size = new Size(110, 23);
             // 
             // dtpHolidayDate
             // 
@@ -160,10 +180,10 @@ namespace ApexPay
             root.Name = "root";
             root.Padding = new Padding(12);
             root.RowCount = 3;
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 245F));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 300F));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            root.Size = new Size(700, 680);
+            root.Size = new Size(700, 720);
             root.TabIndex = 0;
             // 
             // scheduleGroup
@@ -173,7 +193,7 @@ namespace ApexPay
             scheduleGroup.Location = new Point(15, 15);
             scheduleGroup.Name = "scheduleGroup";
             scheduleGroup.Padding = new Padding(10);
-            scheduleGroup.Size = new Size(670, 239);
+            scheduleGroup.Size = new Size(670, 294);
             scheduleGroup.TabIndex = 0;
             scheduleGroup.TabStop = false;
             scheduleGroup.Text = "Weekly employee schedule";
@@ -187,15 +207,18 @@ namespace ApexPay
             scheduleLayout.Controls.Add(cmbEmployee, 1, 0);
             scheduleLayout.Controls.Add(lblWorkdays, 0, 1);
             scheduleLayout.Controls.Add(clbWeekdays, 1, 1);
-            scheduleLayout.Controls.Add(scheduleButtons, 1, 2);
+            scheduleLayout.Controls.Add(lblShiftTimes, 0, 2);
+            scheduleLayout.Controls.Add(shiftTimes, 1, 2);
+            scheduleLayout.Controls.Add(scheduleButtons, 1, 3);
             scheduleLayout.Dock = DockStyle.Fill;
             scheduleLayout.Location = new Point(10, 26);
             scheduleLayout.Name = "scheduleLayout";
-            scheduleLayout.RowCount = 3;
+            scheduleLayout.RowCount = 4;
             scheduleLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             scheduleLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            scheduleLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             scheduleLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-            scheduleLayout.Size = new Size(650, 203);
+            scheduleLayout.Size = new Size(650, 255);
             scheduleLayout.TabIndex = 0;
             // 
             // lblEmployee
@@ -218,12 +241,33 @@ namespace ApexPay
             lblWorkdays.TabIndex = 3;
             lblWorkdays.Text = "Scheduled weekdays";
             // 
+            // lblShiftTimes
+            // 
+            lblShiftTimes.Anchor = AnchorStyles.Left;
+            lblShiftTimes.AutoSize = true;
+            lblShiftTimes.Location = new Point(3, 191);
+            lblShiftTimes.Name = "lblShiftTimes";
+            lblShiftTimes.Size = new Size(62, 15);
+            lblShiftTimes.Text = "Shift times";
+            // 
+            // shiftTimes
+            // 
+            shiftTimes.Controls.Add(new Label { Text = "Start", AutoSize = true, Margin = new Padding(3, 7, 3, 3) });
+            shiftTimes.Controls.Add(dtpShiftStart);
+            shiftTimes.Controls.Add(new Label { Text = "End", AutoSize = true, Margin = new Padding(12, 7, 3, 3) });
+            shiftTimes.Controls.Add(dtpShiftEnd);
+            shiftTimes.Dock = DockStyle.Fill;
+            shiftTimes.Location = new Point(153, 164);
+            shiftTimes.Name = "shiftTimes";
+            shiftTimes.Size = new Size(494, 30);
+            shiftTimes.WrapContents = false;
+            // 
             // scheduleButtons
             // 
             scheduleButtons.Controls.Add(btnSaveSchedule);
             scheduleButtons.Controls.Add(btnManageExceptions);
             scheduleButtons.Dock = DockStyle.Fill;
-            scheduleButtons.Location = new Point(153, 164);
+            scheduleButtons.Location = new Point(153, 200);
             scheduleButtons.Name = "scheduleButtons";
             scheduleButtons.Size = new Size(494, 36);
             scheduleButtons.TabIndex = 4;
@@ -233,7 +277,7 @@ namespace ApexPay
             // 
             holidayGroup.Controls.Add(holidayLayout);
             holidayGroup.Dock = DockStyle.Fill;
-            holidayGroup.Location = new Point(15, 260);
+            holidayGroup.Location = new Point(15, 315);
             holidayGroup.Name = "holidayGroup";
             holidayGroup.Padding = new Padding(10);
             holidayGroup.Size = new Size(670, 357);
@@ -277,7 +321,7 @@ namespace ApexPay
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
-            ClientSize = new Size(700, 680);
+            ClientSize = new Size(700, 720);
             Controls.Add(root);
             MinimumSize = new Size(600, 560);
             Name = "AttendanceConfigurationForm";
@@ -305,5 +349,7 @@ namespace ApexPay
         private FlowLayoutPanel footer;
         private Label lblEmployee;
         private Label lblWorkdays;
+        private Label lblShiftTimes;
+        private FlowLayoutPanel shiftTimes;
     }
 }

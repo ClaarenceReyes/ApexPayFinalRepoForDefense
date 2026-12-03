@@ -85,6 +85,7 @@ namespace ApexPay
             dgvDeductions.Rows.Add("Pag-IBIG", "", "");
             dgvDeductions.Rows.Add("SSS", "", "");
             dgvDeductions.Rows.Add("PhilHealth", "", "");
+            dgvDeductions.Rows.Add("Late Deduction", "", "");
             dgvDeductions.Dock = DockStyle.Top;
             dgvDeductions.Height = dgvDeductions.ColumnHeadersHeight +
                 dgvDeductions.Rows.Count * dgvDeductions.RowTemplate.Height + 2;
@@ -238,6 +239,10 @@ namespace ApexPay
                 dgvPeriodAttendance.Columns["work_date"].HeaderText = "Date";
                 dgvPeriodAttendance.Columns["work_date"].DefaultCellStyle.Format = "MMM d, yyyy";
                 dgvPeriodAttendance.Columns["is_scheduled"].HeaderText = "Scheduled";
+                dgvPeriodAttendance.Columns["scheduled_start"].HeaderText = "Shift Start";
+                dgvPeriodAttendance.Columns["scheduled_start"].DefaultCellStyle.Format = "hh\\:mm";
+                dgvPeriodAttendance.Columns["scheduled_end"].HeaderText = "Shift End";
+                dgvPeriodAttendance.Columns["scheduled_end"].DefaultCellStyle.Format = "hh\\:mm";
                 dgvPeriodAttendance.Columns["holiday_name"].HeaderText = "Holiday";
                 dgvPeriodAttendance.Columns["time_in"].HeaderText = "Clock In";
                 dgvPeriodAttendance.Columns["time_in"].DefaultCellStyle.Format = "h:mm tt";
@@ -257,13 +262,17 @@ namespace ApexPay
                 lblAttendanceSummary.Text = "Scheduled: " + summary.ScheduledWorkdays +
                     " | Complete punches: " + summary.CompleteAttendanceDays +
                     " | Leave: " + summary.ApprovedLeaveDays +
+                    " | Late arrivals: " + summary.LateAttendanceDays +
+                    " | Missing shift times: " + summary.ScheduledDaysWithoutShiftTimes +
                     " | Absences: " + summary.AbsenceDays +
                     " | Incomplete: " + summary.IncompletePunches +
                     " | Holidays: " + summary.HolidayDays +
                     " | Pending punch corrections: " + summary.PendingPunchCorrections + Environment.NewLine +
                     (summary.PendingPunchCorrections > 0
                         ? "Resolve pending punch corrections before issuing payroll."
-                        : "Days Worked is suggested from complete punches and remains editable.");
+                        : summary.ScheduledDaysWithoutShiftTimes > 0
+                            ? "Configure shift start and end times before relying on late-arrival flags. Late deduction amounts are entered manually."
+                            : "Late deduction amounts are entered manually; review rows marked Late. Days Worked remains editable.");
                 if (summary.PendingPunchCorrections > 0)
                     return;
                 attendancePreviewLoaded = true;

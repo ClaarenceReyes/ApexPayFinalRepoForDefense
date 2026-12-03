@@ -23,6 +23,7 @@
             btnApprove = new Button();
             btnReject = new Button();
             btnRefresh = new Button();
+            btnMyLeave = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvRequests).BeginInit();
             SuspendLayout();
             // 
@@ -106,12 +107,23 @@
             btnRefresh.UseVisualStyleBackColor = false;
             btnRefresh.Click += btnRefresh_Click;
             // 
+            // btnMyLeave
+            // 
+            btnMyLeave.Location = new Point(385, 650);
+            btnMyLeave.Name = "btnMyLeave";
+            btnMyLeave.Size = new Size(175, 45);
+            btnMyLeave.TabIndex = 6;
+            btnMyLeave.Text = "My Leave";
+            btnMyLeave.UseVisualStyleBackColor = true;
+            btnMyLeave.Click += btnMyLeave_Click;
+            // 
             // LeaveApprovalForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1400, 720);
+            Controls.Add(btnMyLeave);
             Controls.Add(btnRefresh);
             Controls.Add(btnReject);
             Controls.Add(btnApprove);
@@ -134,5 +146,6 @@
         private System.Windows.Forms.Button btnApprove;
         private System.Windows.Forms.Button btnReject;
         private System.Windows.Forms.Button btnRefresh;
+        private System.Windows.Forms.Button btnMyLeave;
     }
 }

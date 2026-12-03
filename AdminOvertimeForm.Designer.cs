@@ -23,6 +23,7 @@
             btnApprove = new Button();
             btnReject = new Button();
             btnRefresh = new Button();
+            btnMyOvertime = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvOvertime).BeginInit();
             SuspendLayout();
             // 
@@ -102,12 +103,24 @@
             btnRefresh.UseVisualStyleBackColor = true;
             btnRefresh.Click += btnRefresh_Click;
             // 
+            // btnMyOvertime
+            // 
+            btnMyOvertime.Font = new Font("Segoe UI", 10F);
+            btnMyOvertime.Location = new Point(385, 650);
+            btnMyOvertime.Name = "btnMyOvertime";
+            btnMyOvertime.Size = new Size(175, 45);
+            btnMyOvertime.TabIndex = 6;
+            btnMyOvertime.Text = "My Overtime";
+            btnMyOvertime.UseVisualStyleBackColor = true;
+            btnMyOvertime.Click += btnMyOvertime_Click;
+            // 
             // AdminOvertimeForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1400, 720);
+            Controls.Add(btnMyOvertime);
             Controls.Add(btnRefresh);
             Controls.Add(btnReject);
             Controls.Add(btnApprove);
@@ -130,5 +143,6 @@
         private System.Windows.Forms.Button btnApprove;
         private System.Windows.Forms.Button btnReject;
         private System.Windows.Forms.Button btnRefresh;
+        private System.Windows.Forms.Button btnMyOvertime;
     }
 }

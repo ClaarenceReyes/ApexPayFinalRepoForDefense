@@ -85,8 +85,30 @@ namespace ApexPay
             }
             catch (DataAccessException ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show(
+                    ex.InnerException?.Message ?? ex.Message,
+                    "Overtime review failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
+        }
+
+        private void btnMyOvertime_Click(object sender, EventArgs e)
+        {
+            if (Session.EmployeeId <= 0)
+            {
+                MessageBox.Show(
+                    "This administrator account is not linked to an employee record and cannot submit overtime requests.",
+                    "Employee record required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var form = new EmployeeOvertimeForm())
+                form.ShowDialog(this);
+
+            LoadAllOvertime();
         }
 
         private void btnRefresh_Click(object sender, EventArgs e)

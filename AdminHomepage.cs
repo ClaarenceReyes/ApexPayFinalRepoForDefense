@@ -34,9 +34,7 @@ namespace ApexPay
             clockTimer.Interval = 1000;
             clockTimer.Tick += (s, ev) => UpdateClock();
             clockTimer.Start();
-
-
-
+            btnHome_Click(this, EventArgs.Empty);
         }
 
         private void UpdateClock()

@@ -12,6 +12,17 @@ namespace ApexPay
 
         private void LeaveRequestForm_Load(object sender, EventArgs e)
         {
+            if ((Session.Role != "Employee" && Session.Role != "Admin") || Session.EmployeeId <= 0)
+            {
+                MessageBox.Show(
+                    "A linked employee account is required to submit leave requests.",
+                    "Employee record required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                Close();
+                return;
+            }
+
             cmbType.Items.Clear();
             cmbType.Items.AddRange(new object[] { "Vacation", "Sick", "Emergency", "Unpaid", "Maternity", "Paternity" });
             cmbType.SelectedIndex = 0;

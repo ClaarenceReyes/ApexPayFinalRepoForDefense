@@ -18,6 +18,8 @@ namespace ApexPay
         public int AbsenceDays { get; set; }
         public int IncompletePunches { get; set; }
         public int PendingPunchCorrections { get; set; }
+        public int LateAttendanceDays { get; set; }
+        public int ScheduledDaysWithoutShiftTimes { get; set; }
         public int HolidayDays { get; set; }
         public bool HasConfiguredSchedule { get; set; }
         public string Fingerprint { get; set; } = "";
@@ -80,8 +82,8 @@ namespace ApexPay
         {
             const string sql =
                 "INSERT INTO paycheck_attendance_detail " +
-                "(paycheck_id, work_date, is_scheduled, holiday_name, time_in, time_out, approved_leave_type, attendance_status) " +
-                "VALUES (@paycheckId, @workDate, @scheduled, @holiday, @timeIn, @timeOut, @leaveType, @status);";
+                "(paycheck_id, work_date, is_scheduled, shift_start, shift_end, holiday_name, time_in, time_out, approved_leave_type, attendance_status) " +
+                "VALUES (@paycheckId, @workDate, @scheduled, @shiftStart, @shiftEnd, @holiday, @timeIn, @timeOut, @leaveType, @status);";
 
             foreach (DataRow day in summary.Days.Rows)
             {
@@ -90,6 +92,8 @@ namespace ApexPay
                     command.Parameters.Add(new NpgsqlParameter("paycheckId", NpgsqlDbType.Integer) { Value = paycheckId });
                     command.Parameters.Add(new NpgsqlParameter("workDate", NpgsqlDbType.Date) { Value = day["work_date"] });
                     command.Parameters.Add(new NpgsqlParameter("scheduled", NpgsqlDbType.Boolean) { Value = day["is_scheduled"] });
+                    command.Parameters.Add(new NpgsqlParameter("shiftStart", NpgsqlDbType.Time) { Value = day["scheduled_start"] });
+                    command.Parameters.Add(new NpgsqlParameter("shiftEnd", NpgsqlDbType.Time) { Value = day["scheduled_end"] });
                     command.Parameters.Add(new NpgsqlParameter("holiday", NpgsqlDbType.Text) { Value = day["holiday_name"] });
                     command.Parameters.Add(new NpgsqlParameter("timeIn", NpgsqlDbType.Timestamp) { Value = day["time_in"] });
                     command.Parameters.Add(new NpgsqlParameter("timeOut", NpgsqlDbType.Timestamp) { Value = day["time_out"] });
@@ -114,12 +118,18 @@ namespace ApexPay
                 "AND s.iso_weekday = EXTRACT(ISODOW FROM calendar.work_date)::integer) AS follows_schedule, " +
                 "schedule_override.is_workday AS override_is_workday, " +
                 "COALESCE(employee_holiday.holiday_name, company_holiday.holiday_name) AS holiday_name, " +
-                "schedule_override.shift_start AS override_shift_start, schedule_override.shift_end AS override_shift_end, " +
+                "CASE WHEN schedule_override.is_workday = FALSE THEN NULL " +
+                "ELSE COALESCE(schedule_override.shift_start, weekly_schedule.shift_start) END AS shift_start, " +
+                "CASE WHEN schedule_override.is_workday = FALSE THEN NULL " +
+                "ELSE COALESCE(schedule_override.shift_end, weekly_schedule.shift_end) END AS shift_end, " +
                 "COALESCE(pending_correction.pending_count, 0)::integer AS pending_punch_corrections, " +
                 "attendance.time_in, attendance.time_out, approved_leave.approved_leave_type " +
                 "FROM generate_series(@periodStart::date, @periodEnd::date, INTERVAL '1 day') AS calendar(work_date) " +
                 "LEFT JOIN employee_work_schedule_override schedule_override " +
                 "ON schedule_override.employee_id = @employeeId AND schedule_override.work_date = calendar.work_date::date " +
+                "LEFT JOIN employee_work_schedule weekly_schedule " +
+                "ON weekly_schedule.employee_id = @employeeId " +
+                "AND weekly_schedule.iso_weekday = EXTRACT(ISODOW FROM calendar.work_date)::integer " +
                 "LEFT JOIN company_holiday ON company_holiday.holiday_date = calendar.work_date::date " +
                 "LEFT JOIN employee_holiday ON employee_holiday.employee_id = @employeeId " +
                 "AND employee_holiday.holiday_date = calendar.work_date::date " +
@@ -166,6 +176,8 @@ namespace ApexPay
         private static AttendanceReconciliation BuildSummary(DataTable source, bool hasConfiguredSchedule)
         {
             source.Columns.Add("is_scheduled", typeof(bool));
+            source.Columns.Add("scheduled_start", typeof(TimeSpan));
+            source.Columns.Add("scheduled_end", typeof(TimeSpan));
             source.Columns.Add("attendance_status", typeof(string));
             var summary = new AttendanceReconciliation(source)
             {
@@ -189,9 +201,23 @@ namespace ApexPay
                 bool invalidPunchOrder = hasClockIn && hasClockOut && !validCompletePunch;
                 bool hasApprovedLeave = day["approved_leave_type"] != DBNull.Value;
                 DateTime workDate = ReadDatabaseDate(day["work_date"]);
+                TimeSpan? scheduledStart = day["shift_start"] == DBNull.Value
+                    ? null
+                    : ReadDatabaseTime(day["shift_start"]);
+                TimeSpan? scheduledEnd = day["shift_end"] == DBNull.Value
+                    ? null
+                    : ReadDatabaseTime(day["shift_end"]);
+                bool isLate = isWorkday && !isHoliday && hasClockIn && scheduledStart.HasValue &&
+                    Convert.ToDateTime(day["time_in"]).TimeOfDay > scheduledStart.Value;
                 string status;
 
                 day["is_scheduled"] = isScheduled;
+                day["scheduled_start"] = scheduledStart.HasValue ? scheduledStart.Value : DBNull.Value;
+                day["scheduled_end"] = scheduledEnd.HasValue ? scheduledEnd.Value : DBNull.Value;
+                if (isWorkday && (!scheduledStart.HasValue || !scheduledEnd.HasValue))
+                    summary.ScheduledDaysWithoutShiftTimes++;
+                if (isLate)
+                    summary.LateAttendanceDays++;
                 if (validCompletePunch)
                     summary.CompleteAttendanceDays++;
                 else if (hasAnyPunch)
@@ -246,6 +272,9 @@ namespace ApexPay
                     status = "Non-working Day";
                 }
 
+                if (isLate)
+                    status += " (Late)";
+
                 int pendingCorrections = Convert.ToInt32(day["pending_punch_corrections"]);
                 summary.PendingPunchCorrections += pendingCorrections;
                 if (pendingCorrections > 0)
@@ -256,16 +285,18 @@ namespace ApexPay
             summary.Fingerprint = CreateFingerprint(summary);
             source.Columns.Remove("follows_schedule");
             source.Columns.Remove("override_is_workday");
-            source.Columns.Remove("override_shift_start");
-            source.Columns.Remove("override_shift_end");
+            source.Columns.Remove("shift_start");
+            source.Columns.Remove("shift_end");
             source.Columns.Remove("pending_punch_corrections");
             source.Columns["work_date"].SetOrdinal(0);
             source.Columns["is_scheduled"].SetOrdinal(1);
-            source.Columns["holiday_name"].SetOrdinal(2);
-            source.Columns["time_in"].SetOrdinal(3);
-            source.Columns["time_out"].SetOrdinal(4);
-            source.Columns["approved_leave_type"].SetOrdinal(5);
-            source.Columns["attendance_status"].SetOrdinal(6);
+            source.Columns["scheduled_start"].SetOrdinal(2);
+            source.Columns["scheduled_end"].SetOrdinal(3);
+            source.Columns["holiday_name"].SetOrdinal(4);
+            source.Columns["time_in"].SetOrdinal(5);
+            source.Columns["time_out"].SetOrdinal(6);
+            source.Columns["approved_leave_type"].SetOrdinal(7);
+            source.Columns["attendance_status"].SetOrdinal(8);
             return summary;
         }
 
@@ -277,8 +308,8 @@ namespace ApexPay
                 AppendFingerprintValue(canonical, ReadDatabaseDate(day["work_date"]).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
                 AppendFingerprintValue(canonical, Convert.ToString(day["is_scheduled"], CultureInfo.InvariantCulture) ?? "");
                 AppendFingerprintValue(canonical, Convert.ToString(day["holiday_name"]) ?? "");
-                AppendFingerprintValue(canonical, FormatTime(day["override_shift_start"]));
-                AppendFingerprintValue(canonical, FormatTime(day["override_shift_end"]));
+                AppendFingerprintValue(canonical, FormatTime(day["scheduled_start"]));
+                AppendFingerprintValue(canonical, FormatTime(day["scheduled_end"]));
                 AppendFingerprintValue(canonical, Convert.ToString(day["pending_punch_corrections"], CultureInfo.InvariantCulture) ?? "0");
                 AppendFingerprintValue(canonical, FormatTimestamp(day["time_in"]));
                 AppendFingerprintValue(canonical, FormatTimestamp(day["time_out"]));
@@ -292,6 +323,8 @@ namespace ApexPay
             AppendFingerprintValue(canonical, summary.AbsenceDays.ToString(CultureInfo.InvariantCulture));
             AppendFingerprintValue(canonical, summary.IncompletePunches.ToString(CultureInfo.InvariantCulture));
             AppendFingerprintValue(canonical, summary.PendingPunchCorrections.ToString(CultureInfo.InvariantCulture));
+            AppendFingerprintValue(canonical, summary.LateAttendanceDays.ToString(CultureInfo.InvariantCulture));
+            AppendFingerprintValue(canonical, summary.ScheduledDaysWithoutShiftTimes.ToString(CultureInfo.InvariantCulture));
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical.ToString())));
         }
 
@@ -312,6 +345,11 @@ namespace ApexPay
         private static string FormatTime(object value)
         {
             return value == DBNull.Value ? "" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        }
+
+        private static TimeSpan ReadDatabaseTime(object value)
+        {
+            return value is TimeOnly timeOnly ? timeOnly.ToTimeSpan() : (TimeSpan)value;
         }
 
         private static void AppendFingerprintValue(StringBuilder builder, string value)
