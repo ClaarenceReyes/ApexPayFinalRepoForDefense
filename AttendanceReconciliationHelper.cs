@@ -19,6 +19,7 @@ namespace ApexPay
         public int IncompletePunches { get; set; }
         public int PendingPunchCorrections { get; set; }
         public int LateAttendanceDays { get; set; }
+        public int LateMinutes { get; set; }
         public int ScheduledDaysWithoutShiftTimes { get; set; }
         public int HolidayDays { get; set; }
         public bool HasConfiguredSchedule { get; set; }
@@ -178,6 +179,7 @@ namespace ApexPay
             source.Columns.Add("is_scheduled", typeof(bool));
             source.Columns.Add("scheduled_start", typeof(TimeSpan));
             source.Columns.Add("scheduled_end", typeof(TimeSpan));
+            source.Columns.Add("late_minutes", typeof(int));
             source.Columns.Add("attendance_status", typeof(string));
             var summary = new AttendanceReconciliation(source)
             {
@@ -209,11 +211,16 @@ namespace ApexPay
                     : ReadDatabaseTime(day["shift_end"]);
                 bool isLate = isWorkday && !isHoliday && hasClockIn && scheduledStart.HasValue &&
                     Convert.ToDateTime(day["time_in"]).TimeOfDay > scheduledStart.Value;
+                int lateMinutes = isLate
+                    ? (int)Math.Ceiling((Convert.ToDateTime(day["time_in"]).TimeOfDay - scheduledStart!.Value).TotalMinutes)
+                    : 0;
                 string status;
 
                 day["is_scheduled"] = isScheduled;
                 day["scheduled_start"] = scheduledStart.HasValue ? scheduledStart.Value : DBNull.Value;
                 day["scheduled_end"] = scheduledEnd.HasValue ? scheduledEnd.Value : DBNull.Value;
+                day["late_minutes"] = lateMinutes;
+                summary.LateMinutes += lateMinutes;
                 if (isWorkday && (!scheduledStart.HasValue || !scheduledEnd.HasValue))
                     summary.ScheduledDaysWithoutShiftTimes++;
                 if (isLate)
@@ -292,11 +299,12 @@ namespace ApexPay
             source.Columns["is_scheduled"].SetOrdinal(1);
             source.Columns["scheduled_start"].SetOrdinal(2);
             source.Columns["scheduled_end"].SetOrdinal(3);
-            source.Columns["holiday_name"].SetOrdinal(4);
-            source.Columns["time_in"].SetOrdinal(5);
-            source.Columns["time_out"].SetOrdinal(6);
-            source.Columns["approved_leave_type"].SetOrdinal(7);
-            source.Columns["attendance_status"].SetOrdinal(8);
+            source.Columns["late_minutes"].SetOrdinal(4);
+            source.Columns["holiday_name"].SetOrdinal(5);
+            source.Columns["time_in"].SetOrdinal(6);
+            source.Columns["time_out"].SetOrdinal(7);
+            source.Columns["approved_leave_type"].SetOrdinal(8);
+            source.Columns["attendance_status"].SetOrdinal(9);
             return summary;
         }
 
@@ -310,6 +318,7 @@ namespace ApexPay
                 AppendFingerprintValue(canonical, Convert.ToString(day["holiday_name"]) ?? "");
                 AppendFingerprintValue(canonical, FormatTime(day["scheduled_start"]));
                 AppendFingerprintValue(canonical, FormatTime(day["scheduled_end"]));
+                AppendFingerprintValue(canonical, Convert.ToString(day["late_minutes"], CultureInfo.InvariantCulture) ?? "0");
                 AppendFingerprintValue(canonical, Convert.ToString(day["pending_punch_corrections"], CultureInfo.InvariantCulture) ?? "0");
                 AppendFingerprintValue(canonical, FormatTimestamp(day["time_in"]));
                 AppendFingerprintValue(canonical, FormatTimestamp(day["time_out"]));
@@ -324,6 +333,7 @@ namespace ApexPay
             AppendFingerprintValue(canonical, summary.IncompletePunches.ToString(CultureInfo.InvariantCulture));
             AppendFingerprintValue(canonical, summary.PendingPunchCorrections.ToString(CultureInfo.InvariantCulture));
             AppendFingerprintValue(canonical, summary.LateAttendanceDays.ToString(CultureInfo.InvariantCulture));
+            AppendFingerprintValue(canonical, summary.LateMinutes.ToString(CultureInfo.InvariantCulture));
             AppendFingerprintValue(canonical, summary.ScheduledDaysWithoutShiftTimes.ToString(CultureInfo.InvariantCulture));
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical.ToString())));
         }

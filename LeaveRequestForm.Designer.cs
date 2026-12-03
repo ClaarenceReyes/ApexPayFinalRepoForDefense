@@ -205,6 +205,7 @@
             Controls.Add(listPanel);
             Controls.Add(inputPanel);
             Name = "LeaveRequestForm";
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Request Leave";
             Load += LeaveRequestForm_Load;
             inputPanel.ResumeLayout(false);

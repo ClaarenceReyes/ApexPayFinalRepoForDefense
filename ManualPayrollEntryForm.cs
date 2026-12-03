@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace ApexPay
@@ -12,6 +13,8 @@ namespace ApexPay
         private bool updatingEarningRates;
         private bool attendancePreviewLoaded;
         private string attendanceFingerprint = "";
+        private int lateMinutesInPeriod;
+        private readonly TextBox txtLateDeductionRate = new();
         private int paycheckId;
         private readonly int? correctionOfId;
         private readonly string correctionReason;
@@ -25,6 +28,10 @@ namespace ApexPay
             this.correctionOfId = correctionOfId;
             this.correctionReason = correctionReason;
             InitializeComponent();
+            AddHeaderField("LATE RATE (₱/MIN)", txtLateDeductionRate, 2, 2);
+            txtLateDeductionRate.PlaceholderText = "e.g. 1.00";
+            txtLateDeductionRate.TextChanged += (_, _) => UpdateLateDeductionAmount();
+            txtLateDeductionRate.Validated += (_, _) => UpdateLateDeductionAmount();
             WindowState = FormWindowState.Maximized;
             ConfigureGrid(dgvApprovedOvertime);
             ConfigureGrid(dgvPeriodAttendance);
@@ -86,6 +93,9 @@ namespace ApexPay
             dgvDeductions.Rows.Add("SSS", "", "");
             dgvDeductions.Rows.Add("PhilHealth", "", "");
             dgvDeductions.Rows.Add("Late Deduction", "", "");
+            DataGridViewRow lateDeductionRow = dgvDeductions.Rows[dgvDeductions.Rows.Count - 1];
+            lateDeductionRow.Cells["Percentage"].ReadOnly = true;
+            lateDeductionRow.Cells["Amount"].ReadOnly = true;
             dgvDeductions.Dock = DockStyle.Top;
             dgvDeductions.Height = dgvDeductions.ColumnHeadersHeight +
                 dgvDeductions.Rows.Count * dgvDeductions.RowTemplate.Height + 2;
@@ -150,6 +160,8 @@ namespace ApexPay
                 dgvApprovedOvertime.DataSource = null;
                 dgvPeriodAttendance.DataSource = null;
                 txtDaysWorked.Clear();
+                lateMinutesInPeriod = 0;
+                UpdateLateDeductionAmount();
                 attendancePreviewLoaded = false;
                 chkAttendanceReviewed.Checked = false;
                 chkAttendanceReviewed.Enabled = false;
@@ -227,6 +239,8 @@ namespace ApexPay
             {
                 dgvPeriodAttendance.DataSource = null;
                 txtDaysWorked.Clear();
+                lateMinutesInPeriod = 0;
+                UpdateLateDeductionAmount();
                 lblAttendanceSummary.Text = "ATTENDANCE — select employee and valid period";
                 return;
             }
@@ -243,6 +257,7 @@ namespace ApexPay
                 dgvPeriodAttendance.Columns["scheduled_start"].DefaultCellStyle.Format = "hh\\:mm";
                 dgvPeriodAttendance.Columns["scheduled_end"].HeaderText = "Shift End";
                 dgvPeriodAttendance.Columns["scheduled_end"].DefaultCellStyle.Format = "hh\\:mm";
+                dgvPeriodAttendance.Columns["late_minutes"].HeaderText = "Late Minutes";
                 dgvPeriodAttendance.Columns["holiday_name"].HeaderText = "Holiday";
                 dgvPeriodAttendance.Columns["time_in"].HeaderText = "Clock In";
                 dgvPeriodAttendance.Columns["time_in"].DefaultCellStyle.Format = "h:mm tt";
@@ -251,6 +266,8 @@ namespace ApexPay
                 dgvPeriodAttendance.Columns["approved_leave_type"].HeaderText = "Approved Leave";
                 dgvPeriodAttendance.Columns["attendance_status"].HeaderText = "Reconciled Status";
 
+                lateMinutesInPeriod = summary.LateMinutes;
+                UpdateLateDeductionAmount();
                 if (!summary.HasConfiguredSchedule)
                 {
                     txtDaysWorked.Clear();
@@ -263,7 +280,7 @@ namespace ApexPay
                     " | Complete punches: " + summary.CompleteAttendanceDays +
                     " | Leave: " + summary.ApprovedLeaveDays +
                     " | Late arrivals: " + summary.LateAttendanceDays +
-                    " | Missing shift times: " + summary.ScheduledDaysWithoutShiftTimes +
+                    " (" + summary.LateMinutes + " min) | Missing shift times: " + summary.ScheduledDaysWithoutShiftTimes +
                     " | Absences: " + summary.AbsenceDays +
                     " | Incomplete: " + summary.IncompletePunches +
                     " | Holidays: " + summary.HolidayDays +
@@ -271,8 +288,8 @@ namespace ApexPay
                     (summary.PendingPunchCorrections > 0
                         ? "Resolve pending punch corrections before issuing payroll."
                         : summary.ScheduledDaysWithoutShiftTimes > 0
-                            ? "Configure shift start and end times before relying on late-arrival flags. Late deduction amounts are entered manually."
-                            : "Late deduction amounts are entered manually; review rows marked Late. Days Worked remains editable.");
+                            ? "Configure shift start and end times before relying on late-arrival flags. Enter a manual peso-per-minute rate to calculate the late deduction."
+                            : "Enter a manual peso-per-minute rate to calculate the late deduction. Days Worked remains editable.");
                 if (summary.PendingPunchCorrections > 0)
                     return;
                 attendancePreviewLoaded = true;
@@ -284,6 +301,8 @@ namespace ApexPay
                 dgvPeriodAttendance.DataSource = null;
                 txtDaysWorked.Clear();
                 lblAttendanceSummary.Text = "ATTENDANCE — could not load reconciliation";
+                lateMinutesInPeriod = 0;
+                UpdateLateDeductionAmount();
                 MessageBox.Show("Could not load attendance reconciliation: " +
                     (ex.InnerException?.Message ?? ex.Message), "Attendance error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -292,6 +311,8 @@ namespace ApexPay
             {
                 dgvPeriodAttendance.DataSource = null;
                 txtDaysWorked.Clear();
+                lateMinutesInPeriod = 0;
+                UpdateLateDeductionAmount();
                 lblAttendanceSummary.Text = "ATTENDANCE — invalid payroll period";
                 MessageBox.Show(ex.Message, "Invalid payroll period",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -404,6 +425,30 @@ namespace ApexPay
         {
             if (e.RowIndex >= 0)
                 RecalculateTotals();
+        }
+
+        private void UpdateLateDeductionAmount()
+        {
+            DataGridViewRow? row = dgvDeductions.Rows
+                .Cast<DataGridViewRow>()
+                .FirstOrDefault(candidate => !candidate.IsNewRow &&
+                    string.Equals(Convert.ToString(candidate.Cells["Description"].Value),
+                        "Late Deduction", StringComparison.OrdinalIgnoreCase));
+            if (row == null || !TryReadOptionalDecimal(txtLateDeductionRate.Text, out decimal rate, out bool hasRate))
+                return;
+
+            decimal amount = decimal.Round((hasRate ? rate : 0m) * lateMinutesInPeriod,
+                2, MidpointRounding.AwayFromZero);
+            updatingDeductionAmount = true;
+            try
+            {
+                row.Cells["Amount"].Value = amount.ToString("0.00", CultureInfo.CurrentCulture);
+            }
+            finally
+            {
+                updatingDeductionAmount = false;
+            }
+            RecalculateTotals();
         }
 
         private void CalculatePercentageAmount(DataGridViewRow row)
@@ -551,6 +596,16 @@ namespace ApexPay
                 return;
             }
 
+            if (!TryReadOptionalDecimal(txtLateDeductionRate.Text, out decimal lateDeductionRate, out bool hasLateDeductionRate) ||
+                lateDeductionRate < 0)
+            {
+                ShowValidation("Enter a valid non-negative peso amount for the late deduction rate per minute.");
+                txtLateDeductionRate.Focus();
+                return;
+            }
+            lateDeductionRate = decimal.Round(hasLateDeductionRate ? lateDeductionRate : 0m,
+                2, MidpointRounding.AwayFromZero);
+
             List<ManualPayrollLineItem> lines;
             try
             {
@@ -609,6 +664,7 @@ namespace ApexPay
                     dtpPeriodEnd.Value.Date,
                     approvedOvertimeIds,
                     attendanceFingerprint,
+                    lateDeductionRate,
                     correctionOfId,
                     correctionReason);
 

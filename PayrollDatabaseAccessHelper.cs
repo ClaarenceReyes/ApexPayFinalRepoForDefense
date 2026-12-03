@@ -381,6 +381,7 @@ namespace ApexPay
             DateTime periodEnd,
             List<int> approvedOvertimeIds,
             string attendanceReviewFingerprint,
+            decimal lateDeductionRatePerMinute,
             int? correctionOfId = null,
             string correctionReason = "")
         {
@@ -401,6 +402,9 @@ namespace ApexPay
                 throw new ArgumentException("Selected overtime request IDs must be unique positive IDs.", nameof(approvedOvertimeIds));
             if (string.IsNullOrWhiteSpace(attendanceReviewFingerprint))
                 throw new ArgumentException("Review the attendance reconciliation before issuing payroll.", nameof(attendanceReviewFingerprint));
+            if (lateDeductionRatePerMinute < 0)
+                throw new ArgumentOutOfRangeException(nameof(lateDeductionRatePerMinute));
+            lateDeductionRatePerMinute = RoundMoney(lateDeductionRatePerMinute);
             if (correctionOfId.HasValue && correctionOfId.Value <= 0)
                 throw new ArgumentOutOfRangeException(nameof(correctionOfId));
             if (correctionOfId.HasValue && string.IsNullOrWhiteSpace(correctionReason))
@@ -531,6 +535,22 @@ namespace ApexPay
                             throw new InvalidOperationException("Resolve pending punch correction requests for this pay period before issuing payroll.");
                         if (!string.Equals(attendanceSummary.Fingerprint, attendanceReviewFingerprint, StringComparison.Ordinal))
                             throw new InvalidOperationException("Attendance, leave, schedule, or holiday data changed after review. Reload and review the attendance summary before issuing payroll.");
+
+                        ManualPayrollLineItem? lateDeductionLine = lineItems.SingleOrDefault(item => !item.IsEarning &&
+                            item.Description.Equals("Late Deduction", StringComparison.OrdinalIgnoreCase));
+                        decimal expectedLateDeduction = RoundMoney(attendanceSummary.LateMinutes * lateDeductionRatePerMinute);
+                        if (lateDeductionLine == null && expectedLateDeduction > 0m)
+                            throw new InvalidOperationException("A Late Deduction line is required when the per-minute rate produces a deduction.");
+                        if (lateDeductionLine != null)
+                        {
+                            if (lateDeductionLine.Amount != expectedLateDeduction)
+                                throw new InvalidOperationException("The Late Deduction amount does not match the reviewed late minutes and the entered per-minute rate. Reload the attendance review and recalculate payroll.");
+                            lateDeductionLine.Description = string.Format(
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                "Late Deduction ({0} min @ ₱{1:0.####}/min)",
+                                attendanceSummary.LateMinutes,
+                                lateDeductionRatePerMinute);
+                        }
 
                         decimal overtimeHours = 0m;
                         if (approvedOvertimeIds.Count > 0)
