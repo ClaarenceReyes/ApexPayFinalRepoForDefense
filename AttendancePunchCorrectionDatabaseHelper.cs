@@ -9,7 +9,7 @@ namespace ApexPay
     {
         public static long SubmitRequest(int employeeId, long attendanceId, DateTime? requestedTimeIn, DateTime? requestedTimeOut, string reason)
         {
-            AuthorizationHelper.RequireEmployeeOwner(employeeId);
+            AuthorizationHelper.RequireOwnEmployeeRecord(employeeId);
             if (attendanceId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(attendanceId));
             if (!requestedTimeIn.HasValue && !requestedTimeOut.HasValue)

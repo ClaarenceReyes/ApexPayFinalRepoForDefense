@@ -13,6 +13,8 @@ namespace ApexPay
             update.Click += Update_Click;
             delete.Click += Delete_Click;
             correctionRequestsButton.Click += CorrectionRequestsButton_Click;
+            requestCorrectionButton.Click += RequestCorrectionButton_Click;
+            dataGridView1.SelectionChanged += (_, _) => UpdateRequestCorrectionButtonState();
         }
 
         private void AdminAttendance_Load(object sender, EventArgs e)
@@ -105,10 +107,62 @@ namespace ApexPay
 
                 dataGridView1.CellFormatting -= DataGridView1_CellFormatting;
                 dataGridView1.CellFormatting += DataGridView1_CellFormatting;
+                UpdateRequestCorrectionButtonState();
             }
             catch (DataAccessException ex)
             {
                 ShowDatabaseError("Could not load attendance records.", ex);
+            }
+        }
+
+        private void UpdateRequestCorrectionButtonState()
+        {
+            requestCorrectionButton.Enabled =
+                Session.EmployeeId > 0 &&
+                dataGridView1.CurrentRow != null &&
+                !dataGridView1.CurrentRow.IsNewRow;
+        }
+
+        private void RequestCorrectionButton_Click(object? sender, EventArgs e)
+        {
+            if (Session.EmployeeId <= 0 ||
+                dataGridView1.CurrentRow == null ||
+                dataGridView1.CurrentRow.IsNewRow)
+            {
+                MessageBox.Show(
+                    "Select one of your attendance records first.",
+                    "No attendance selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataGridViewRow row = dataGridView1.CurrentRow;
+            if (!long.TryParse(Convert.ToString(row.Cells["id"].Value), out long attendanceId) ||
+                attendanceId <= 0)
+            {
+                MessageBox.Show(
+                    "Could not read the selected attendance record.",
+                    "Selection error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            object timeInValue = row.Cells["time_in"].Value;
+            DateTime? timeIn = timeInValue == DBNull.Value
+                ? null
+                : Convert.ToDateTime(timeInValue);
+            object timeOutValue = row.Cells["time_out"].Value;
+            DateTime? timeOut = timeOutValue == DBNull.Value
+                ? null
+                : Convert.ToDateTime(timeOutValue);
+
+            using (var requestForm = new AttendancePunchCorrectionRequestForm(
+                Session.EmployeeId, attendanceId, timeIn, timeOut))
+            {
+                if (requestForm.ShowDialog(this) == DialogResult.OK)
+                    LoadAttendance();
             }
         }
 

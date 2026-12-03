@@ -22,6 +22,7 @@
             delete = new Button();
             employeeSelector = new ComboBox();
             correctionRequestsButton = new Button();
+            requestCorrectionButton = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -83,12 +84,21 @@
             correctionRequestsButton.Size = new Size(220, 32);
             correctionRequestsButton.Text = "Punch Correction Requests";
             // 
+            // requestCorrectionButton
+            // 
+            requestCorrectionButton.Enabled = false;
+            requestCorrectionButton.Location = new Point(520, 617);
+            requestCorrectionButton.Name = "requestCorrectionButton";
+            requestCorrectionButton.Size = new Size(220, 32);
+            requestCorrectionButton.Text = "Request Punch Correction";
+            // 
             // AdminAttendance
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1389, 720);
+            Controls.Add(requestCorrectionButton);
             Controls.Add(correctionRequestsButton);
             Controls.Add(employeeSelector);
             Controls.Add(delete);
@@ -107,5 +117,6 @@
         private Button delete;
         private ComboBox employeeSelector;
         private Button correctionRequestsButton;
+        private Button requestCorrectionButton;
     }
 }
